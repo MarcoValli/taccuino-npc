@@ -1,2 +1,3 @@
-# taccuino-npc
-Taccuino (pagina cifrata)
+# Taccuino
+
+Pagina cifrata, generata automaticamente: non modificare qui.
