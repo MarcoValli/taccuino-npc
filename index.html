@@ -162,6 +162,82 @@
   .lista-doc a small { color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42%; }
   .esco { margin-top: 2rem; text-align: center; }
   .esco button { background: none; border: 1px solid var(--bordo); color: var(--tenue); border-radius: 10px; padding: .5rem 1rem; font-size: .9rem; }
+
+  /* Rete */
+  #v-rete { position: fixed; inset: 0 0 calc(var(--barra) + env(safe-area-inset-bottom)) 0; display: flex; flex-direction: column;
+    padding-top: env(safe-area-inset-top); }
+  .rete-barra { flex: none; padding: .5rem .7rem .35rem; border-bottom: 1px solid var(--bordo); background: var(--sfondo); }
+  .rete-barra .riga1 { display: flex; gap: .4rem; }
+  .rete-barra input { flex: 1; min-width: 0; font-size: 16px; padding: .45rem .7rem; border-radius: 10px;
+    border: 1px solid var(--bordo); background: var(--carta); color: var(--testo); }
+  .rete-barra .filtri { display: flex; gap: .35rem; overflow-x: auto; padding: .45rem 0 .1rem; scrollbar-width: none; }
+  .rete-barra .filtri::-webkit-scrollbar { display: none; }
+  .rete-barra button { flex: none; font-size: .8rem; padding: .35rem .65rem; border-radius: 999px; min-height: 34px;
+    border: 1px solid var(--bordo); background: var(--carta); color: var(--testo); }
+  .rete-barra button[aria-pressed=true] { background: var(--oro); color: #1a1408; border-color: var(--oro); font-weight: 600; }
+  .rete-barra button.interr[aria-pressed=true] { background: var(--carta2); color: var(--oro); border-color: var(--oro); }
+  .rete-barra .sep { flex: none; width: 1px; background: var(--bordo); margin: 0 .1rem; }
+  #rete-tela { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  #rete-tela svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .zoom { position: absolute; right: .6rem; top: .6rem; display: grid; gap: .35rem; }
+  .zoom button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--bordo); background: rgba(29,32,38,.92);
+    color: var(--testo); font-size: 1.15rem; }
+  .legenda { position: absolute; left: .6rem; bottom: .5rem; right: .6rem; display: flex; flex-wrap: wrap; gap: .2rem .7rem;
+    font-size: .7rem; color: var(--tenue); pointer-events: none; }
+  .legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .25rem; vertical-align: -1px; }
+  .legenda i.q { border-radius: 2px; }
+  svg .arco { stroke: #4a505c; stroke-width: 1.3; }
+  svg .arco.struttura { stroke: #3e5a63; stroke-dasharray: 3 4; }
+  svg .arco.segreto { stroke: #8a4a40; stroke-dasharray: 2 3; }
+  svg .arco.acceso { stroke: var(--oro); stroke-width: 2.2; stroke-dasharray: none; }
+  svg .arco.acceso.segreto { stroke: var(--rosso); stroke-dasharray: 4 3; }
+  svg .nodo { cursor: pointer; transition: opacity .2s; }
+  svg .nodo text { font: 12px -apple-system, BlinkMacSystemFont, sans-serif; fill: var(--testo); paint-order: stroke;
+    stroke: var(--sfondo); stroke-width: 3.5px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
+  svg .nodo.luogo text { fill: #a9c3cb; font-size: 11px; }
+  svg .nodo.hub text { font-size: 15px; font-weight: 700; fill: #cfe0e5; }
+  svg .nodo.pg text { fill: var(--oro); font-weight: 600; }
+  svg .nodo.scelto text { font-weight: 700; font-size: 14px; }
+  svg .nodo .anello { fill: none; stroke: var(--oro); stroke-width: 2.5; opacity: 0; }
+  svg .nodo.scelto .anello { opacity: 1; }
+  svg .attenuato { opacity: .13; }
+  svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease, opacity .2s; }
+
+  #foglio { position: fixed; left: 0; right: 0; bottom: calc(var(--barra) + env(safe-area-inset-bottom)); z-index: 15;
+    max-height: 58vh; overflow-y: auto; overscroll-behavior: contain; background: var(--carta); border-top: 1px solid #4a505c;
+    border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.5); transform: translateY(110%); transition: transform .25s ease; }
+  #foglio.aperto { transform: none; }
+  #foglio .dentro { max-width: 760px; margin: 0 auto; padding: .4rem 1rem 1rem; }
+  #foglio .maniglia { width: 40px; height: 4px; border-radius: 2px; background: #4a505c; margin: .2rem auto .5rem; }
+  #foglio .testa { display: flex; align-items: center; gap: .7rem; }
+  #foglio .testa img.foto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none;
+    border: 2px solid var(--bordo); background: var(--carta2); cursor: zoom-in; }
+  #foglio .testa img.foto.quadra { border-radius: 10px; }
+  #foglio .testa h2 { font: 600 1.25rem/1.2 Georgia, serif; color: var(--oro); margin: 0; flex: 1; }
+  #foglio .chiudi { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--bordo); background: var(--carta2);
+    color: var(--testo); font-size: 1.1rem; flex: none; }
+  #foglio .riga { color: var(--tenue); font-size: .92rem; margin: .2rem 0 0; }
+  #foglio .etichette { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .45rem; }
+  #foglio .et { font-size: .72rem; padding: .12rem .5rem; border-radius: 999px; border: 1px solid var(--bordo); color: var(--tenue); }
+  #foglio .et.s { color: var(--oro); border-color: #6b5a35; }
+  #foglio .et.l { color: var(--lago); border-color: #3e5a63; }
+  #foglio .et.k { color: var(--rosso); border-color: #6b3f38; }
+  #foglio .et.ok { color: var(--verde); border-color: #4e6040; }
+  #foglio p { margin: .55rem 0; font-size: .95rem; }
+  #foglio .stato { background: var(--carta2); border-radius: 8px; padding: .5rem .7rem; margin-top: .6rem; font-size: .9rem; }
+  #foglio .stato b { color: var(--oro); }
+  #foglio .azioni { display: flex; gap: .5rem; margin: .8rem 0 .2rem; flex-wrap: wrap; }
+  #foglio .azioni a { flex: 1; min-width: 120px; text-align: center; padding: .6rem .5rem; border-radius: 10px; font-weight: 600;
+    text-decoration: none; background: var(--oro); color: #1a1408; }
+  #foglio .azioni a.sec { background: var(--carta2); color: var(--testo); border: 1px solid var(--bordo); }
+  #foglio h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); margin: 1rem 0 .3rem; }
+  #foglio .vicino { display: flex; align-items: baseline; gap: .55rem; width: 100%; text-align: left; background: none; border: 0;
+    border-bottom: 1px solid var(--bordo); color: var(--testo); padding: .5rem .1rem; font-size: .93rem; }
+  #foglio .vicino i { flex: none; width: 10px; height: 10px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+  #foglio .vicino i.q { border-radius: 2px; }
+  #foglio .vicino span { color: var(--tenue); font-size: .85rem; }
+  #foglio .vicino em { color: var(--rosso); font-style: normal; font-size: .72rem; border: 1px solid #6b3f38; border-radius: 999px; padding: 0 .35rem; }
+  #foglio .figura img { max-height: 40vh; object-fit: cover; object-position: top; }
 </style>
 </head>
 <body>
@@ -177,12 +253,38 @@
 </div>
 
 <div id="app" hidden>
+  <section id="v-rete" class="vista">
+    <div class="rete-barra">
+      <div class="riga1"><input type="search" id="rete-cerca" placeholder="Cerca e tocca invio…" autocomplete="off" list="rete-nomi">
+        <datalist id="rete-nomi"></datalist></div>
+      <div class="filtri" id="rete-filtri">
+        <button data-s="tutte" aria-pressed="true">Tutte</button>
+        <button data-s="0" aria-pressed="false">Sessione 0</button>
+        <button data-s="1" aria-pressed="false">Sessione 1</button>
+        <button data-s="2" aria-pressed="false">Sessione 2+</button>
+        <span class="sep"></span>
+        <button class="interr" data-t="luoghi" aria-pressed="true">Luoghi</button>
+        <button class="interr" data-t="fuori" aria-pressed="false">Background</button>
+        <button class="interr" data-t="segreti" aria-pressed="true">Segreti</button>
+      </div>
+    </div>
+    <div id="rete-tela">
+      <svg id="rete-svg" aria-label="Rete dei personaggi e dei luoghi"><g class="mondo"><g class="archi"></g><g class="nodi"></g></g></svg>
+      <div class="zoom"><button data-z="1.35" aria-label="Ingrandisci">+</button><button data-z="0.74" aria-label="Riduci">−</button>
+        <button data-z="0" aria-label="Adatta">⤢</button></div>
+      <div class="legenda"><span><i style="background:#c9a45c"></i>PG</span><span><i style="background:#8aa86f"></i>alleato</span>
+        <span><i style="background:#8b93a3"></i>neutrale</span><span><i style="background:#c0685a"></i>ostile</span>
+        <span><i style="background:#7a2626;box-shadow:0 0 0 2px #c0685a"></i>antagonista</span><span><i class="q" style="background:#3e5a63"></i>luogo</span></div>
+    </div>
+  </section>
+  <aside id="foglio" aria-live="polite"></aside>
   <section id="v-npc" class="vista"></section>
   <section id="v-pg" class="vista"></section>
   <section id="v-sessioni" class="vista"></section>
   <section id="v-archivio" class="vista"></section>
   <section id="v-doc" class="vista"></section>
   <nav class="schede" aria-label="Sezioni">
+    <a href="#rete" data-v="rete"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="12" cy="13" r="2.6"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7 7.2l3 3.8M17.2 6.4l-3.4 4.4M7 17.8l3-2.8M17 17.6l-3-2.6"/></svg>Rete</a>
     <a href="#npc" data-v="npc"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>NPC</a>
     <a href="#pg" data-v="pg"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>PG</a>
     <a href="#sessioni" data-v="sessioni"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Sessioni</a>
@@ -192,7 +294,7 @@
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "28731fcd39b5";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "e6f556bc03fa";
 const CHIAVE_SALVATA = "taccuino-chiave";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -269,7 +371,11 @@ function imgTag(id, classe) {
 }
 function caricaImmagini(radice) {
   radice.querySelectorAll("img[data-img]:not([src])").forEach(el => {
-    urlImmagine(el.dataset.img).then(u => { el.src = u; }).catch(() => { el.alt = "Immagine non disponibile"; });
+    const im = DATI.imgs[el.dataset.img];
+    const p = "mini" in el.dataset && im.fm
+      ? scarica(im.fm).then(buf => URL.createObjectURL(new Blob([buf], { type: "image/jpeg" })))
+      : urlImmagine(el.dataset.img);
+    p.then(u => { el.src = u; }).catch(() => { el.alt = "Immagine non disponibile"; });
   });
 }
 function figura(id) {
@@ -287,6 +393,8 @@ document.addEventListener("click", ev => {
   lente.id = "lente";
   lente.innerHTML = `<button aria-label="Chiudi">×</button><img src="${el.src}" alt="${esc(im.t)}">
     <div><b>${esc(im.t)}</b>${im.m ? "Si può mostrare: " + esc(im.m) : ""}</div>`;
+  // La miniatura si vede subito, poi arriva l'immagine intera
+  urlImmagine(el.dataset.img).then(u => { $("img", lente).src = u; });
   lente.addEventListener("click", () => lente.remove());
   document.body.appendChild(lente);
 });
@@ -504,19 +612,440 @@ function documento(percorso, ancora) {
   }
 }
 
+/* ---------- Rete ---------- */
+const COLORI = { alleato: "#8aa86f", neutrale: "#8b93a3", ostile: "#c0685a", antagonista: "#7a2626" };
+const ZONE_ORIZZ = { bg: [-430, 30], strada: [0, 170], hm: [430, 20], gruppo: [0, -250], fuori: [0, -470] };
+// Telefono in verticale: la città in alto, la strada in mezzo, il villaggio in basso, il gruppo a lato
+const ZONE_VERT = { bg: [0, -440], strada: [-150, 20], hm: [0, 430], gruppo: [190, -60], fuori: [330, -330] };
+let ZONE = ZONE_ORIZZ;
+const NS = "http://www.w3.org/2000/svg";
+const Rete = {
+  pronto: false, filtroS: "tutte", luoghi: true, fuori: false, segreti: true,
+  scelto: null, k: 1, tx: 0, ty: 0, pos: {},
+
+  prepara() {
+    if (this.pronto) return;
+    this.pronto = true;
+    const R = DATI.rete;
+    this.nodi = Object.fromEntries(R.nodi.map(n => [n.id, n]));
+    this.archi = R.archi;
+    this.svg = $("#rete-svg");
+    this.mondo = $(".mondo", this.svg);
+    this.svg.insertAdjacentHTML("afterbegin", `<defs>
+      <clipPath id="ritaglio-tondo" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>
+      <clipPath id="ritaglio-quadro" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".22"/></clipPath></defs>`);
+    // L'immagine di un nodo: la sua, oppure quella della scheda NPC o PG
+    for (const n of R.nodi) {
+      let img = n.img;
+      if (!DATI.imgs[img] && n.tipo === "npc") {
+        const carta = document.querySelector(`#v-npc details.npc[id="${CSS.escape(n.id)}"]`);
+        img = carta && (carta.dataset.img || "").split(" ").find(i => DATI.imgs[i]);
+      }
+      if (!DATI.imgs[img] && n.apri) {
+        const pg = DATI.pg.find(p => "#pg/" + p.slug === n.apri);
+        img = pg && pg.img;
+      }
+      n.immagine = DATI.imgs[img] ? img : null;
+    }
+    // Nodi e archi si creano una volta; i filtri li nascondono
+    for (const a of this.archi) {
+      a.el = document.createElementNS(NS, "line");
+      a.el.setAttribute("class", "arco" + (a.struttura ? " struttura" : "") + (a.segreto ? " segreto" : ""));
+      $(".archi", this.svg).appendChild(a.el);
+    }
+    for (const n of R.nodi) {
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", `nodo ${n.tipo === "luogo" ? "luogo" : n.tipo}${n.hub ? " hub" : ""}`);
+      g.dataset.id = n.id;
+      let forma;
+      const foto = n.immagine;
+      if (n.tipo === "luogo") {
+        const l = n.hub ? 26 : foto ? 30 : 15;
+        forma = `<rect x="${-l / 2}" y="${-l / 2}" width="${l}" height="${l}" rx="${n.hub ? 6 : foto ? 7 : 3}" fill="#3e5a63" stroke="#6f9aa8" stroke-width="1.5"/>
+          ${foto ? `<image class="mini" x="${-l / 2 + 1.5}" y="${-l / 2 + 1.5}" width="${l - 3}" height="${l - 3}" clip-path="url(#ritaglio-quadro)" preserveAspectRatio="xMidYMid slice"/>` : ""}
+          <rect class="anello" x="${-l / 2 - 5}" y="${-l / 2 - 5}" width="${l + 10}" height="${l + 10}" rx="${n.hub ? 9 : 8}"/>`;
+        n.raggio = l / 2 + 2;
+      } else {
+        const r = foto ? 16 : n.tipo === "pg" ? 11 : 9;
+        const colore = n.tipo === "pg" ? "#c9a45c" : COLORI[n.ruolo] || COLORI.neutrale;
+        const bordo = foto ? `stroke="${colore}" stroke-width="3"` : n.ruolo === "antagonista" ? `stroke="#c0685a" stroke-width="2.5"` : n.tipo === "fuori" ? `stroke="#9a9a94" stroke-dasharray="2 2" stroke-width="1.5"` : `stroke="#14161a" stroke-width="1.5"`;
+        forma = `<circle r="${r}" fill="${n.tipo === "fuori" ? "#1d2026" : colore}" ${bordo}/>
+          ${foto ? `<image class="mini" x="${-r + 1.5}" y="${-r + 1.5}" width="${2 * r - 3}" height="${2 * r - 3}" clip-path="url(#ritaglio-tondo)" preserveAspectRatio="xMidYMid slice"/>` : ""}
+          ${n.tipo === "fuori" && !foto ? `<circle r="4" fill="${colore}"/>` : ""}<circle class="anello" r="${r + 5}"/>`;
+        n.raggio = r;
+      }
+      // Area di tocco più grande del disegno
+      g.innerHTML = `<circle r="22" fill="transparent"/>${forma}<text y="${n.raggio + 14}">${esc(n.etichetta || n.nome)}</text>`;
+      n.el = g;
+      $(".nodi", this.svg).appendChild(g);
+      if (foto) {
+        const im = DATI.imgs[foto];
+        scarica(im.fm || im.f).then(buf => {
+          $("image.mini", g).setAttribute("href", URL.createObjectURL(new Blob([buf], { type: "image/jpeg" })));
+        }).catch(() => {});
+      }
+    }
+    $("#rete-nomi").innerHTML = R.nodi.map(n => `<option value="${esc(n.nome)}">`).join("");
+    this.eventi();
+  },
+
+  visibile(n) {
+    if (n.tipo === "fuori") return this.fuori && this.filtroS === "tutte";
+    if (n.tipo === "luogo" && !this.luoghi) return false;
+    if (this.filtroS === "tutte") return true;
+    const s = +this.filtroS;
+    return n.s.some(x => (s === 2 ? x >= 2 : x === s));
+  },
+  arcoVisibile(a) {
+    if (!this.nodi[a.da].vis || !this.nodi[a.a].vis) return false;
+    if (a.segreto && !this.segreti) return false;
+    if (this.filtroS !== "tutte" && a.s) {
+      const s = +this.filtroS;
+      return a.s.some(x => (s === 2 ? x >= 2 : x === s));
+    }
+    return true;
+  },
+
+  /* Disposizione a forze: ogni zona (città, strada, villaggio, gruppo) ha il suo centro */
+  disponi() {
+    const box = this.svg.getBoundingClientRect();
+    const zone = box.height > box.width * 1.1 ? ZONE_VERT : ZONE_ORIZZ;
+    if (zone !== ZONE) { ZONE = zone; this.pos = {}; }
+    const vis = Object.values(this.nodi).filter(n => n.vis);
+    const archi = this.archi.filter(a => a.vis);
+    const seme = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h >>> 0) % 1000) / 1000; };
+    for (const n of vis) {
+      const p = this.pos[n.id];
+      const [zx, zy] = ZONE[n.zona] || [0, 0];
+      n.x = p ? p.x : zx + (seme(n.id) - .5) * 260;
+      n.y = p ? p.y : zy + (seme(n.id + "y") - .5) * 220;
+      n.vx = n.vy = 0;
+    }
+    for (let passo = 0; passo < 420; passo++) {
+      const caldo = 1 - passo / 420;
+      for (let i = 0; i < vis.length; i++) {
+        const a = vis[i];
+        for (let j = i + 1; j < vis.length; j++) {
+          const b = vis[j];
+          let dx = a.x - b.x, dy = a.y - b.y;
+          let d2 = dx * dx + dy * dy;
+          if (d2 < 1) { dx = seme(a.id + b.id) - .5; dy = .5; d2 = 1; }
+          if (d2 > 250000) continue;
+          const f = 5200 / d2;
+          const d = Math.sqrt(d2);
+          a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f;
+        }
+      }
+      for (const e of archi) {
+        const a = this.nodi[e.da], b = this.nodi[e.a];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        const lung = e.struttura ? 85 : 120;
+        const f = (d - lung) * (e.struttura ? .05 : .025);
+        a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f;
+      }
+      for (const n of vis) {
+        const [zx, zy] = ZONE[n.zona] || [0, 0];
+        const g = n.hub ? .06 : .012;
+        n.vx += (zx - n.x) * g; n.vy += (zy - n.y) * g;
+        const v = Math.sqrt(n.vx * n.vx + n.vy * n.vy), max = 30 * caldo + 2;
+        if (v > max) { n.vx *= max / v; n.vy *= max / v; }
+        n.x += n.vx; n.y += n.vy;
+        n.vx *= .6; n.vy *= .6;
+      }
+    }
+    for (const n of vis) this.pos[n.id] = { x: n.x, y: n.y };
+  },
+
+  ricalcola(anima) {
+    for (const n of Object.values(this.nodi)) n.vis = this.visibile(n);
+    for (const a of this.archi) a.vis = this.arcoVisibile(a);
+    // Un luogo senza nessun collegamento visibile, in una sessione, non serve
+    if (this.filtroS !== "tutte") {
+      const toccati = new Set();
+      for (const a of this.archi) if (a.vis && !a.struttura) { toccati.add(a.da); toccati.add(a.a); }
+      for (const n of Object.values(this.nodi)) {
+        if (n.vis && n.tipo === "luogo" && !n.hub && !toccati.has(n.id)) n.vis = false;
+      }
+      for (const a of this.archi) a.vis = this.arcoVisibile(a);
+    }
+    this.disponi();
+    this.mondo.classList.toggle("anima", !!anima);
+    this.disegna();
+    if (this.scelto && !this.nodi[this.scelto].vis) this.deseleziona();
+    else this.evidenzia();
+    this.adatta();
+    if (anima) setTimeout(() => this.mondo.classList.remove("anima"), 500);
+  },
+
+  disegna() {
+    for (const n of Object.values(this.nodi)) {
+      n.el.style.display = n.vis ? "" : "none";
+      if (n.vis) n.el.setAttribute("transform", `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
+    }
+    for (const a of this.archi) {
+      a.el.style.display = a.vis ? "" : "none";
+      if (!a.vis) continue;
+      const p = this.nodi[a.da], q = this.nodi[a.a];
+      a.el.setAttribute("x1", p.x.toFixed(1)); a.el.setAttribute("y1", p.y.toFixed(1));
+      a.el.setAttribute("x2", q.x.toFixed(1)); a.el.setAttribute("y2", q.y.toFixed(1));
+    }
+  },
+
+  vista() { this.mondo.setAttribute("transform", `translate(${this.tx},${this.ty}) scale(${this.k})`); },
+  adatta() {
+    const vis = Object.values(this.nodi).filter(n => n.vis);
+    if (!vis.length) return;
+    const box = this.svg.getBoundingClientRect();
+    if (!box.width) return;
+    const xs = vis.map(n => n.x), ys = vis.map(n => n.y);
+    const x0 = Math.min(...xs) - 50, x1 = Math.max(...xs) + 50, y0 = Math.min(...ys) - 40, y1 = Math.max(...ys) + 60;
+    this.k = Math.max(.25, Math.min(1.6, box.width / (x1 - x0), (box.height - 30) / (y1 - y0)));
+    this.tx = box.width / 2 - (x0 + x1) / 2 * this.k;
+    this.ty = (box.height - 30) / 2 - (y0 + y1) / 2 * this.k;
+    this.vista();
+  },
+  zoom(f, cx, cy) {
+    const box = this.svg.getBoundingClientRect();
+    cx = cx ?? box.width / 2; cy = cy ?? box.height / 2;
+    const k = Math.max(.2, Math.min(4, this.k * f));
+    this.tx = cx - (cx - this.tx) * (k / this.k);
+    this.ty = cy - (cy - this.ty) * (k / this.k);
+    this.k = k;
+    this.vista();
+  },
+  centra(id) {
+    const n = this.nodi[id], box = this.svg.getBoundingClientRect();
+    if (this.k < .9) this.k = .9;
+    // Il foglio copre la parte bassa: il nodo va sopra, a un quinto dello schermo
+    this.tx = box.width / 2 - n.x * this.k;
+    this.ty = Math.max(60, window.innerHeight * .22 - box.top) - n.y * this.k;
+    this.mondo.style.transition = "transform .35s ease";
+    this.vista();
+    setTimeout(() => { this.mondo.style.transition = ""; }, 400);
+  },
+
+  vicini(id) {
+    return this.archi.filter(a => a.vis && (a.da === id || a.a === id)).map(a => ({ arco: a, altro: a.da === id ? a.a : a.da }));
+  },
+  evidenzia() {
+    const id = this.scelto;
+    const vicini = id ? new Set(this.vicini(id).map(v => v.altro).concat(id)) : null;
+    for (const n of Object.values(this.nodi)) {
+      n.el.classList.toggle("attenuato", !!vicini && !vicini.has(n.id));
+      n.el.classList.toggle("scelto", n.id === id);
+    }
+    for (const a of this.archi) {
+      const tocca = id && (a.da === id || a.a === id);
+      a.el.classList.toggle("acceso", !!tocca);
+      a.el.classList.toggle("attenuato", !!id && !tocca);
+    }
+    // L'arco acceso sopra gli altri
+    if (id) this.archi.filter(a => a.vis && (a.da === id || a.a === id)).forEach(a => a.el.parentNode.appendChild(a.el));
+  },
+  seleziona(id, centra) {
+    if (!this.nodi[id]) return;
+    if (!this.nodi[id].vis) {
+      // Se il filtro lo nasconde, si torna a "Tutte"
+      this.filtroS = "tutte";
+      if (this.nodi[id].tipo === "fuori") this.fuori = true;
+      if (this.nodi[id].tipo === "luogo") this.luoghi = true;
+      this.aggiornaBottoni();
+      this.ricalcola(false);
+    }
+    this.scelto = id;
+    this.evidenzia();
+    this.foglio(id);
+    if (!centra) {
+      // Se il nodo finisce sotto il foglio (fino al 58% dello schermo), la rete scorre per mostrarlo
+      const n = this.nodi[id], box = this.svg.getBoundingClientRect();
+      const y = n.y * this.k + this.ty, x = n.x * this.k + this.tx;
+      const fogliaDa = window.innerHeight * .42 - box.top;
+      if (y > fogliaDa - 30 || y < 20 || x < 20 || x > box.width - 20) centra = true;
+    }
+    if (centra) this.centra(id);
+    history.replaceState(null, "", "#rete/" + encodeURIComponent(id));
+  },
+  deseleziona() {
+    this.scelto = null;
+    this.evidenzia();
+    $("#foglio").classList.remove("aperto");
+    if (location.hash.startsWith("#rete/")) history.replaceState(null, "", "#rete");
+  },
+
+  foglio(id) {
+    const n = this.nodi[id];
+    const carta = n.tipo === "npc" ? document.querySelector(`#v-npc details.npc[id="${CSS.escape(id)}"]`) : null;
+    const pg = n.tipo === "pg" ? DATI.pg.find(p => "#pg/" + p.slug === n.apri) : null;
+    let corpo = "", testo = "";
+    if (carta) {
+      const chi = carta.querySelector(".corpo > p");
+      const stato = carta.querySelector(".corpo > .stato");
+      corpo = `<div class="riga">${$(".riga", carta).innerHTML}</div><div class="etichette">${$(".etichette", carta).innerHTML}</div>`;
+      testo = `${chi ? `<p>${chi.innerHTML}</p>` : ""}${stato ? `<div class="stato">${stato.innerHTML}</div>` : ""}`;
+    } else if (pg) {
+      const c = pg.comb;
+      corpo = `<div class="riga">${pg.intest["Classe e livello"] || ""}</div>
+        <div class="etichette">${pg.giocatore ? `<span class="et s">${esc(pg.giocatore)}</span>` : ""}
+        <span class="et">CA ${esc(primo(c.CA))}</span><span class="et">PF ${esc(primo(c["PF massimi"]))}</span>
+        <span class="et">Iniziativa ${esc(primo(c.Iniziativa))}</span><span class="et">Perc. ${esc(primo(pg.percezione))}</span></div>`;
+      testo = `<p>${[pg.intest.Specie, pg.intest.Background, pg.intest.Allineamento].filter(Boolean).join(" · ")}</p>`;
+    } else {
+      const sess = n.s.length ? n.s.map(s => `<span class="et s">Sessione ${s === 2 ? "2+" : s}</span>`).join("") : `<span class="et">fuori scena</span>`;
+      corpo = `<div class="etichette">${sess}<span class="et l">${n.tipo === "luogo" ? "luogo" : n.tipo === "pg" ? "PG" : "background"}</span></div>`;
+      testo = n.r ? `<p>${esc(n.r)}</p>` : "";
+    }
+    const azioni = [];
+    if (carta) azioni.push(`<a href="#npc/${id}">Scheda</a>`);
+    if (pg) azioni.push(`<a href="${n.apri}">Scheda del PG</a>`);
+    const doc = n.doc || (carta && carta.dataset.doc) || (pg && pg.doc);
+    if (doc) {
+      const [p, a] = doc.split("#");
+      if (DATI.docs[p]) azioni.push(`<a class="sec" href="${hashDoc(p, a)}">Documento</a>`);
+    }
+    // Collegamenti: prima le persone, poi i luoghi
+    const vicini = this.vicini(id).sort((x, y) => (this.nodi[x.altro].tipo === "luogo") - (this.nodi[y.altro].tipo === "luogo"));
+    const riga = v => {
+      const m = this.nodi[v.altro];
+      const colore = m.tipo === "pg" ? "#c9a45c" : m.tipo === "luogo" ? "#3e5a63" : COLORI[m.ruolo] || COLORI.neutrale;
+      const testo = v.arco.t || (v.arco.struttura ? (v.arco.da === id ? "la zona" : "un luogo della zona") : "");
+      return `<button class="vicino" data-vai="${m.id}"><i class="${m.tipo === "luogo" ? "q" : ""}" style="background:${colore}"></i>
+        <b>${esc(m.nome)}</b> <span>${esc(testo)}</span>${v.arco.segreto ? " <em>segreto</em>" : ""}</button>`;
+    };
+    const persone = vicini.filter(v => this.nodi[v.altro].tipo !== "luogo").map(riga).join("");
+    const luoghi = vicini.filter(v => this.nodi[v.altro].tipo === "luogo").map(riga).join("");
+    const f = $("#foglio");
+    f.innerHTML = `<div class="dentro"><div class="maniglia"></div>
+      <div class="testa">${n.immagine ? `<img class="foto${n.tipo === "luogo" ? " quadra" : ""}" data-img="${esc(n.immagine)}" data-mini alt="${esc(DATI.imgs[n.immagine].t)}">` : ""}
+        <h2>${esc(n.nome)}</h2><button class="chiudi" aria-label="Chiudi">×</button></div>
+      ${corpo}${azioni.length ? `<div class="azioni">${azioni.join("")}</div>` : ""}${testo}
+      ${persone ? `<h3>Persone collegate</h3>${persone}` : ""}${luoghi ? `<h3>Luoghi</h3>${luoghi}` : ""}</div>`;
+    f.scrollTop = 0;
+    f.classList.add("aperto");
+    caricaImmagini(f);
+  },
+
+  aggiornaBottoni() {
+    document.querySelectorAll("#rete-filtri [data-s]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === this.filtroS)));
+    document.querySelectorAll("#rete-filtri [data-t]").forEach(b => b.setAttribute("aria-pressed", String(this[b.dataset.t])));
+  },
+
+  eventi() {
+    document.querySelectorAll("#rete-filtri [data-s]").forEach(b => b.addEventListener("click", () => {
+      this.filtroS = b.dataset.s;
+      this.aggiornaBottoni();
+      this.ricalcola(true);
+    }));
+    document.querySelectorAll("#rete-filtri [data-t]").forEach(b => b.addEventListener("click", () => {
+      this[b.dataset.t] = !this[b.dataset.t];
+      if (b.dataset.t === "fuori" && this.fuori) this.filtroS = "tutte";
+      this.aggiornaBottoni();
+      this.ricalcola(true);
+    }));
+    document.querySelectorAll(".zoom button").forEach(b => b.addEventListener("click", () => {
+      const z = +b.dataset.z;
+      if (z) this.zoom(z); else this.adatta();
+    }));
+    $("#rete-cerca").addEventListener("change", ev => {
+      const q = norm(ev.target.value.trim());
+      if (!q) return;
+      const n = Object.values(this.nodi).find(x => norm(x.nome) === q) || Object.values(this.nodi).find(x => norm(x.nome).includes(q));
+      if (n) { this.seleziona(n.id, true); ev.target.blur(); }
+    });
+    $("#foglio").addEventListener("click", ev => {
+      if (ev.target.closest(".chiudi")) { this.deseleziona(); return; }
+      const v = ev.target.closest("[data-vai]");
+      if (v) this.seleziona(v.dataset.vai, true);
+    });
+
+    // Trascinare per spostarsi, due dita per lo zoom, tocco per scegliere
+    const dita = new Map();
+    let inizio = null, pizzico = null;
+    const svg = this.svg;
+    svg.addEventListener("pointerdown", ev => {
+      svg.setPointerCapture(ev.pointerId);
+      dita.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (dita.size === 1) inizio = { x: ev.clientX, y: ev.clientY, tx: this.tx, ty: this.ty, mosso: false, nodo: ev.target.closest(".nodo") };
+      if (dita.size === 2) {
+        const [a, b] = [...dita.values()];
+        pizzico = { d: Math.hypot(a.x - b.x, a.y - b.y), k: this.k, tx: this.tx, ty: this.ty, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+        if (inizio) inizio.mosso = true;
+      }
+    });
+    svg.addEventListener("pointermove", ev => {
+      if (!dita.has(ev.pointerId)) return;
+      dita.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      const box = svg.getBoundingClientRect();
+      if (dita.size === 2 && pizzico) {
+        const [a, b] = [...dita.values()];
+        const k = Math.max(.2, Math.min(4, pizzico.k * Math.hypot(a.x - b.x, a.y - b.y) / pizzico.d));
+        const cx = pizzico.cx - box.left, cy = pizzico.cy - box.top;
+        const mx = (a.x + b.x) / 2 - box.left, my = (a.y + b.y) / 2 - box.top;
+        this.k = k;
+        this.tx = mx - (cx - pizzico.tx) * (k / pizzico.k);
+        this.ty = my - (cy - pizzico.ty) * (k / pizzico.k);
+        this.vista();
+      } else if (dita.size === 1 && inizio) {
+        const dx = ev.clientX - inizio.x, dy = ev.clientY - inizio.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) inizio.mosso = true;
+        if (inizio.mosso) { this.tx = inizio.tx + dx; this.ty = inizio.ty + dy; this.vista(); }
+      }
+    });
+    const fine = ev => {
+      dita.delete(ev.pointerId);
+      if (dita.size < 2) pizzico = null;
+      if (dita.size === 0 && inizio) {
+        if (!inizio.mosso && ev.type === "pointerup") {
+          if (inizio.nodo) this.seleziona(inizio.nodo.dataset.id, false);
+          else this.deseleziona();
+        }
+        inizio = null;
+      }
+      if (dita.size === 1) {
+        const [p] = [...dita.values()];
+        inizio = { x: p.x, y: p.y, tx: this.tx, ty: this.ty, mosso: true, nodo: null };
+      }
+    };
+    svg.addEventListener("pointerup", fine);
+    svg.addEventListener("pointercancel", fine);
+    svg.addEventListener("wheel", ev => {
+      ev.preventDefault();
+      const box = svg.getBoundingClientRect();
+      this.zoom(ev.deltaY < 0 ? 1.12 : 1 / 1.12, ev.clientX - box.left, ev.clientY - box.top);
+    }, { passive: false });
+    window.addEventListener("resize", () => {
+      if ($("#v-rete").hidden) return;
+      const box = this.svg.getBoundingClientRect();
+      // Solo se cambia l'orientamento si ridispone; altrimenti (barra del browser, tastiera) si lascia la vista com'è
+      if ((box.height > box.width * 1.1 ? ZONE_VERT : ZONE_ORIZZ) !== ZONE) this.ricalcola(false);
+    });
+  },
+
+  mostra(id) {
+    const prima = !this.pronto;
+    this.prepara();
+    // La prima disposizione va fatta con la vista visibile, per conoscerne la forma
+    if (prima || !this._adattato) { this._adattato = true; this.ricalcola(false); }
+    if (id) this.seleziona(id, true);
+    else if (this.scelto) this.foglio(this.scelto);
+  },
+};
+
 /* ---------- Navigazione ---------- */
 const posizioni = {};
 let hashCorrente = null;
 function mostra(nome) {
   document.querySelectorAll(".vista").forEach(s => { s.hidden = s.id !== "v-" + nome; });
+  if (nome !== "rete") $("#foglio").classList.remove("aperto");
+  document.body.style.overflow = nome === "rete" ? "hidden" : "";
   const tab = nome === "doc" ? null : nome;
   document.querySelectorAll("nav.schede a").forEach(a => a.classList.toggle("attiva", a.dataset.v === tab));
 }
 function vai() {
   if (hashCorrente !== null) posizioni[hashCorrente] = window.scrollY;
-  const h = decodeURIComponent(location.hash.slice(1)) || "npc";
+  const h = decodeURIComponent(location.hash.slice(1)) || "rete";
   hashCorrente = h;
   const ripristina = () => window.scrollTo(0, posizioni[h] || 0);
+  if (h === "rete" || h.startsWith("rete/")) { mostra("rete"); Rete.mostra(h.slice(5)); return; }
   if (h.startsWith("doc/")) {
     const [p, a] = h.slice(4).split("::");
     mostra("doc"); documento(p, a); return;
@@ -526,6 +1055,7 @@ function vai() {
   if (h === "sessioni") { mostra("sessioni"); vistaSessioni(); ripristina(); return; }
   if (h.startsWith("s/")) { mostra("sessioni"); sessione(h.slice(2)); ripristina(); return; }
   if (h === "archivio") { mostra("archivio"); vistaArchivio(); ripristina(); return; }
+  if (h === "npc") { mostra("npc"); ripristina(); return; }
   mostra("npc");
   if (h.startsWith("npc/")) $("#v-npc")._apri(h.slice(4)); else ripristina();
 }
