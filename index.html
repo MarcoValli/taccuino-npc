@@ -155,7 +155,11 @@
   --citazione-sfondo: var(--bg-2); --citazione-bordo: var(--bordo-2);
   --r: 10px; --r-scatola: 12px; --r-foglio: 16px; --tocco: 44px;
   --ombra-scatola: none; --ombra-foglio: 0 -12px 40px rgba(0,0,0,.55); --ombra-mobile: 0 10px 30px rgba(0,0,0,.45);
-  --anello-ritratto: none; --filtro-ritratto: none;
+  --anello-ritratto: none; --filtro-ritratto: none; --filtro-immagine: none;
+  /* Il movimento dei fogli: una molla che arriva decisa e si assesta appena */
+  --molla: cubic-bezier(.16, 1, .3, 1);
+  /* Testo chiaro sopra un'immagine (l'onda e il tempo del palco) */
+  --su-immagine: #f4ecdc;
   --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   /* Caratteri per ruolo: titoli dei componenti, etichette, controlli, numeri */
@@ -177,6 +181,9 @@
   --cerca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
 }
 body.suona { --lettore: 58px; }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --molla: linear(0, .06 2%, .23 5%, .5 9%, .77 14%, .93 19%, 1.02 25%, 1.035 30%, 1.025 37%, 1.005 47%, .998 60%, 1); }
+}
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
@@ -199,10 +206,10 @@ h1, h2, h3, summary { text-wrap: balance; }
 @keyframes gira { to { transform: rotate(360deg); } }
 @keyframes apri { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 @keyframes suona { from { opacity: .35; } to { opacity: 1; } }
-/* Le immagini cifrate arrivano dopo: fino ad allora resta il fondo, senza il testo alternativo */
+/* Le immagini cifrate arrivano dopo: fino ad allora resta il posto (e il fondo di chi la contiene) */
 img[data-img] { height: auto; }
-img[data-img]:not([src]) { color: transparent; }
-img.rotta { color: var(--fg-3); font-size: .75rem; }
+img[data-img]:not([src]) { visibility: hidden; }
+img.rotta { visibility: visible; color: var(--fg-3); font-size: .75rem; }
 input[type=search] { width: 100%; font: 16px var(--font); padding: .6rem .8rem .6rem 2.2rem; margin: .2rem 0 .4rem; border-radius: var(--r);
   border: 1px solid var(--bordo-2); color: var(--fg); background: var(--bg-1) var(--cerca) no-repeat .75rem center; }
 input[type=search]:focus { outline: none; border-color: var(--fg-3); box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
@@ -350,11 +357,38 @@ details.acc.quieta > .acc-corpo { padding-bottom: .6rem; }
 
 .foglio { position: fixed; left: 0; right: 0; bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom)); max-height: 70vh;
   overflow-y: auto; overscroll-behavior: contain; background: var(--bg-1); border-top: 1px solid var(--bordo-2);
-  border-radius: var(--r-foglio) var(--r-foglio) 0 0; box-shadow: var(--ombra-foglio); }
+  border-radius: var(--r-foglio) var(--r-foglio) 0 0; box-shadow: var(--ombra-foglio); transition: transform .5s var(--molla); }
+/* Un foglio che compare (display da none) sale dal basso */
+@starting-style { .foglio:not(#foglio) { transform: translateY(100%); } }
 .foglio > .dentro { max-width: 720px; margin: 0 auto; padding: .45rem 1rem 1.1rem; }
 .foglio-testa { display: flex; align-items: center; gap: .75rem; }
 .foglio-testa h2 { flex: 1; min-width: 0; margin: 0; outline: none; font: var(--peso-titolo) 1.22rem/1.2 var(--font-titolo); letter-spacing: var(--spazio-titolo); }
 .maniglia { width: 36px; height: 4px; border-radius: 2px; background: var(--bordo-3); margin: .2rem auto .5rem; }
+.foglio .dentro > img.media { margin: .2rem 0 .8rem; }
+
+/* .media: l'immagine di un luogo o di una sessione, larga, ritagliata. In testa a una scatola
+   arriva ai bordi; nella copertina sfuma nella pagina; nel palco porta l'onda e il tempo. */
+img.media { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r);
+  background: var(--bg-2); filter: var(--filtro-immagine); cursor: zoom-in; }
+a img.media { cursor: inherit; }
+.scatola > img.media:first-child { width: calc(100% + 2rem); max-width: none; margin: 0 -1rem; aspect-ratio: 16 / 7;
+  border-radius: calc(var(--r-scatola) - 1px) calc(var(--r-scatola) - 1px) 0 0; }
+.scatola > img.media:first-child + .fila { padding: .75rem 0 .85rem; }
+
+/* La galleria dei volti: chi c'è nella sessione */
+.galleria.volti { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .75rem .6rem; margin: .3rem 0 .6rem; }
+.volto { display: grid; align-content: start; gap: .4rem; padding: 0; margin: 0; border: 0; background: none; color: var(--fg); text-align: left;
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.volto-foto { display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r);
+  /* Senza ritratto: l'iniziale nel colore del ruolo, su un fondo appena tinto */
+  background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--c-ruolo, var(--fg-3)) 16%, var(--bg-2)), var(--bg-2));
+  border: 1px solid var(--bordo); box-shadow: var(--ombra-scatola); transition: transform .18s var(--molla), border-color .18s; }
+.volto-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; filter: var(--filtro-ritratto); }
+.volto-foto b { font: var(--peso-titolo) 2.4rem/1 var(--font-iniziale, var(--font-titolo)); color: color-mix(in srgb, var(--c-ruolo, var(--fg-3)) 80%, var(--fg)); }
+.volto:hover .volto-foto { border-color: var(--bordo-3); }
+.volto:active .volto-foto { transform: scale(.97); }
+.volto-nome { display: flex; gap: .4rem; align-items: baseline; font: var(--peso-fila) .84rem/1.3 var(--font-titolo); letter-spacing: var(--spazio-titolo); }
+.volto-nome .punto { width: 7px; height: 7px; transform: translateY(-1px); }
 
 .barra-fissa { position: sticky; top: 0; z-index: 5; background: var(--vetro); border-bottom: 1px solid var(--bordo);
   backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px); }
@@ -413,7 +447,7 @@ ol.indice a { display: block; padding: .3rem 0; color: var(--fg); text-decoratio
 #app { padding-bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom) + 1.5rem); }
 .vista { min-height: 60vh; }
 .pagina { max-width: 720px; margin: 0 auto; padding: calc(.9rem + env(safe-area-inset-top)) 1rem 1rem; }
-h1.titolo { font: 600 1.6rem/1.15 var(--font); letter-spacing: -.035em; margin: .3rem 0 .35rem; color: var(--fg); }
+h1.titolo { font: 600 1.85rem/1.1 var(--font); letter-spacing: -.035em; margin: .3rem 0 .4rem; color: var(--fg); }
 .sotto { color: var(--fg-2); font-size: .9rem; margin: 0 0 .8rem; }
 .vuoto { color: var(--fg-3); text-align: center; padding: 2rem 0; font-size: .9rem; }
 .da-fare { color: var(--ambra); font-style: italic; }
@@ -485,6 +519,30 @@ nav.schede a.attiva::before { content: ""; position: absolute; top: 0; width: 28
 .doc-testa .fila-testo > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Sessione */
+/* La copertina: l'immagine arriva ai bordi e in cima allo schermo, poi sfuma nella pagina sotto il titolo */
+.copertina { position: relative; }
+.copertina.con-media { margin: calc(-.9rem - env(safe-area-inset-top)) -1rem 0; }
+.copertina.con-media img.media { aspect-ratio: 4 / 3; max-height: 54vh; border-radius: 0; cursor: zoom-in;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,.55) 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,.55) 72%, transparent 100%); }
+.copertina.con-media .sopra { position: absolute; top: calc(.75rem + env(safe-area-inset-top)); left: .8rem; }
+.copertina.con-media h1.titolo { position: relative; margin: -2.6rem 1rem .4rem; font-size: 2.15rem; line-height: 1.05; text-wrap: balance;
+  text-shadow: 0 1px 10px var(--bg); }
+.btn.sopra { background: rgba(10,10,10,.55); color: #f4f4f4; border-color: transparent; }
+.btn.sopra:hover { background: rgba(10,10,10,.7); color: #fff; }
+/* Il palco della scena: l'immagine del luogo; quando la scena è in corso, l'onda del suono e il tempo */
+.palco { position: relative; margin: 0 0 .8rem; }
+.palco:not(.con-media), .palco-stato { display: none; }
+details.scena.in-corso .palco { display: block; }
+details.scena.in-corso .palco-stato { display: flex; }
+.palco-stato { align-items: center; gap: .8rem; }
+.palco.con-media .palco-stato { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2rem .85rem .65rem; color: var(--su-immagine);
+  background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.35) 60%, transparent); border-radius: 0 0 var(--r) var(--r); }
+.palco:not(.con-media) .palco-stato { padding: .6rem .85rem; border-radius: var(--r); background: var(--tinta-attivo); color: var(--attivo); }
+canvas.onda { display: block; flex: 1; min-width: 0; height: 30px; color: inherit; }
+.tempo { flex: none; font: 600 .92rem var(--font-numeri); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.tempo.oltre { color: var(--rosso); }
+.palco.con-media .tempo.oltre { color: #ffb19f; }
 .seg { margin: .5rem -1rem .2rem; padding: .5rem 1rem; }
 .atto { margin-top: .4rem; }
 .atto + .atto { margin-top: 1.4rem; }
@@ -562,6 +620,12 @@ details.lettura > summary::before { content: ""; width: 15px; height: 15px; flex
 #lettore .fila-testo > small { order: -1; font-size: .74rem; color: var(--fg-3); }
 #lettore .suona .ic { color: var(--attivo); }
 #lettore .suona .ic path:last-child { animation: suona 1s ease-in-out infinite alternate; }
+/* Mentre suona, l'icona di Audio diventa l'onda vera; il tempo della scena accanto al suo stato */
+#lettore .l-audio canvas.onda { flex: none; width: 26px; height: 18px; color: var(--attivo); }
+#lettore .l-audio:not(.suona) canvas.onda, #lettore .l-audio.suona > .ic { display: none; }
+#lettore .tempo { font-size: inherit; font-weight: 500; color: var(--fg-2); }
+#lettore .tempo::before { content: "· "; }
+#lettore .tempo.oltre { color: var(--rosso); }
 /* Telefoni stretti: Audio solo con l'icona, così il titolo della scena resta leggibile */
 @media (max-width: 370px) {
   #lettore .l-audio { width: var(--tocco); padding: 0; }
@@ -570,7 +634,7 @@ details.lettura > summary::before { content: ""; width: 15px; height: 15px; flex
 }
 
 /* I fogli: il riepilogo (si apre scivolando) e l'audio */
-#foglio { z-index: 15; max-height: 60vh; transform: translateY(110%); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+#foglio { z-index: 15; max-height: 60vh; transform: translateY(110%); }
 #foglio.aperto { transform: none; }
 #audio { z-index: 18; }
 #foglio .maniglia, #foglio .foglio-testa { touch-action: none; }
@@ -681,8 +745,25 @@ fieldset.scatola .sotto { margin: .2rem 0 .6rem; }
 @media (prefers-reduced-motion: reduce) {
   .acc-corpo, .tasto.attivo::after, #lettore .suona .ic path:last-child, .btn[aria-busy=true] .ic, #vetrina.nuova .aiuto { animation: none; }
   #vetrina .aiuto { opacity: 1; }
-  #foglio, #avviso { transition-duration: .01s; }
+  .foglio, #avviso, #lente, #lente img, #vetrina, details.acc > summary::after, .volto-foto { transition-duration: .01s; }
   * { scroll-behavior: auto !important; }
+}
+
+/* Le transizioni tra stati (index.html, transizione()): le barre fisse restano ferme, la pagina
+   si dissolve; per Avanti, uno stacco: la scena finita esce a sinistra, la nuova entra da destra */
+nav.schede { view-transition-name: schede; }
+#lettore { view-transition-name: lettore; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+html[data-transizione="taglio"]::view-transition-old(root) { animation: .22s cubic-bezier(.4, 0, 1, 1) both stacco-esce; }
+html[data-transizione="taglio"]::view-transition-new(root) { animation: .46s cubic-bezier(.16, 1, .3, 1) both stacco-entra; }
+@keyframes stacco-esce { to { opacity: 0; transform: translateX(-6%); filter: blur(3px); } }
+@keyframes stacco-entra { from { opacity: 0; transform: translateX(9%); } }
+/* La lente e la vetrina si aprono dal buio, l'immagine si posa */
+#lente, #vetrina { transition: opacity .22s ease; }
+#lente img { transition: transform .4s var(--molla); }
+@starting-style {
+  #lente, #vetrina { opacity: 0; }
+  #lente img { transform: scale(.96); }
 }
 
 
@@ -707,6 +788,7 @@ body.medievale {
   --ombra-scatola: 0 1px 0 rgba(90,67,38,.18), 0 8px 18px -14px rgba(60,40,10,.55);
   --ombra-foglio: 0 -12px 40px rgba(60,40,10,.3); --ombra-mobile: 0 8px 24px rgba(60,40,10,.3);
   --anello-ritratto: 0 0 0 2px var(--bg-1), 0 0 0 3px rgba(90,67,38,.5); --filtro-ritratto: sepia(.55) contrast(1.05);
+  --filtro-immagine: sepia(.22) contrast(1.03); --font-iniziale: var(--gotico);
   --font: var(--serif); --mono: var(--capitale);
   --font-titolo: var(--capitale); --peso-titolo: 400; --peso-fila: 400; --spazio-titolo: .01em;
   --font-etichetta: var(--capitale); --maiuscolo: none; --spazio-etichetta: .02em; --colore-etichetta: var(--rubrica); --scala-etichetta: 1.35;
@@ -739,6 +821,11 @@ body.medievale ::selection { background: rgba(142,27,23,.2); }
 .medievale :is(h1.titolo, .eroe h1)::first-letter { font-family: var(--gotico); color: var(--rubrica); font-size: 1.35em; }
 .medievale :is(.pagina, .testa-pagina) > h1.titolo, .medievale #v-npc header h1.titolo { text-align: center; margin-top: .5rem; flex: 1; }
 .medievale .pagina > h1.titolo::after { content: "❦"; display: block; font-size: 1.05rem; color: var(--rubrica); margin-top: .3rem; }
+/* La copertina del taccuino: il titolo centrato sotto l'immagine, con il fregio */
+.medievale .copertina h1.titolo { text-align: center; text-shadow: 0 1px 12px var(--bg), 0 0 2px var(--bg); }
+.medievale .copertina h1.titolo::after { content: "❦"; display: block; font-size: 1.05rem; color: var(--rubrica); margin-top: .35rem; text-shadow: none; }
+.medievale .volto-foto { border-color: rgba(90,67,38,.45); box-shadow: 0 0 0 3px var(--bg-1), 0 0 0 4px rgba(90,67,38,.35), var(--ombra-scatola); }
+.medievale .volto-foto b { font-weight: 400; font-size: 2.8rem; }
 .medievale .md h2 { font: 400 1.25rem/1.3 var(--capitale); letter-spacing: .01em; }
 .medievale .md :is(h3, h4) { font: 400 1.05rem/1.3 var(--capitale); color: var(--rubrica); text-transform: none; letter-spacing: 0; }
 /* Le sezioni come capitoli del taccuino: il nastro, il capolettera, il sigillo per ciò che non si dice */
@@ -787,6 +874,7 @@ body.medievale.notte {
   --ombra-scatola: 0 1px 0 rgba(0,0,0,.3), 0 8px 18px -14px rgba(0,0,0,.8);
   --ombra-foglio: 0 -12px 40px rgba(0,0,0,.55); --ombra-mobile: 0 8px 24px rgba(0,0,0,.5);
   --anello-ritratto: 0 0 0 2px var(--bg-1), 0 0 0 3px rgba(234,217,184,.3); --filtro-ritratto: sepia(.35) contrast(1.05) brightness(.95);
+  --filtro-immagine: sepia(.18) brightness(.92);
   --vetro: rgba(28,21,14,.94); --vetro-2: rgba(36,27,18,.97); --punti: rgba(234,217,184,.08);
   --arco: rgba(234,217,184,.26); --arco-struttura: rgba(234,217,184,.13); --arco-segreto: rgba(224,113,92,.55);
   --c-pg: #d9a74e; --c-pg-testo: #1c150e; --c-alleato: #8fa65c; --c-alleato-testo: #1c150e; --c-neutrale: #9a8a70; --c-neutrale-testo: #1c150e;
@@ -802,6 +890,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 .notte a { text-decoration-color: rgba(224,113,92,.45); }
 .notte .galleria img, .notte .figura img { border-color: #2c2116; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 .notte .num { box-shadow: inset 0 0 0 1px rgba(224,113,92,.5); }
+.notte .volto-foto { border-color: rgba(234,217,184,.2); box-shadow: 0 0 0 3px var(--bg-1), 0 0 0 4px rgba(234,217,184,.18), var(--ombra-scatola); }
 .notte .fila mark { background: rgba(224,113,92,.25); }
 .notte .md code, .notte .md th { background: rgba(234,217,184,.07); }
 .notte .segmenti a[aria-selected="true"] { box-shadow: 0 0 0 1px rgba(224,113,92,.4); }
@@ -874,7 +963,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "d7b146388d5f";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "1e49ec97adb0";
 const CHIAVE_SALVATA = "taccuino-chiave", CACHE_MEDIA = "taccuino-media";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -983,7 +1072,8 @@ function btn(testo, { href = "", classe = "", attr = "", icona = "" } = {}) {
     : `<button type="button" class="btn ${classe}"${attributi(attr)}>${icona}${testo}</button>`;
 }
 const passaA = (testo, href) => `<div class="gruppo-btn sotto-testo">${btn(testo + " →", { href, classe: "pillola" })}</div>`;
-const indietro = (testo, href) => btn(`← ${testo}`, { href, classe: "quieto raso" });
+// Indietro: quieto sulla pagina; "sopra" quando sta su un'immagine, con il fondo che lo rende leggibile
+const indietro = (testo, href, classe = "") => btn(`← ${testo}`, { href, classe: classe === "sopra" ? "pillola piccolo sopra" : "quieto raso" });
 // Il ritratto di un nodo della rete: l'immagine, o l'iniziale nel colore del ruolo
 function ritratto(n, classe = "piccolo") {
   const im = Rete.immagineDi(n);
@@ -1012,25 +1102,27 @@ const Velo = {
 
 /* ---------- Immagini ---------- */
 // Cifrate: si scaricano solo quando servono. Un download fallito non resta in memoria.
+// Versioni: "fm" miniatura quadrata, "fd" media (copertine, griglie), "f" intera (lente, vetrina).
 const urlImmagini = {};
-function urlImmagine(id, mini) {
-  const im = DATI.imgs[id], f = mini && im.fm ? im.fm : im.f;
+function urlImmagine(id, versione = "f") {
+  const im = DATI.imgs[id], f = im[versione] || im.f;
   if (!urlImmagini[f]) {
     urlImmagini[f] = scarica(f).then(buf => URL.createObjectURL(new Blob([buf], { type: "image/jpeg" })));
     urlImmagini[f].catch(() => { delete urlImmagini[f]; });
   }
   return urlImmagini[f];
 }
-function imgTag(id, classe) {
+function imgTag(id, classe, versione = "") {
   const im = DATI.imgs[id];
   const largo = im.w > im.h ? " largo" : "";
-  return `<img data-img="${esc(id)}" class="${classe || ""}${largo}" alt="${esc(im.t)}" width="${im.w}" height="${im.h}">`;
+  return `<img data-img="${esc(id)}"${versione ? ` data-${versione}` : ""} class="${classe || ""}${largo}" alt="${esc(im.t)}" width="${im.w}" height="${im.h}">`;
 }
 function caricaImmagini(radice) {
   if (!radice) return;
   radice.querySelectorAll("img[data-img]:not([src])").forEach(el => {
     if (!DATI.imgs[el.dataset.img]) return;
-    urlImmagine(el.dataset.img, "mini" in el.dataset).then(u => { el.src = u; })
+    const versione = "mini" in el.dataset ? "fm" : "medio" in el.dataset ? "fd" : "f";
+    urlImmagine(el.dataset.img, versione).then(u => { el.src = u; })
       .catch(() => { el.alt = "Immagine non disponibile"; el.classList.add("rotta"); });
   });
 }
@@ -1194,7 +1286,7 @@ function preparaNpc() {
     testo.className = "fila-testo";
     testo.append(...sum.childNodes);
     sum.append(testo);
-    sum.insertAdjacentHTML("afterbegin", `<span class="av">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(iniziale(nome))}</span>`);
+    sum.insertAdjacentHTML("afterbegin", `<span class="av grande">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(iniziale(nome))}</span>`);
     $(".corpo", s)?.classList.add("acc-corpo");
     s.querySelectorAll("details.segreti").forEach(d => {
       d.classList.add("acc", "quieta", "avviso");
@@ -1328,8 +1420,10 @@ function vistaSessioni() {
       const scene = Regia.elenco(s).length;
       const et = [s === ultima && !s.resoconto ? `<span class="et s">prossima</span>` : "", `<span class="et">${s.resoconto ? "giocata" : "da giocare"}</span>`,
         scene ? `<span class="et">${scene} scene</span>` : "", s.imgs.length ? `<span class="et">${s.imgs.length} immagini</span>` : ""].join("");
-      return fila({ href: `#s/${s.dir}`, classe: "scatola", titolo: esc(s.t), sotto: `${esc(breveMeta(s, 150))}<span class="etichette">${et}</span>` });
+      return `<a class="scatola" href="#s/${s.dir}">${s.copertina ? imgTag(s.copertina, "media", "medio") : ""}
+        ${fila({ titolo: esc(s.t), sotto: `${esc(breveMeta(s, 150))}<span class="etichette">${et}</span>`, tag: "div" })}</a>`;
     }).join("")}</div>`;
+  caricaImmagini(v);
 }
 /* Le sezioni di un documento (h2) e i loro capitoli (h3) diventano fisarmoniche.
    Il testo prima della prima sezione resta visibile; la prima sezione parte aperta. */
@@ -1475,7 +1569,13 @@ function sessione(dir, scenaDaAprire) {
     return fisa({ id, titolo, corpo, classe, conta, aperto: aperto(id), sezione: true });
   };
   const traccia = s.traccia ? `${comandiFisarmonica()}<div class="md traccia">${s.traccia}</div>` : "";
-  const chips = lista => `<div class="chips">${lista.map(persona).join("")}</div>`;
+  // Chi c'è: una galleria di volti (l'iniziale nel colore del ruolo, se manca il ritratto)
+  const volto = n => {
+    const im = Rete.immagineDi(n);
+    return `<button type="button" class="volto" data-recap="${n.id}"><span class="volto-foto" style="--c-ruolo: var(--c-${{ antagonista: "antag", pg: "pg" }[ruoloDi(n)] || ruoloDi(n)})">${im ? imgTag(im, "", "medio") : `<b>${esc(iniziale(n.nome))}</b>`}</span>
+      <span class="volto-nome"><i class="punto r-${ruoloDi(n)}"></i>${esc(n.etichetta || n.nome)}</span></button>`;
+  };
+  const chips = lista => `<div class="galleria volti">${lista.map(volto).join("")}</div>`;
   let html = "";
   if (s.resoconto) html += riquadro("s-resoconto", "Com'è andata", `<div class="md">${s.resoconto}</div>`);
   if (conScene) html += riquadro("s-scene", "Scene", Regia.html(s), "", Regia.elenco(s).length);
@@ -1494,8 +1594,10 @@ function sessione(dir, scenaDaAprire) {
   if (resto.length) voci.push(["m-altri", "Altri documenti", `<div class="elenco">${resto.map(voceDoc).join("")}</div>`, resto.length]);
   if (voci.length) html += riquadro("s-materiale", "Materiale", `<div class="elenco">${voci.map(([id, titolo, corpo, conta]) =>
     fisa({ id, titolo, corpo, conta: conta || "", aperto: aperto(id), classe: "voce-materiale" })).join("")}</div>`);
-  v.innerHTML = `<div class="pagina">${indietro("Sessioni", "#sessioni")}
-    <h1 class="titolo">${esc(s.t)}</h1>
+  // La copertina: il luogo della sessione a tutta larghezza, che sfuma nella pagina, con il titolo sopra
+  v.innerHTML = `<div class="pagina"><header class="copertina${s.copertina ? " con-media" : ""}">
+    ${s.copertina ? imgTag(s.copertina, "media", "medio") : ""}${indietro("Sessioni", "#sessioni", s.copertina ? "sopra" : "")}
+    <h1 class="titolo">${esc(s.t)}</h1></header>
     ${s.meta ? `<p class="sotto">${esc(breveMeta(s, 90))}</p>${fisa({ titolo: "Data e presenti", corpo: `<div class="md sotto">${s.meta}</div>`, classe: "quieta" })}` : ""}
     <nav class="seg filtri barra-fissa" aria-label="Parti della sessione">${sez.map(([id, t]) => `<a class="filtro quieto" href="#${id}" data-salta="${id}">${t}</a>`).join("")}</nav>${html}</div>`;
   v.querySelectorAll("[data-salta]").forEach(a => a.addEventListener("click", ev => {
@@ -1509,6 +1611,7 @@ function sessione(dir, scenaDaAprire) {
     localStorage.setItem("taccuino-aperti", JSON.stringify(aperti));
   }));
   // Le immagini si scaricano quando la loro parte si apre
+  caricaImmagini($(".copertina", v));
   const chi = $("#s-scena", v), imm = $("#m-immagini", v);
   if (chi) { chi.addEventListener("toggle", () => { if (chi.open) caricaImmagini(chi); }); if (chi.open) caricaImmagini(chi); }
   if (imm) imm.addEventListener("toggle", () => { if (imm.open) caricaImmagini(imm); });
@@ -1579,6 +1682,9 @@ const Regia = {
         const i = lista.indexOf(sc);
         const cue = tasto(sc.amb, "ambiente") + tasto(sc.mus, "musica") + (sc.fx || []).map(id => tasto(id, "effetto")).join("");
         const chi = (sc.chi || []).map(id => nodi[id]).filter(Boolean);
+        // Il palco: l'immagine del luogo, se c'è; quando la scena è in corso, l'onda del suono e il tempo
+        const palco = `<div class="palco${sc.img ? " con-media" : ""}">${sc.img ? imgTag(sc.img, "media", "medio") : ""}
+          <div class="palco-stato"><canvas class="onda" aria-hidden="true"></canvas><span class="tempo" data-tempo="${sc.id}" hidden></span></div></div>`;
         return `<details class="acc scena" id="${sc.id}">
         <summary class="fila"><span class="num">${sc.n}</span><span class="fila-testo">
           ${sc.intest ? `<span class="etichetta sc-intest">${esc(sc.intest)}</span>` : ""}<h4 class="sc-titolo">${esc(sc.t)}</h4>
@@ -1586,6 +1692,7 @@ const Regia = {
           <span class="sc-audio">${this.riassuntoAudio(sc)}</span></span>
           ${sc.durata ? `<span class="fila-fine sc-durata">${esc(sc.durata)}</span>` : ""}</summary>
         <div class="acc-corpo">
+          ${palco}
           <div class="console">
             ${btn(`${ICONE.play}<span>Avvia la scena</span>`, { classe: "primario alto largo avvia", attr: `data-avvia="${sc.id}"` })}
             ${cue ? `<div class="chips">${cue}</div>` : ""}
@@ -1644,17 +1751,22 @@ const Regia = {
     caricaImmagini(d);
     if (scorri !== "niente") d.scrollIntoView({ behavior: scorri === "subito" ? "auto" : "smooth", block: "start" });
   },
-  async avvia(id, dir) {
+  async avvia(id, dir, animata = true) {
     dir = dir || (this.s && this.s.dir);
     const t = this.trova(dir, id);
     if (!t) return;
     const sc = t.s;
     this.attiva = true;
-    localStorage.setItem("taccuino-scena", JSON.stringify({ dir, id }));
+    // L'ora d'inizio resta se si riavvia la stessa scena; dopo sei ore è un'altra sessione
+    const prima = this.salvata();
+    const da = prima && prima.dir === dir && prima.id === id && prima.da && Date.now() - prima.da < 6 * 3600e3 ? prima.da : Date.now();
+    localStorage.setItem("taccuino-scena", JSON.stringify({ dir, id, da }));
     this.stati[id] = "carica";
     Suoni.contesto(); // subito, dentro il tocco: su iPhone l'audio si sblocca solo così
-    this.segna();
+    // La scena si accende con una dissolvenza (dentro Avanti c'è già lo stacco)
+    if (animata) transizione(null, () => { this.segna(); Tempo.aggiorna(); }); else this.segna();
     Suoni.aggiorna();
+    Tempo.avvia();
     // Ambiente e musica partono ognuno per conto suo: se uno non si carica, l'altro suona
     const lavori = [], nomi = [];
     if ("amb" in sc) {
@@ -1673,16 +1785,18 @@ const Regia = {
     const d = this.scena(id);
     if (falliti.length && !(d && d.open && !this.v.hidden)) avviso(`Non si carica: ${falliti.join(", ")}.`, "Riprova", () => this.avvia(id, dir));
   },
-  // Avanti (dal lettore): avvia la scena dopo, e sulla pagina chiude quella finita
+  // Avanti (dal lettore): avvia la scena dopo, e sulla pagina chiude quella finita, con uno stacco
   avanti() {
     const t = this.segnata();
     if (!t || !t.dopo) return;
     const prima = this.scena(t.s.id);
-    this.avvia(t.dopo.id, t.dir);
-    if (prima && !this.v.hidden) {
+    if (!prima || this.v.hidden) { this.avvia(t.dopo.id, t.dir); return; }
+    Suoni.contesto();
+    transizione("taglio", () => {
+      this.avvia(t.dopo.id, t.dir, false);
       prima.open = false;
-      this.apri(t.dopo.id);
-    }
+      this.apri(t.dopo.id, "subito");
+    });
   },
   // Precedente e successiva: solo navigazione, l'audio resta com'è
   vaiA(id, da) {
@@ -1796,7 +1910,7 @@ Imposta.applica();
 /* Senza rete: tutti i file (dati, immagini, suoni) nella copia salvata del telefono */
 function fileOffline() {
   const media = new Set();
-  for (const im of Object.values(DATI.imgs)) { media.add(im.f); if (im.fm) media.add(im.fm); }
+  for (const im of Object.values(DATI.imgs)) for (const k of ["f", "fd", "fm"]) if (im[k]) media.add(im[k]);
   for (const x of Suoni.voci()) media.add(x.f);
   return [indirizzo("dati.bin"), ...media];
 }
@@ -2004,15 +2118,23 @@ const Suoni = {
     if (!this.ctx) {
       if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: suona anche in silenzioso
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // Tutto passa da un'uscita unica, ascoltata dall'analizzatore che disegna l'onda
+      this.master = this.ctx.createGain();
+      this.analisi = this.ctx.createAnalyser();
+      this.analisi.fftSize = 1024;
+      this.master.connect(this.ctx.destination);
+      this.master.connect(this.analisi);
       for (const k of ["amb", "fx", "mus"]) {
         this.uscite[k] = this.ctx.createGain();
         this.uscite[k].gain.value = this.vol[k];
-        this.uscite[k].connect(this.ctx.destination);
+        this.uscite[k].connect(this.master);
       }
     }
     if (this.ctx.state === "suspended") this.ctx.resume();
+    Onda.avvia();
     return this.ctx;
   },
+  suona() { return !!(this.ctx && (this.amb || (this.mus && !this.mus.el.paused) || this.fx.size)); },
   decodifica(id) {
     if (!this.buffer[id]) {
       this.buffer[id] = scarica(this.voce(id).f).then(buf => this.ctx.decodeAudioData(buf));
@@ -2201,6 +2323,7 @@ const Suoni = {
     this.segna();
     Lettore.disegna();
     PannelloAudio.righe();
+    Onda.avvia();
     const v = $("#v-suoni");
     if (!v.hidden && v.dataset.pronta) {
       this.disegnaBrani();
@@ -2275,6 +2398,87 @@ const Suoni = {
   },
 };
 
+/* L'onda: il suono che c'è davvero, disegnato. Ogni <canvas class="onda"> visibile mostra la
+   storia del volume (le ultime decine di istanti) come barre che scorrono, nel colore del tema.
+   Gira solo mentre qualcosa suona, la pagina è visibile e il movimento non è ridotto; 30 fotogrammi
+   al secondo, poi si ferma da sola. */
+const Onda = {
+  storia: [], raf: 0, ultimo: 0, livello: 0,
+  ridotto: matchMedia("(prefers-reduced-motion: reduce)"),
+  avvia() { if (!this.raf && !document.hidden) this.raf = requestAnimationFrame(t => this.giro(t)); },
+  giro(t) {
+    this.raf = 0;
+    const tele = [...document.querySelectorAll("canvas.onda")].filter(c => c.offsetParent && c.getBoundingClientRect().bottom > 0 && c.getBoundingClientRect().top < innerHeight);
+    if (!Suoni.suona() || document.hidden) { this.storia = []; this.livello = 0; tele.forEach(c => this.disegna(c)); return; }
+    // Con il movimento ridotto niente scorrimento: un vumetro calmo, due volte al secondo
+    if (t - this.ultimo > (this.ridotto.matches ? 500 : 33)) {
+      this.ultimo = t;
+      const a = Suoni.analisi, d = this._d || (this._d = new Uint8Array(a.fftSize));
+      a.getByteTimeDomainData(d);
+      let somma = 0;
+      for (let i = 0; i < d.length; i++) { const v = (d[i] - 128) / 128; somma += v * v; }
+      // Il livello sale svelto e scende piano, come un vumetro
+      const rms = Math.sqrt(somma / d.length);
+      this.livello = rms > this.livello ? rms : this.livello * .9 + rms * .1;
+      this.storia.push(this.livello);
+      if (this.storia.length > 120) this.storia.shift();
+      tele.forEach(c => this.disegna(c));
+    }
+    this.raf = requestAnimationFrame(x => this.giro(x));
+  },
+  disegna(c) {
+    const dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return;
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const g = c.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = getComputedStyle(c).color;
+    const passo = c.classList.contains("mini") ? 3 : 4, barra = passo - 1.5, n = Math.floor(w / passo);
+    // Il picco recente fa da scala: anche un ambiente sommesso riempie l'onda, senza tagliare la musica
+    const scala = Math.max(.04, ...this.storia.slice(-60));
+    for (let i = 0; i < n; i++) {
+      const v = this.ridotto.matches && this.storia.length ? this.livello : this.storia[this.storia.length - n + i];
+      const alto = v === undefined ? 2 : Math.max(2, Math.min(1, v / scala) * h * .92);
+      g.globalAlpha = v === undefined ? .25 : .45 + .55 * (i / n);
+      g.beginPath();
+      if (g.roundRect) g.roundRect(i * passo, (h - alto) / 2, barra, alto, barra / 2); else g.rect(i * passo, (h - alto) / 2, barra, alto);
+      g.fill();
+    }
+  },
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) Onda.avvia(); });
+
+/* Il tempo della scena in corso, accanto alla durata prevista: si colora quando la supera */
+const Tempo = {
+  avvia() { if (!this.t) this.t = setInterval(() => this.aggiorna(), 1000); this.aggiorna(); },
+  aggiorna() {
+    const sc = Regia.attuale(), da = sc && Regia.salvata().da;
+    const passati = da ? Math.max(0, Math.floor((Date.now() - da) / 1000)) : 0;
+    const previsti = sc && parseInt(sc.s.durata, 10) * 60;
+    const testo = `${Math.floor(passati / 60)}:${String(passati % 60).padStart(2, "0")}`;
+    document.querySelectorAll("[data-tempo]").forEach(el => {
+      const mia = el.dataset.tempo === "" || (sc && el.dataset.tempo === sc.s.id);
+      el.hidden = !sc || !mia;
+      if (!sc || !mia) return;
+      el.textContent = el.dataset.tempo === "" || !previsti ? testo : `${testo} di ${sc.s.durata}`;
+      el.classList.toggle("oltre", !!previsti && passati > previsti);
+    });
+    if (!sc) { clearInterval(this.t); this.t = 0; }
+    // Un palco appena disegnato ha l'onda vuota: la linea di base compare subito, non quando arriva il suono
+    Onda.avvia();
+  },
+};
+
+/* Le transizioni tra due stati della pagina (View Transitions), dove ci sono e il movimento è
+   permesso: "taglio" per Avanti, come uno stacco di montaggio; senza tipo, una dissolvenza. */
+function transizione(tipo, cambia) {
+  if (!document.startViewTransition || Onda.ridotto.matches) { cambia(); return; }
+  document.documentElement.dataset.transizione = tipo || "";
+  const t = document.startViewTransition(() => { cambia(); });
+  t.finished.finally(() => { delete document.documentElement.dataset.transizione; });
+}
+
 /* Il lettore in basso: la scena in corso con Avanti, oppure ciò che suona; e il pulsante Audio */
 const Lettore = {
   disegna() {
@@ -2284,7 +2488,8 @@ const Lettore = {
     const qualcosa = !!(Suoni.amb || Suoni.mus || Suoni.fx.size);
     let html = "";
     if (sc) {
-      html = fila({ attr: "data-mostra-scena", inizio: `<span class="num su">${sc.s.n}</span>`, titolo: esc(sc.s.t), sotto: "Scena in corso" })
+      html = fila({ attr: "data-mostra-scena", inizio: `<span class="num su">${sc.s.n}</span>`, titolo: esc(sc.s.t),
+        sotto: `In corso <span class="tempo" data-tempo hidden></span>` })
         + (sc.dopo ? btn(`<span>Avanti</span>`, { classe: "primario", icona: ICONE.avanti, attr: `data-scena-avanti aria-label="Avanti: avvia la scena ${sc.dopo.n}, ${esc(sc.dopo.t)}"` }) : "");
     } else if (daRiprendere && !qualcosa) {
       html = fila({ attr: "data-riprendi", inizio: ICONE.riprova, titolo: `${daRiprendere.s.n} · ${esc(daRiprendere.s.t)}`, sotto: "Riprendi la scena" })
@@ -2294,8 +2499,8 @@ const Lettore = {
         : Suoni.amb ? ["Ambiente", Suoni.voce(Suoni.amb.id).t] : ["Effetti", `${Suoni.fx.size} in corso`];
       html = fila({ attr: "data-apri-audio", titolo: esc(nome), sotto: tipo });
     }
-    if (sc || qualcosa) html += btn("<span>Audio</span>", { classe: `l-audio${suona ? " suona" : ""}`, icona: ICONE.audio, attr: `data-apri-audio aria-label="Audio: cosa suona e volumi"` });
-    if (l._html !== html) { l.innerHTML = html; l._html = html; }
+    if (sc || qualcosa) html += btn(`<canvas class="onda mini" aria-hidden="true"></canvas><span>Audio</span>`, { classe: `l-audio${suona ? " suona" : ""}`, icona: ICONE.audio, attr: `data-apri-audio aria-label="Audio: cosa suona e volumi"` });
+    if (l._html !== html) { l.innerHTML = html; l._html = html; Tempo.aggiorna(); }
     l.hidden = !html;
     document.body.classList.toggle("suona", !!html);
     aggiornaRitorno();
@@ -2458,7 +2663,7 @@ const Rete = {
       g.innerHTML = `<circle r="22" fill="transparent"/>${forma}<text y="${n.raggio + 14}">${esc(n.etichetta || n.nome)}</text>`;
       n.el = g;
       $(".nodi", this.svg).appendChild(g);
-      if (foto) urlImmagine(foto, true).then(u => { $("image.mini", g).setAttribute("href", u); }).catch(() => {});
+      if (foto) urlImmagine(foto, "fm").then(u => { $("image.mini", g).setAttribute("href", u); }).catch(() => {});
     }
     this.eventi();
   },
@@ -2700,7 +2905,8 @@ const Rete = {
     const luoghi = vicini.filter(v => this.nodi[v.altro].tipo === "luogo").map(riga).join("");
     const f = $("#foglio");
     f.innerHTML = `<div class="dentro"><div class="maniglia" aria-hidden="true"></div>
-      <div class="foglio-testa">${n.immagine ? `<img class="${n.tipo === "luogo" ? "quadra" : ""}" data-img="${esc(n.immagine)}" data-mini alt="${esc(DATI.imgs[n.immagine].t)}">` : ""}
+      ${n.immagine && n.tipo === "luogo" ? imgTag(n.immagine, "media", "medio") : ""}
+      <div class="foglio-testa">${n.immagine && n.tipo !== "luogo" ? `<img data-img="${esc(n.immagine)}" data-mini alt="${esc(DATI.imgs[n.immagine].t)}">` : ""}
         <h2 id="foglio-titolo" tabindex="-1">${esc(n.nome)}</h2>${btn(ICONE.x, { classe: "icona tondo chiudi", attr: `aria-label="Chiudi"` })}</div>
       ${corpo}${azioni.length ? `<div class="gruppo-btn">${azioni.join("")}</div>` : ""}${testo}
       ${persone ? `<h3 class="gruppo">Persone collegate</h3><div class="elenco">${persone}</div>` : ""}
@@ -2970,6 +3176,7 @@ function avvia() {
   window.addEventListener("hashchange", vai);
   vai();
   Suoni.aggiorna();
+  if (Regia.attuale()) Tempo.avvia();
   setTimeout(() => potaCache().catch(() => {}), 5000);
 }
 </script>
