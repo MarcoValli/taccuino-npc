@@ -113,9 +113,14 @@
 :root {
   --bg: #0a0a0a; --bg-1: #111111; --bg-2: #171717; --bg-3: #1f1f1f;
   --bordo: #262626; --bordo-2: #333333; --bordo-3: #454545;
-  --fg: #ededed; --fg-2: #a1a1a1; --fg-3: #737373;
+  --fg: #ededed; --fg-2: #a1a1a1; --fg-3: #8a8a8a;
   --blu: #52a8ff; --verde: #5fd18a; --ambra: #f5b74f; --rosso: #f2655f; --viola: #b98cf5;
-  --raggio: 10px; --barra: 60px; --lettore: 0px;
+  --raggio: 10px; --barra: 62px; --lettore: 0px;
+  --vetro: rgba(10,10,10,.88); --vetro-2: rgba(17,17,17,.95); --punti: #1c1c1c;
+  --arco: #3a3a3a; --arco-struttura: #2c2c2c; --arco-segreto: #7a3330;
+  --c-pg: #f5b74f; --c-pg-testo: #0a0a0a; --c-alleato: #5fd18a; --c-alleato-testo: #0a0a0a; --c-neutrale: #8f8f8f; --c-neutrale-testo: #0a0a0a;
+  --c-ostile: #f2655f; --c-ostile-testo: #0a0a0a; --c-antag: #8f1d18; --c-antag-testo: #ffffff; --c-luogo: #0f2a44; --c-luogo-bordo: #52a8ff;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   /* Vecchi nomi, ancora usati dal codice */
@@ -125,13 +130,18 @@
 body.suona { --lettore: 52px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font);
+html { font-size: 16px; }
+html.testo-grande { font-size: 18.5px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: .94rem/1.55 var(--font);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 [hidden] { display: none !important; }
 a { color: var(--fg); text-decoration-color: var(--bordo-3); text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--fg); }
 button { font-family: inherit; cursor: pointer; }
 ::selection { background: rgba(82,168,255,.35); }
+::placeholder { color: var(--fg-3); opacity: 1; }
+p, li, dd, figcaption { text-wrap: pretty; }
+h1, h2, h3, summary { text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--blu); outline-offset: 2px; border-radius: 6px; }
 
 /* ---------- Blocco con password ---------- */
@@ -150,14 +160,17 @@ button { font-family: inherit; cursor: pointer; }
 .vista { min-height: 60vh; }
 .pagina { max-width: 720px; margin: 0 auto; padding: calc(.9rem + env(safe-area-inset-top)) 1rem 1rem; }
 nav.schede { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex;
-  background: rgba(10,10,10,.88); border-top: 1px solid var(--bordo);
+  background: var(--vetro); border-top: 1px solid var(--bordo);
   backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
   padding-bottom: env(safe-area-inset-bottom); }
-nav.schede a { flex: 1; height: var(--barra); display: grid; place-items: center; align-content: center; gap: 3px;
-  color: var(--fg-3); text-decoration: none; font-size: .68rem; font-weight: 500; letter-spacing: .01em; }
+nav.schede a { flex: 1; min-width: 0; height: 62px; display: grid; place-items: center; align-content: center; gap: 4px;
+  color: var(--fg-3); text-decoration: none; font-size: .72rem; font-weight: 500; letter-spacing: .01em; -webkit-tap-highlight-color: transparent; }
+nav.schede a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 nav.schede a svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 nav.schede a.attiva { color: var(--fg); }
 nav.schede a.attiva svg { stroke-width: 2; }
+nav.schede a.attiva::before { content: ""; position: absolute; top: 0; width: 28px; height: 2px; border-radius: 0 0 2px 2px; background: currentColor; }
+nav.schede a { position: relative; }
 
 h1.titolo { font: 600 1.6rem/1.15 var(--font); letter-spacing: -.035em; margin: .3rem 0 .35rem; color: var(--fg); }
 .sotto { color: var(--fg-2); font-size: .9rem; margin: 0 0 .8rem; }
@@ -176,7 +189,7 @@ h1.titolo { font: 600 1.6rem/1.15 var(--font); letter-spacing: -.035em; margin: 
 a.carta:hover { border-color: var(--bordo-3); background: var(--bg-2); }
 .carta .nome { font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
 .carta .riga { color: var(--fg-2); font-size: .88rem; margin-top: .15rem; }
-.chip { display: inline-flex; align-items: center; font: 500 .72rem/1 var(--font); padding: .28rem .55rem; border-radius: 999px;
+.chip { display: inline-flex; align-items: center; font: 500 .74rem/1 var(--font); padding: .28rem .55rem; border-radius: 999px;
   background: var(--bg-3); color: var(--fg-2); margin: .5rem .3rem 0 0; }
 .chip.oro { background: rgba(245,183,79,.12); color: var(--ambra); }
 input.cerca, .rete-barra input, .barra input[type=search] { width: 100%; font: 16px var(--font); padding: .6rem .8rem .6rem 2.2rem;
@@ -197,8 +210,8 @@ input.cerca:focus, .rete-barra input:focus, .barra input[type=search]:focus { ou
 details.acc > summary { list-style: none; display: flex; align-items: center; gap: .65rem; min-height: 50px; padding: .75rem 0;
   cursor: pointer; font-weight: 500; font-size: .98rem; letter-spacing: -.01em; -webkit-tap-highlight-color: transparent; }
 details.acc > summary::-webkit-details-marker { display: none; }
-details.acc > summary::after { content: ""; flex: none; margin-left: auto; width: 16px; height: 16px; opacity: .55; transition: transform .2s ease;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23ededed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+details.acc > summary::after { content: ""; flex: none; margin-left: auto; width: 16px; height: 16px; transition: transform .2s ease;
+  background: var(--fg-3); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
 details.acc[open] > summary::after { transform: rotate(180deg); }
 details.acc > summary .conta { font: .72rem var(--mono); color: var(--fg-3); }
 details.acc > summary .icona { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; flex: none;
@@ -208,7 +221,7 @@ details.acc > .acc-corpo { padding: 0 0 1rem; animation: apri .18s ease; }
 /* Fisarmoniche dentro i documenti: le sezioni (h2) e i capitoli (h3) */
 .md details.acc.s2 { border-bottom: 1px solid var(--bordo); }
 .md details.acc.s2 > summary h2 { margin: 0; padding: 0; border: 0; font-size: 1.06rem; }
-.md details.acc.s3 { border: 1px solid var(--bordo); border-radius: 8px; padding: 0 .75rem; margin: .45rem 0; background: var(--bg-2); }
+.md details.acc.s3 { border-top: 1px solid var(--bordo); padding: 0; margin: 0; }
 .md details.acc.s3 > summary { min-height: 44px; padding: .55rem 0; }
 .md details.acc.s3 > summary h3 { margin: 0; font-size: .95rem; }
 .md details.acc.s3 > .acc-corpo { padding-bottom: .7rem; }
@@ -259,15 +272,15 @@ img[data-img] { height: auto; }
 .tessere { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: .8rem 0; background: var(--bordo);
   border: 1px solid var(--bordo); border-radius: 12px; overflow: hidden; }
 .tessera { background: var(--bg-1); padding: .6rem .5rem; text-align: center; }
-.tessera .eti { font: 500 .64rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--fg-3); }
+.tessera .eti { font: 500 .75rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--fg-3); }
 .tessera .val { font: 600 1.3rem/1.25 var(--font); letter-spacing: -.02em; margin-top: .15rem; }
-.tessera .nota { font-size: .66rem; color: var(--fg-3); line-height: 1.25; }
+.tessera .nota { font-size: .75rem; color: var(--fg-3); line-height: 1.25; }
 .car { display: grid; grid-template-columns: repeat(6, 1fr); gap: .35rem; margin: .8rem 0; }
 .car > div { background: var(--bg-1); border: 1px solid var(--bordo); border-radius: 10px; padding: .5rem .1rem; text-align: center; }
-.car .sig { font: 500 .66rem var(--mono); letter-spacing: .04em; color: var(--fg-3); }
+.car .sig { font: 500 .75rem var(--mono); letter-spacing: .04em; color: var(--fg-3); }
 .car .mod { font: 600 1.15rem/1.2 var(--font); }
 .car .pun { font-size: .72rem; color: var(--fg-2); }
-.car .ts { font: .62rem var(--mono); color: var(--fg-3); margin-top: .15rem; }
+.car .ts { font: .75rem var(--mono); color: var(--fg-3); margin-top: .15rem; }
 .car .ts.comp { color: var(--verde); }
 @media (max-width: 420px) { .car { grid-template-columns: repeat(3, 1fr); } }
 .attacco { background: var(--bg-1); border: 1px solid var(--bordo); border-radius: 10px; padding: .65rem .8rem; margin: 0 0 .45rem; }
@@ -277,7 +290,7 @@ img[data-img] { height: auto; }
 .attacco .r3 { font-size: .8rem; color: var(--fg-3); }
 
 /* ---------- Documenti (markdown) ---------- */
-.doc-testa { position: sticky; top: 0; z-index: 10; background: rgba(10,10,10,.85); border-bottom: 1px solid var(--bordo);
+.doc-testa { position: sticky; top: 0; z-index: 10; background: var(--vetro); border-bottom: 1px solid var(--bordo);
   backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
   padding: calc(.45rem + env(safe-area-inset-top)) 1rem .45rem; }
 .doc-testa > div { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: .7rem; }
@@ -303,7 +316,7 @@ details.indice a { color: var(--fg); text-decoration: none; display: block; padd
 .md li { margin: .22rem 0; }
 .md li::marker { color: var(--fg-3); }
 .md strong { font-weight: 600; color: #fff; }
-.md blockquote { margin: .8rem 0; padding: .6rem .9rem; border-left: 2px solid var(--fg-3); background: var(--bg-2); border-radius: 0 8px 8px 0; color: var(--fg); }
+.md blockquote { margin: .8rem 0; padding: .65rem .9rem; border: 1px solid var(--bordo-2); background: var(--bg-2); border-radius: 8px; color: var(--fg); font-style: italic; }
 .md code { background: var(--bg-3); padding: .1rem .35rem; border-radius: 5px; font: .82em var(--mono); color: var(--ambra); }
 .md pre { background: var(--bg-2); border: 1px solid var(--bordo); padding: .75rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
 .md pre code { padding: 0; background: none; color: var(--fg); }
@@ -320,21 +333,24 @@ details.indice a { color: var(--fg); text-decoration: none; display: block; padd
 
 /* ---------- Pagina di sessione ---------- */
 .seg { display: flex; gap: .3rem; overflow-x: auto; margin: .5rem -1rem .2rem; padding: .5rem 1rem; scrollbar-width: none;
-  position: sticky; top: 0; z-index: 5; background: rgba(10,10,10,.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 5; background: var(--vetro); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--bordo); }
 .seg::-webkit-scrollbar { display: none; }
 .seg a { flex: none; font-size: .8rem; font-weight: 500; padding: .35rem .7rem; border-radius: 999px; color: var(--fg-2); text-decoration: none; }
 .seg a:hover, .seg a.su { color: var(--fg); background: var(--bg-3); }
 .testa-sessione { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.stile-btn { font: 500 .75rem var(--font); color: var(--fg-2); background: var(--bg-1); border: 1px solid var(--bordo-2);
-  border-radius: 999px; padding: .35rem .75rem; white-space: nowrap; }
 details.riquadro { background: var(--bg-1); border: 1px solid var(--bordo); border-radius: 12px; padding: 0 1rem; margin: .65rem 0; scroll-margin-top: 60px; }
 details.riquadro > summary h2 { font: 600 1rem/1.2 var(--font); letter-spacing: -.01em; margin: 0; }
 details.riquadro.attento { border-color: rgba(242,101,95,.35); background: rgba(242,101,95,.05); }
 details.riquadro.attento > summary h2 { color: var(--rosso); }
 details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top: .6rem; }
 /* La traccia: ogni blocco è una fisarmonica */
-.blocco-traccia { border: 1px solid var(--bordo); border-radius: 8px; background: var(--bg-2); margin: .45rem 0; padding: 0 .8rem; }
+.blocco-traccia { border-top: 1px solid var(--bordo); margin: 0; padding: 0; }
+.blocco-traccia:last-of-type { border-bottom: 1px solid var(--bordo); }
+.blocco-traccia[open] { background: none; }
+.blocco-traccia > summary .qui { display: none; margin-left: auto; flex: none; font: 600 .7rem/1 var(--font); text-transform: uppercase; letter-spacing: .05em;
+  color: var(--bg); background: var(--ambra); border-radius: 999px; padding: .25rem .45rem; align-self: center; }
+.blocco-traccia.segno > summary .qui { display: inline-block; }
 .blocco-traccia > summary { list-style: none; display: flex; align-items: baseline; gap: .5rem; padding: .7rem 0; cursor: pointer; min-height: 46px; }
 .blocco-traccia > summary::-webkit-details-marker { display: none; }
 .blocco-traccia > summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--fg-3); border-bottom: 1.5px solid var(--fg-3);
@@ -347,7 +363,7 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
   border-radius: 999px; padding: .2rem .75rem .2rem .2rem; color: var(--fg); font-size: .86rem; min-height: 38px; }
 .persona:hover { border-color: var(--bordo-3); }
 .persona .av { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden;
-  font-weight: 600; font-size: .8rem; color: #0a0a0a; }
+  font-weight: 600; font-size: .8rem; }
 .persona .av img { width: 100%; height: 100%; object-fit: cover; }
 .scheda-link { display: block; padding: .65rem 0; border-bottom: 1px solid var(--bordo); color: var(--fg); text-decoration: none; }
 .scheda-link:last-child { border-bottom: 0; }
@@ -357,7 +373,7 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
 /* ---------- Suoni ---------- */
 .tasti { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
 .tasto { position: relative; text-align: left; border: 1px solid var(--bordo); background: var(--bg-1); color: var(--fg);
-  border-radius: 10px; padding: .65rem .75rem; min-height: 66px; font-size: .88rem; line-height: 1.25; overflow: hidden;
+  border-radius: 10px; padding: .65rem .75rem; min-height: 66px; font-size: .88rem; line-height: 1.35; overflow: hidden;
   transition: border-color .15s, background .15s; -webkit-tap-highlight-color: transparent; }
 .tasto:active { transform: scale(.985); }
 .tasto b { display: block; font-weight: 500; padding-right: 1.4rem; }
@@ -388,7 +404,7 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
 .comandi button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .comandi button.stop { color: var(--rosso); border-color: rgba(242,101,95,.35); }
 #lettore { position: fixed; left: 0; right: 0; bottom: calc(var(--barra) + env(safe-area-inset-bottom)); height: var(--lettore); z-index: 19;
-  background: rgba(17,17,17,.95); border-top: 1px solid var(--bordo); display: flex; align-items: center; gap: .4rem; padding: 0 .6rem; overflow-x: auto;
+  background: var(--vetro-2); border-top: 1px solid var(--bordo); display: flex; align-items: center; gap: .4rem; padding: 0 .6rem; overflow-x: auto;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 #lettore .pezzo { display: flex; align-items: center; gap: .35rem; flex: none; max-width: 70%; background: var(--bg-3); border: 1px solid var(--bordo-2);
   border-radius: 999px; padding: .2rem .25rem .2rem .75rem; font-size: .78rem; }
@@ -409,25 +425,26 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
 .rete-barra button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .rete-barra button.interr[aria-pressed=true] { background: var(--bg-3); color: var(--fg); border-color: var(--bordo-3); }
 .rete-barra .sep { flex: none; width: 1px; background: var(--bordo); margin: 0 .15rem; }
+/* impeccable-disable radial-spotlight-glow: è la griglia a puntini, non un alone */
 #rete-tela { flex: 1; min-height: 0; position: relative; overflow: hidden;
-  background: radial-gradient(circle, #1c1c1c 1px, transparent 1px) 0 0 / 22px 22px, var(--bg); }
+  background: radial-gradient(circle, var(--punti) 1px, transparent 1px) 0 0 / 22px 22px, var(--bg); }
 #rete-tela svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 .zoom { position: absolute; right: .7rem; top: .7rem; display: grid; border: 1px solid var(--bordo-2); border-radius: 10px; overflow: hidden; background: var(--bg-1); }
 .zoom button { width: 38px; height: 38px; border: 0; background: none; color: var(--fg); font-size: 1.05rem; }
 .zoom button + button { border-top: 1px solid var(--bordo-2); }
 .legenda { position: absolute; left: .7rem; bottom: .55rem; right: .7rem; display: flex; flex-wrap: wrap; gap: .2rem .8rem;
-  font: .68rem var(--mono); color: var(--fg-3); pointer-events: none; }
+  font: .75rem var(--mono); color: var(--fg-2); pointer-events: none; }
 .legenda i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .3rem; vertical-align: 0; }
 .legenda i.q { border-radius: 2px; }
-svg .arco { stroke: #333; stroke-width: 1.2; }
-svg .arco.struttura { stroke: #2a2a2a; stroke-dasharray: 3 4; }
-svg .arco.segreto { stroke: #6b2f2d; stroke-dasharray: 2 3; }
+svg .arco { stroke: var(--arco); stroke-width: 1.2; }
+svg .arco.struttura { stroke: var(--arco-struttura); stroke-dasharray: 3 4; }
+svg .arco.segreto { stroke: var(--arco-segreto); stroke-dasharray: 2 3; }
 svg .arco.acceso { stroke: var(--fg); stroke-width: 1.8; stroke-dasharray: none; }
 svg .arco.acceso.segreto { stroke: var(--rosso); stroke-dasharray: 4 3; }
 svg .nodo { cursor: pointer; transition: opacity .2s; }
-svg .nodo text { font: 500 11.5px var(--font); fill: var(--fg-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
+svg .nodo text { font: 500 12px var(--font); fill: var(--fg-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
   text-anchor: middle; pointer-events: none; }
-svg .nodo.luogo text { fill: var(--fg-3); font-size: 10.5px; }
+svg .nodo.luogo text { fill: var(--fg-2); font-size: 12px; }
 svg .nodo.hub text { font-size: 14px; font-weight: 600; fill: var(--fg); }
 svg .nodo.pg text { fill: var(--ambra); font-weight: 600; }
 svg .nodo.scelto text { fill: var(--fg); font-weight: 600; font-size: 13.5px; }
@@ -458,7 +475,7 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #foglio .stato.lungo::after { right: .75rem; bottom: .6rem; background: linear-gradient(90deg, transparent, var(--bg-2) 45%); }
 #foglio .lungo.tutto { display: block; -webkit-line-clamp: unset; }
 #foglio .lungo.tutto::after { display: none; }
-#foglio .stato { background: var(--bg-2); border: 1px solid var(--bordo); border-radius: 8px; padding: .6rem .75rem; margin-top: .6rem; font-size: .88rem; }
+#foglio .stato { background: var(--bg-2); border-radius: 8px; padding: .6rem .75rem; margin-top: .6rem; font-size: .88rem; }
 #foglio .stato b { color: var(--fg); }
 #foglio .azioni { display: flex; gap: .45rem; margin: .85rem 0 .2rem; flex-wrap: wrap; }
 #foglio .azioni a { flex: 1; min-width: 100px; text-align: center; padding: .6rem .5rem; border-radius: 8px; font-weight: 600; font-size: .88rem;
@@ -472,10 +489,10 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #foglio .vicino i.q { border-radius: 2px; }
 #foglio .vicino b { font-weight: 500; }
 #foglio .vicino span { color: var(--fg-3); font-size: .82rem; }
-#foglio .vicino em { color: var(--rosso); font-style: normal; font: .66rem var(--mono); background: rgba(242,101,95,.1); border-radius: 999px; padding: .1rem .4rem; }
+#foglio .vicino em { color: var(--rosso); font-style: normal; font: .7rem var(--mono); background: rgba(242,101,95,.1); border-radius: 999px; padding: .1rem .4rem; }
 
 /* Etichette: stesso aspetto ovunque (NPC, foglio) */
-.et { display: inline-flex; align-items: center; font: 500 .7rem/1 var(--font); padding: .3rem .5rem; border-radius: 999px;
+.et { display: inline-flex; align-items: center; font: 500 .74rem/1 var(--font); padding: .3rem .5rem; border-radius: 999px;
   background: var(--bg-3); color: var(--fg-2); border: 0; }
 .et.s { background: rgba(245,183,79,.12); color: var(--ambra); }
 .et.l { background: rgba(82,168,255,.12); color: var(--blu); }
@@ -485,9 +502,9 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 /* ---------- NPC (schede di indice-npc.html, ridisegnate) ---------- */
 #v-npc body, #v-npc { padding: 0; }
 #v-npc header { max-width: 720px; margin: 0 auto; padding: calc(.9rem + env(safe-area-inset-top)) 1rem .2rem; }
-#v-npc header h1 { font: 600 1.6rem/1.15 var(--font); letter-spacing: -.035em; color: var(--fg); margin: .3rem 0 .2rem; }
+#v-npc header h1 { margin: .3rem 0 .2rem; }
 #v-npc header .sotto { color: var(--fg-2); font-size: .88rem; }
-#v-npc .barra { position: sticky; top: 0; z-index: 5; background: rgba(10,10,10,.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+#v-npc .barra { position: sticky; top: 0; z-index: 5; background: var(--vetro); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--bordo); padding: .5rem 1rem; }
 #v-npc .barra > div { max-width: 720px; margin: 0 auto; }
 #v-npc .filtri { display: flex; gap: .3rem; overflow-x: auto; padding: .4rem 0 .1rem; scrollbar-width: none; }
@@ -503,8 +520,8 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #v-npc details.npc > summary { list-style: none; display: grid; grid-template-columns: auto 1fr auto; gap: .1rem .75rem; align-items: center;
   padding: .75rem 1rem; min-height: 60px; cursor: pointer; }
 #v-npc details.npc > summary::-webkit-details-marker { display: none; }
-#v-npc details.npc > summary::after { content: ""; grid-column: 3; grid-row: 1 / span 3; width: 16px; height: 16px; opacity: .5; transition: transform .2s;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23ededed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+#v-npc details.npc > summary::after { content: ""; grid-column: 3; grid-row: 1 / span 3; width: 16px; height: 16px; transition: transform .2s;
+  background: var(--fg-3); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
 #v-npc details.npc[open] > summary::after { transform: rotate(180deg); }
 #v-npc details.npc > summary .av { grid-column: 1; grid-row: 1 / span 3; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--bg-3);
   display: grid; place-items: center; font-weight: 600; font-size: .9rem; color: var(--fg-2); border: 1px solid var(--bordo-2); }
@@ -518,7 +535,7 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #v-npc .corpo h3 { font: 500 .68rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); margin: 1rem 0 .3rem; }
 #v-npc .corpo p, #v-npc .corpo ul { font-size: .92rem; margin: .35rem 0; }
 #v-npc .corpo ul { padding-left: 1.15rem; }
-#v-npc blockquote { margin: .7rem 0 .2rem; padding: .5rem .8rem; border-left: 2px solid var(--fg-3); background: var(--bg-2); border-radius: 0 8px 8px 0; font-style: italic; }
+#v-npc blockquote { margin: .7rem 0 .2rem; padding: .55rem .8rem; border: 1px solid var(--bordo-2); background: var(--bg-2); border-radius: 8px; font-style: italic; }
 #v-npc .stato { background: var(--bg-2); border: 1px solid var(--bordo); border-radius: 8px; padding: .6rem .75rem; margin-top: .8rem; font-size: .88rem; }
 #v-npc .stato b { color: var(--fg); }
 #v-npc details.segreti { margin-top: .8rem; border: 1px solid rgba(242,101,95,.3); border-radius: 8px; background: rgba(242,101,95,.04); }
@@ -531,86 +548,204 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #v-npc .figura img { max-height: 46vh; object-fit: cover; object-position: top; }
 
 
+
+/* ---------- Colori dei ruoli (nodi, ritratti, legenda, risultati) ---------- */
+.r-pg { background: var(--c-pg); color: var(--c-pg-testo); }
+.r-alleato { background: var(--c-alleato); color: var(--c-alleato-testo); }
+.r-neutrale { background: var(--c-neutrale); color: var(--c-neutrale-testo); }
+.r-ostile { background: var(--c-ostile); color: var(--c-ostile-testo); }
+.r-antagonista { background: var(--c-antag); color: var(--c-antag-testo); box-shadow: 0 0 0 1.5px var(--c-ostile); }
+.r-luogo { background: var(--c-luogo); box-shadow: 0 0 0 1px var(--c-luogo-bordo); }
+.persona .av.r-luogo { color: var(--fg); }
+
+/* ---------- Intestazioni con un pulsante a destra ---------- */
+.testa-sessione { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.icona-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--bordo-2);
+  background: var(--bg-1); color: var(--fg-2); }
+.icona-btn:hover { color: var(--fg); border-color: var(--bordo-3); }
+.icona-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Segmenti (NPC | PG) ---------- */
+.segmenti { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin: .5rem 0 .8rem; border-radius: 10px;
+  background: var(--bg-2); border: 1px solid var(--bordo); }
+.segmenti a { display: flex; justify-content: center; align-items: center; gap: .4rem; min-height: 38px; border-radius: 8px;
+  color: var(--fg-2); text-decoration: none; font-weight: 500; font-size: .9rem; }
+.segmenti a[aria-selected="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px var(--bordo-2); }
+.segmenti .conta, .gruppo .conta { font: .75rem var(--mono); color: var(--fg-3); letter-spacing: 0; text-transform: none; }
+#v-npc header .segmenti { margin-bottom: .2rem; }
+
+/* ---------- Dati della sessione, chiusi in una riga ---------- */
+details.meta-sessione { margin: .1rem 0 .3rem; }
+details.meta-sessione > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; cursor: pointer;
+  color: var(--fg-2); font-size: .88rem; padding: .25rem 0; min-height: 36px; }
+details.meta-sessione > summary::-webkit-details-marker { display: none; }
+details.meta-sessione > summary .piu { color: var(--fg); font-weight: 500; font-size: .8rem; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--bordo-3); }
+details.meta-sessione[open] > summary .piu { display: none; }
+details.meta-sessione > .md { margin: .3rem 0 .4rem; }
+.seg a.su { color: var(--fg); background: var(--bg-3); }
+details.riquadro .gruppo { margin: .9rem 0 .35rem; }
+details.riquadro .gruppo:first-child { margin-top: .3rem; }
+
+/* ---------- Suggerimenti della rete ---------- */
+.rete-barra .riga1 { position: relative; }
+.suggerimenti { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: var(--bg-1); border: 1px solid var(--bordo-2);
+  border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.45); overflow: hidden; }
+.suggerimenti button { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; background: none; border: 0;
+  border-top: 1px solid var(--bordo); color: var(--fg); padding: .7rem .85rem; font-size: .93rem; min-height: 46px; }
+.suggerimenti button:first-child { border-top: 0; }
+.suggerimenti button:hover, .suggerimenti button:focus-visible { background: var(--bg-2); }
+.suggerimenti small { margin-left: auto; color: var(--fg-3); font-size: .76rem; }
+.suggerimenti i, .risultato i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.suggerimenti i.q, .risultato i.q { border-radius: 2px; }
+.suggerimenti p { margin: 0; padding: .7rem .85rem; color: var(--fg-3); font-size: .88rem; }
+
+/* ---------- Cerca ---------- */
+.lista-risultati { padding: 0 1rem; }
+.risultato { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; background: none; border: 0;
+  border-top: 1px solid var(--bordo); color: var(--fg); padding: .7rem 0; text-decoration: none; min-height: 52px; }
+.risultato:first-child { border-top: 0; }
+.risultato > span:last-child { min-width: 0; }
+.risultato b { display: block; font-weight: 500; font-size: .95rem; }
+.risultato small { display: block; color: var(--fg-2); font-size: .82rem; line-height: 1.4; margin-top: .1rem; }
+.risultato mark { background: rgba(245,183,79,.22); color: var(--fg); border-radius: 3px; padding: 0 .1em; }
+.risultato .ic-suono { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem;
+  background: var(--bg-3); color: var(--fg-2); }
+.risultato.attivo .ic-suono { background: var(--fg); color: var(--bg); }
+#v-cerca .gruppo { display: flex; align-items: baseline; gap: .4rem; }
+
+/* ---------- Impostazioni ---------- */
+fieldset.scelta { border: 1px solid var(--bordo); border-radius: 12px; background: var(--bg-1); margin: .8rem 0; padding: .4rem 1rem 1rem; }
+fieldset.scelta legend { padding: 0 .35rem; margin-left: -.35rem; font-weight: 600; font-size: .95rem; }
+fieldset.scelta .sotto { margin: .2rem 0 .6rem; }
+.opzioni { display: grid; gap: .45rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: .3rem; }
+.opzione { position: relative; display: grid; gap: .15rem; align-content: start; border: 1px solid var(--bordo-2); border-radius: 10px;
+  padding: .7rem .8rem; cursor: pointer; background: var(--bg); min-height: 48px; }
+.opzione input { position: absolute; opacity: 0; pointer-events: none; }
+.opzione .nome { font-weight: 500; display: flex; align-items: center; gap: .55rem; }
+.opzione .desc { color: var(--fg-2); font-size: .8rem; line-height: 1.35; }
+.opzione.su { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.opzione:has(input:focus-visible) { outline: 2px solid var(--blu); outline-offset: 2px; }
+.anteprima { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; flex: none; font-size: .95rem; }
+.anteprima.a-semplice { background: #0a0a0a; color: #ededed; border: 1px solid #333; font-family: "Geist", sans-serif; }
+.anteprima.a-medievale { background: #efe2c1; color: #8e1b17; border: 1px solid #b79a64; font-family: "UnifrakturMaguntia", serif; font-size: 1.1rem; }
+.comandi button:disabled { opacity: .5; }
+.da-fare { color: var(--ambra); font-style: italic; }
+
+/* ---------- Modalità giocatori: niente segreti ---------- */
+body.senza-segreti .segreto-blocco, body.senza-segreti #v-npc details.segreti, body.senza-segreti #v-npc .stato, body.senza-segreti #foglio .stato,
+body.senza-segreti .seg a[data-salta="s-nondire"], body.senza-segreti #rete-filtri [data-t="segreti"] { display: none !important; }
+/* Una striscia sopra le schede ricorda che i segreti sono nascosti */
+body.senza-segreti { --barra: 84px; }
+body.senza-segreti nav.schede { padding-top: 22px; }
+body.senza-segreti nav.schede::after { content: "Modalità giocatori · segreti nascosti"; position: absolute; top: 0; left: 0; right: 0; height: 22px;
+  display: grid; place-items: center; font: 600 .72rem/1 var(--font); color: var(--c-alleato-testo); background: var(--c-alleato); pointer-events: none; }
+
+/* ---------- Movimento ridotto ---------- */
+@media (prefers-reduced-motion: reduce) {
+  details.acc > .acc-corpo { animation: none; }
+  .tasto.attivo::after { animation: none; }
+  #foglio { transition-duration: .01s; }
+  * { scroll-behavior: auto !important; }
+}
+
+
 /* =====================================================================
-   PROPOSTA: il taccuino medievale. Per ora solo sulla pagina di sessione
-   (pulsante "Stile taccuino"); se piace si estende al resto.
+   STILE TACCUINO MEDIEVALE (Impostazioni → Stile → Taccuino).
+   Cambia i token di tutto il taccuino, poi aggiunge i dettagli da manoscritto.
    ===================================================================== */
-.medievale {
-  --pergamena: #efe2c1; --pergamena-2: #e6d4a8; --inchiostro: #2b1d0e; --inchiostro-2: #5a4326; --rubrica: #8e1b17; --oro-m: #9a6b1a;
+body.medievale {
+  --pergamena: #efe2c1; --inchiostro: #2b1d0e; --inchiostro-2: #5a4326; --rubrica: #8e1b17;
   --serif: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
   --capitale: "IM Fell English SC", "EB Garamond", Georgia, serif;
   --gotico: "UnifrakturMaguntia", "IM Fell English SC", serif;
-  color: var(--inchiostro); font-family: var(--serif); font-size: 17px; line-height: 1.5;
+  --bg: #efe2c1; --bg-1: #f6ecd2; --bg-2: #eadbb5; --bg-3: #e0cd9f;
+  --bordo: rgba(90,67,38,.24); --bordo-2: rgba(90,67,38,.4); --bordo-3: rgba(90,67,38,.6);
+  --fg: #2b1d0e; --fg-2: #5a4326; --fg-3: #6b5232;
+  --blu: #8e1b17; --verde: #4f6b2a; --ambra: #7a5512; --rosso: #8e1b17;
+  --font: var(--serif); --mono: var(--capitale);
+  --vetro: rgba(239,226,193,.94); --vetro-2: rgba(234,219,181,.97); --punti: rgba(90,67,38,.18);
+  --arco: rgba(90,67,38,.38); --arco-struttura: rgba(90,67,38,.22); --arco-segreto: rgba(142,27,23,.55);
+  --c-pg: #c99a3c; --c-pg-testo: #2b1d0e; --c-alleato: #4f6b2a; --c-alleato-testo: #f6ecd2; --c-neutrale: #6e604c; --c-neutrale-testo: #f6ecd2;
+  --c-ostile: #a3361f; --c-ostile-testo: #f6ecd2; --c-antag: #6b120e; --c-antag-testo: #f6ecd2; --c-luogo: #dccaa0; --c-luogo-bordo: #8e1b17;
+  color: var(--fg); font-family: var(--serif); font-size: 1.06rem; line-height: 1.5;
   background:
     radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.35), transparent 55%),
-    radial-gradient(ellipse at 100% 100%, rgba(120,80,30,.22), transparent 60%),
-    radial-gradient(ellipse at 0% 100%, rgba(120,80,30,.18), transparent 50%),
+    radial-gradient(ellipse at 100% 100%, rgba(120,80,30,.2), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     var(--pergamena);
-  min-height: 100vh;
+  background-attachment: fixed;
 }
-.medievale .pagina { padding-top: calc(1.2rem + env(safe-area-inset-top)); }
+body.medievale ::selection { background: rgba(142,27,23,.2); }
 .medievale a { color: var(--rubrica); text-decoration-color: rgba(142,27,23,.4); }
-.medievale .indietro { color: var(--inchiostro-2); font-family: var(--capitale); font-size: .95rem; }
-.medievale h1.titolo { font: 400 2rem/1.1 var(--capitale); letter-spacing: 0; color: var(--inchiostro); text-align: center; margin: .6rem 0 .2rem; }
-.medievale h1.titolo::first-letter { font-family: var(--gotico); color: var(--rubrica); font-size: 1.4em; }
-.medievale h1.titolo::after { content: "❦"; display: block; font-size: 1.1rem; color: var(--rubrica); margin-top: .35rem; }
-.medievale .sotto, .medievale .sotto.md li { color: var(--inchiostro-2); font-style: italic; }
-.medievale .md strong { color: var(--inchiostro); }
-.medievale .stile-btn { background: transparent; color: var(--rubrica); border: 1px solid var(--rubrica); font-family: var(--capitale); font-size: .85rem; }
-.medievale .seg { background: rgba(239,226,193,.94); border-bottom: 1px solid rgba(90,67,38,.35); }
-.medievale .seg a { font-family: var(--capitale); font-size: .9rem; color: var(--inchiostro-2); border-radius: 0; padding: .3rem .55rem; }
-.medievale .seg a:hover, .medievale .seg a.su { background: none; color: var(--rubrica); box-shadow: inset 0 -2px 0 var(--rubrica); }
-/* I riquadri diventano capitoli del taccuino, con il nastro a sinistra */
-.medievale details.riquadro { background: rgba(255,250,235,.45); border: 0; border-radius: 2px; padding: 0 1rem 0 1.4rem; margin: 1.1rem 0;
-  box-shadow: 0 1px 0 rgba(90,67,38,.25), 0 0 0 1px rgba(90,67,38,.18), 0 8px 18px -12px rgba(60,40,10,.5); position: relative; }
-.medievale details.riquadro::before { content: ""; position: absolute; left: .45rem; top: -6px; width: 9px; height: 40px;
-  background: var(--rubrica); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
-.medievale details.riquadro > summary h2 { font: 400 1.3rem/1.2 var(--capitale); color: var(--inchiostro); letter-spacing: .01em; }
-.medievale details.riquadro > summary::after { filter: invert(1) sepia(1) saturate(3) hue-rotate(-20deg); opacity: .6; }
-.medievale details.riquadro > .acc-corpo { border-top: 1px solid rgba(90,67,38,.3); }
-.medievale details.riquadro > .acc-corpo > .md > p:first-child::first-letter,
-.medievale details.riquadro > .acc-corpo > .md > .blocco-traccia:first-child + p::first-letter {
-  font-family: var(--gotico); float: left; font-size: 3.4rem; line-height: .82; padding: .3rem .45rem 0 0; color: var(--rubrica); }
-/* Il "Non dire" è un foglio sigillato con la ceralacca */
-.medievale details.riquadro.attento { background: rgba(142,27,23,.06); }
-.medievale details.riquadro.attento > summary h2 { color: var(--rubrica); }
-.medievale details.riquadro.attento > summary h2::before { content: ""; display: inline-block; width: 22px; height: 22px; margin-right: .5rem; vertical-align: -4px;
-  border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c2412f, #7a1410 65%, #5a0d0a); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
-.medievale .blocco-traccia { background: transparent; border: 0; border-bottom: 1px dashed rgba(90,67,38,.35); border-radius: 0; padding: 0 .1rem; }
-.medievale .blocco-traccia > summary::before { border-color: var(--rubrica); }
-.medievale .blocco-traccia > summary strong, .medievale .blocco-traccia > summary a { font-family: var(--capitale); font-weight: 400; font-size: 1.08rem; color: var(--rubrica); text-decoration: none; }
-.medievale .md { font-size: 1rem; }
-.medievale .md li::marker { color: var(--rubrica); font-family: var(--capitale); }
+.medievale .indietro { color: var(--fg-2); font-family: var(--capitale); font-size: .98rem; }
+/* Titoli: maiuscoletto, iniziale gotica rossa, fregio */
+.medievale h1.titolo, .medievale .eroe h1, .medievale .md h1 { font: 400 1.95rem/1.12 var(--capitale); letter-spacing: 0; color: var(--fg); }
+.medievale h1.titolo::first-letter, .medievale .eroe h1::first-letter { font-family: var(--gotico); color: var(--rubrica); font-size: 1.35em; }
+.medievale .pagina > h1.titolo, .medievale .testa-sessione + h1.titolo { text-align: center; margin-top: .5rem; }
+.medievale .pagina > h1.titolo::after { content: "❦"; display: block; font-size: 1.05rem; color: var(--rubrica); margin-top: .3rem; }
+.medievale .md h2, .medievale details.riquadro > summary h2, .medievale .carta .nome, .medievale #v-npc .nome, .medievale .risultato b,
+.medievale fieldset.scelta legend, .medievale .attacco .r1 span:first-child { font-family: var(--capitale); font-weight: 400; letter-spacing: .01em; }
+.medievale .md h2 { font-size: 1.25rem; color: var(--fg); }
 .medievale .md h3, .medievale .md h4 { font-family: var(--capitale); font-weight: 400; color: var(--rubrica); text-transform: none; letter-spacing: 0; font-size: 1.05rem; }
-.medievale .md blockquote { background: rgba(255,250,235,.6); border-left: 3px double var(--rubrica); font-style: italic; color: var(--inchiostro); }
+.medievale .gruppo, .medievale #v-npc h2.gruppo, .medievale #foglio h3 { font-family: var(--capitale); color: var(--rubrica); text-transform: none; letter-spacing: .02em; font-size: 1rem; }
+.medievale .sotto, .medievale details.meta-sessione > summary { font-style: italic; }
+.medievale .md strong { color: var(--fg); }
+.medievale .md li::marker { color: var(--rubrica); }
+.medievale .md blockquote, .medievale #v-npc blockquote { background: rgba(255,250,235,.55); border: 1px solid rgba(142,27,23,.3); border-radius: 2px; }
 .medievale .md code { background: rgba(90,67,38,.1); color: var(--rubrica); font-family: var(--serif); font-style: italic; }
-.medievale .md .tab { border-color: rgba(90,67,38,.35); }
-.medievale .md th { background: rgba(90,67,38,.12); color: var(--inchiostro); font-family: var(--capitale); text-transform: none; font-size: .9rem; letter-spacing: 0; }
-.medievale .md th, .medievale .md td { border-color: rgba(90,67,38,.25); }
-.medievale .md button.nome { text-decoration-color: var(--rubrica); color: var(--inchiostro); font-style: italic; }
-.medievale .gruppo { font-family: var(--capitale); color: var(--rubrica); text-transform: none; letter-spacing: .02em; font-size: .95rem; }
-/* Chi è in scena: sigilli di ceralacca con il ritratto seppia */
-.medievale .persona { background: transparent; border: 1px solid rgba(90,67,38,.4); color: var(--inchiostro); font-family: var(--serif); font-size: .98rem; }
-.medievale .persona .av { box-shadow: 0 0 0 2px var(--pergamena), 0 0 0 3px rgba(90,67,38,.5); }
-.medievale .persona .av img { filter: sepia(.6) contrast(1.05); }
-.medievale .scheda-link { color: var(--inchiostro); border-color: rgba(90,67,38,.25); }
-.medievale .scheda-link b { font-family: var(--capitale); font-weight: 400; font-size: 1.05rem; color: var(--rubrica); }
-.medievale .scheda-link small, .medievale .sotto { color: var(--inchiostro-2); }
-.medievale .tasto { background: rgba(255,250,235,.55); border: 1px solid rgba(90,67,38,.35); color: var(--inchiostro); font-family: var(--serif); }
-.medievale .tasto small, .medievale .tasto i { color: var(--inchiostro-2); }
-.medievale .tasto.attivo { border-color: var(--rubrica); background: rgba(142,27,23,.08); }
+.medievale .md th { background: rgba(90,67,38,.1); font-family: var(--capitale); font-size: .95rem; text-transform: none; letter-spacing: 0; color: var(--fg); }
+.medievale .md button.nome { text-decoration-color: var(--rubrica); font-style: italic; }
+/* Riquadri come capitoli del taccuino, con il nastro */
+.medievale details.riquadro, .medievale .carta, .medievale .pila, .medievale #v-npc .pila-npc, .medievale fieldset.scelta, .medievale details.blocco,
+.medievale .attacco, .medievale .tessere, .medievale .car > div {
+  border-radius: 3px; box-shadow: 0 1px 0 rgba(90,67,38,.18), 0 8px 18px -14px rgba(60,40,10,.55); }
+.medievale details.riquadro { position: relative; padding-left: 1.4rem; }
+.medievale details.riquadro::before { content: ""; position: absolute; left: .45rem; top: -5px; width: 9px; height: 36px;
+  background: var(--rubrica); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+.medievale details.riquadro > summary h2 { font-size: 1.28rem; }
+.medievale details.riquadro > .acc-corpo > .md > p:first-child::first-letter {
+  font-family: var(--gotico); float: left; font-size: 3.3rem; line-height: .82; padding: .3rem .45rem 0 0; color: var(--rubrica); }
+.medievale details.riquadro.attento { background: rgba(142,27,23,.06); border-color: rgba(142,27,23,.3); }
+.medievale details.riquadro.attento > summary h2::before { content: ""; display: inline-block; width: 20px; height: 20px; margin-right: .5rem; vertical-align: -3px;
+  border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c2412f, #7a1410 65%, #5a0d0a); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.medievale .blocco-traccia { border-color: rgba(90,67,38,.3); border-top-style: dashed; }
+.medievale .blocco-traccia > summary strong, .medievale .blocco-traccia > summary a { font-family: var(--capitale); font-weight: 400; font-size: 1.08rem; color: var(--rubrica); text-decoration: none; }
+.medievale .blocco-traccia > summary::before { border-color: var(--rubrica); }
+.medievale .blocco-traccia > summary .qui { background: var(--rubrica); color: var(--bg-1); font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: .82rem; }
+/* Ritratti seppia, come sigilli */
+.medievale .persona { background: transparent; font-family: var(--serif); font-size: 1rem; }
+.medievale .persona .av, .medievale #v-npc summary .av, .medievale .pg-carta .ritratto { box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3px rgba(90,67,38,.5); }
+.medievale .persona .av img, .medievale #v-npc summary .av img, .medievale .pg-carta .ritratto img, .medievale svg image.mini { filter: sepia(.55) contrast(1.05); }
+.medievale .galleria img, .medievale .figura img { border: 6px solid #fbf4e1; box-shadow: 0 2px 6px rgba(60,40,10,.35); border-radius: 1px; filter: sepia(.2); }
+.medievale .galleria figcaption, .medievale .figura figcaption { font-style: italic; }
+/* Controlli e barre */
+.medievale nav.schede a { font-family: var(--capitale); font-size: .82rem; }
+.medievale nav.schede a.attiva { color: var(--rubrica); }
+.medievale .seg a, .medievale .segmenti a, .medievale .rete-barra button, .medievale #v-npc .filtri button, .medievale .comandi button,
+.medievale .vai, .medievale .comandi-acc button, .medievale .chip, .medievale .et { font-family: var(--capitale); letter-spacing: .01em; }
+.medievale .rete-barra button[aria-pressed=true], .medievale #v-npc .filtri button[aria-pressed=true], .medievale .comandi button[aria-pressed=true],
+.medievale #foglio .azioni a:not(.sec) { background: var(--rubrica); border-color: var(--rubrica); color: var(--bg-1); }
+.medievale .segmenti a[aria-selected="true"] { background: var(--bg-1); color: var(--rubrica); box-shadow: 0 0 0 1px rgba(142,27,23,.35); }
+.medievale .vai { background: transparent; border-color: var(--rubrica); color: var(--rubrica); }
+.medievale .opzione.su { border-color: var(--rubrica); box-shadow: inset 0 0 0 1px var(--rubrica); }
+.medievale .tasto.attivo { border-color: var(--rubrica); background: rgba(142,27,23,.07); }
 .medievale .tasto.attivo::after { background: linear-gradient(90deg, var(--rubrica) 0 30%, transparent 30% 40%, var(--rubrica) 40% 65%, transparent 65% 75%, var(--rubrica) 75%); }
-.medievale .vai { background: transparent; border-color: var(--rubrica); color: var(--rubrica); font-family: var(--capitale); }
-.medievale .galleria img { border: 6px solid #fbf4e1; box-shadow: 0 2px 6px rgba(60,40,10,.35); border-radius: 1px; filter: sepia(.25); }
-.medievale .galleria figcaption { color: var(--inchiostro-2); font-style: italic; }
-.medievale details.indice { background: transparent; border-color: rgba(90,67,38,.35); }
-.medievale details.indice summary, .medievale details.indice a { color: var(--inchiostro); }
-.medievale details.blocco { background: rgba(255,250,235,.5); border-color: rgba(90,67,38,.3); }
-.medievale details.blocco > .md { border-color: rgba(90,67,38,.3); }
-.medievale .comandi-acc button { color: var(--inchiostro-2); border-color: rgba(90,67,38,.4); font-family: var(--capitale); font-size: .8rem; }
-.medievale .chip { background: rgba(90,67,38,.1); color: var(--inchiostro-2); }
-.medievale .persona:hover { border-color: var(--rubrica); }
+.medievale .brano.attivo .ic { background: var(--rubrica); border-color: var(--rubrica); color: var(--bg-1); }
+.medievale input.cerca, .medievale .rete-barra input, .medievale #v-npc .barra input[type=search] { background-color: var(--bg-1); font-family: var(--serif); }
+.medievale .risultato mark { background: rgba(142,27,23,.15); }
+.medievale #foglio { box-shadow: 0 -12px 40px rgba(60,40,10,.35); }
+.medievale #rete-tela svg .nodo text { font-family: var(--serif); font-size: 12.5px; }
+.medievale #rete-tela svg .nodo.hub text { font-family: var(--capitale); font-size: 15px; font-weight: 400; }
+.medievale #rete-tela, .medievale #v-rete .rete-barra { background-color: transparent; }
+.medievale #rete-tela { background: radial-gradient(circle, var(--punti) 1px, transparent 1px) 0 0 / 22px 22px; }
+.medievale svg .arco.acceso { stroke: var(--rubrica); }
+.medievale svg .nodo .anello { stroke: var(--rubrica); }
+.medievale #lettore .pezzo { background: var(--bg-1); }
+body.medievale.senza-segreti nav.schede::after { font-family: var(--capitale); font-weight: 400; font-size: .85rem; }
+
+/* Il maiuscoletto di IM Fell è piccolo: le etichette un po' più grandi */
+.medievale .chip, .medievale .et { font-size: .82rem; }
 
 </style>
 </head>
@@ -629,8 +764,8 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 <div id="app" hidden>
   <section id="v-rete" class="vista">
     <div class="rete-barra">
-      <div class="riga1"><input type="search" id="rete-cerca" placeholder="Cerca e tocca invio…" autocomplete="off" list="rete-nomi">
-        <datalist id="rete-nomi"></datalist></div>
+      <div class="riga1"><input type="search" id="rete-cerca" placeholder="Trova nella rete…" autocomplete="off" aria-label="Trova un personaggio o un luogo nella rete" aria-controls="rete-suggerimenti">
+        <div class="suggerimenti" id="rete-suggerimenti" role="listbox" hidden></div></div>
       <div class="filtri" id="rete-filtri">
         <button data-s="tutte" aria-pressed="true">Tutte</button>
         <button data-s="0" aria-pressed="false">Sessione 0</button>
@@ -646,9 +781,9 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
       <svg id="rete-svg" aria-label="Rete dei personaggi e dei luoghi"><g class="mondo"><g class="archi"></g><g class="nodi"></g></g></svg>
       <div class="zoom"><button data-z="1.35" aria-label="Ingrandisci">+</button><button data-z="0.74" aria-label="Riduci">−</button>
         <button data-z="0" aria-label="Adatta">⤢</button></div>
-      <div class="legenda"><span><i style="background:#f5b74f"></i>PG</span><span><i style="background:#5fd18a"></i>alleato</span>
-        <span><i style="background:#8f8f8f"></i>neutrale</span><span><i style="background:#f2655f"></i>ostile</span>
-        <span><i style="background:#8f1d18;box-shadow:0 0 0 2px #f2655f"></i>antagonista</span><span><i class="q" style="background:#0f2a44;box-shadow:0 0 0 1px #52a8ff"></i>luogo</span></div>
+      <div class="legenda"><span><i class="r-pg"></i>PG</span><span><i class="r-alleato"></i>alleato</span>
+        <span><i class="r-neutrale"></i>neutrale</span><span><i class="r-ostile"></i>ostile</span>
+        <span><i class="r-antagonista"></i>antagonista</span><span><i class="q r-luogo"></i>luogo</span></div>
     </div>
   </section>
   <aside id="foglio" aria-live="polite"></aside>
@@ -656,22 +791,22 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
   <section id="v-pg" class="vista"></section>
   <section id="v-sessioni" class="vista"></section>
   <section id="v-suoni" class="vista"></section>
-  <section id="v-archivio" class="vista"></section>
+  <section id="v-cerca" class="vista"></section>
+  <section id="v-impostazioni" class="vista"></section>
   <section id="v-doc" class="vista"></section>
   <div id="lettore" hidden></div>
   <nav class="schede" aria-label="Sezioni">
-    <a href="#rete" data-v="rete"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="12" cy="13" r="2.6"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7 7.2l3 3.8M17.2 6.4l-3.4 4.4M7 17.8l3-2.8M17 17.6l-3-2.6"/></svg>Rete</a>
-    <a href="#sessioni" data-v="sessioni"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Sessioni</a>
-    <a href="#npc" data-v="npc"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>NPC</a>
-    <a href="#pg" data-v="pg"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>PG</a>
-    <a href="#suoni" data-v="suoni"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Suoni</a>
-    <a href="#archivio" data-v="archivio"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM5 3h14v4H5zM9 11h6"/></svg>Archivio</a>
+    <a href="#rete" data-v="rete"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="12" cy="13" r="2.6"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7 7.2l3 3.8M17.2 6.4l-3.4 4.4M7 17.8l3-2.8M17 17.6l-3-2.6"/></svg><span>Rete</span></a>
+    <a href="#sessioni" data-v="sessioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6M9 10.5h4"/></svg><span>Sessioni</span></a>
+    <a href="#npc" data-v="personaggi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg><span>Personaggi</span></a>
+    <a href="#suoni" data-v="suoni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Suoni</span></a>
+    <a href="#cerca" data-v="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Cerca</span></a>
   </nav>
 </div>
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "b1910b763bf7";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "21640c3a0b77";
 const CHIAVE_SALVATA = "taccuino-chiave";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -788,12 +923,23 @@ document.addEventListener("click", ev => {
 });
 
 /* ---------- NPC ---------- */
+function segmentiPersonaggi(attivo) {
+  return `<div class="segmenti" role="tablist" aria-label="Personaggi">
+    <a role="tab" href="#npc" aria-selected="${attivo === "npc"}">NPC <span class="conta">${DATI.rete.nodi.filter(n => n.tipo === "npc").length}</span></a>
+    <a role="tab" href="#pg" aria-selected="${attivo === "pg"}">PG <span class="conta">${DATI.pg.length}</span></a></div>`;
+}
 function preparaNpc() {
   const v = $("#v-npc");
-  const stile = document.createElement("style");
-  stile.textContent = DATI.npc.css;
-  document.head.prepend(stile);
+  // Il CSS dell'indice NPC (pensato per la pagina a sé) non serve: lo stile è in stile.css
   v.innerHTML = DATI.npc.html;
+  const testa = $("header", v);
+  if (testa) {
+    $("h1", testa).textContent = "Personaggi";
+    $("h1", testa).className = "titolo";
+    $(".sotto", testa).remove();
+    testa.insertAdjacentHTML("beforeend", segmentiPersonaggi("npc"));
+  }
+  $("footer", v)?.remove();
   // Ogni gruppo di schede in una pila con i bordi, e un ritratto piccolo nella riga
   v.querySelectorAll("h2[data-gruppo]").forEach(t => {
     const pila = document.createElement("div");
@@ -880,11 +1026,10 @@ function vistaPg() {
   }).join("");
   const extra = DATI.pgExtra.map(p => `<a class="carta" href="${p.href}"><div class="nome">${esc(p.nome)}</div>
     <div class="riga">${p.riga}</div></a>`).join("");
-  v.innerHTML = `<div class="pagina"><h1 class="titolo">Personaggi giocanti</h1>
-    <p class="sotto">Dalla scheda corretta. Tocca un PG per la scheda completa.</p>
+  v.innerHTML = `<div class="pagina"><h1 class="titolo">Personaggi</h1>${segmentiPersonaggi("pg")}
     <div class="pg-lista">${carte}</div>
     ${extra ? `<h2 class="gruppo">Proposte e nuovi ingressi</h2>${extra}` : ""}
-    <a class="vai" href="${hashDoc("pg/agganci-personaggi.md")}">Agganci per i personaggi →</a></div>`;
+    <a class="vai segreto-blocco" href="${hashDoc("pg/agganci-personaggi.md")}">Agganci per i personaggi →</a></div>`;
   caricaImmagini(v);
 }
 function primo(t) { return (t || "–").replace(/<[^>]+>/g, "").split(" (")[0].split(";")[0]; }
@@ -908,7 +1053,7 @@ function schedaPg(slug) {
     <summary>${titolo}</summary><div class="md">${html}</div></details>` : "";
   const i = p.intest;
   v.innerHTML = `<div class="pagina">
-    <a class="indietro" href="#pg">← Personaggi</a>
+    <a class="indietro" href="#pg">← PG</a>
     <div class="eroe">
       ${p.img ? `<div class="foto">${imgTag(p.img)}</div>` : ""}
       <div class="testa"><h1>${esc(p.nome)}</h1>
@@ -923,7 +1068,7 @@ function schedaPg(slug) {
     <div class="car">${car}</div>
     ${attacchi ? `<h2 class="gruppo">Attacchi</h2>${attacchi}` : ""}
     ${blocco("Scheda completa", p.scheda, "", false)}
-    ${blocco("Agganci e spunti · solo Master", p.agganci, "master", false)}
+    ${blocco("Agganci e spunti · solo Master", p.agganci, "master segreto-blocco", false)}
     <a class="vai" href="${hashDoc(p.doc)}">Apri come documento →</a>
   </div>`;
   caricaImmagini(v);
@@ -932,9 +1077,8 @@ function schedaPg(slug) {
 /* ---------- Sessioni ---------- */
 function vistaSessioni() {
   const v = $("#v-sessioni");
-  v.classList.remove("medievale");
   const ultima = DATI.sessioni.length ? DATI.sessioni[DATI.sessioni.length - 1].dir : null;
-  v.innerHTML = `<div class="pagina"><h1 class="titolo">Sessioni</h1>
+  v.innerHTML = `<div class="pagina"><div class="testa-sessione"><h1 class="titolo">Sessioni</h1>${ingranaggio()}</div>
     <p class="sotto">Ogni sessione: traccia, chi è in scena, incontri, suoni e immagini.</p>
     ${DATI.sessioni.slice().reverse().map(s => `<a class="carta" href="#s/${s.dir}"><div class="nome">${esc(s.t)}${s.dir === ultima ? ` <span class="chip oro" style="margin:0 0 0 .3rem">prossima</span>` : ""}</div>
       <div class="riga">${esc(s.metaTesto.slice(0, 160))}${s.metaTesto.length > 160 ? "…" : ""}</div>
@@ -967,7 +1111,11 @@ function fisarmonica(radice) {
   };
   avvolgi(2, radice);
   radice.querySelectorAll("details.s2 > .acc-corpo").forEach(c => avvolgi(3, c));
-  const prima = radice.querySelector("details.s2");
+  // Le sezioni per il solo Master spariscono in modalità giocatori
+  radice.querySelectorAll("details.acc > summary > :is(h2, h3)").forEach(h => {
+    if (/segret|solo master/i.test(h.textContent)) h.closest("details").classList.add("segreto-blocco");
+  });
+  const prima = radice.querySelector("details.s2:not(.segreto-blocco)") || radice.querySelector("details.s2");
   if (prima) prima.open = true;
 }
 function apriFino(el) {
@@ -1052,8 +1200,7 @@ function sessione(dir) {
   const nodi = DATI.rete.nodi.filter(n => (n.tipo === "npc" || n.tipo === "pg") && n.s.includes(s.n));
   const persona = n => {
     const im = Rete.immagineDi(n);
-    const colore = n.tipo === "pg" ? "#f5b74f" : COLORI[n.ruolo] || COLORI.neutrale;
-    return `<button class="persona" data-recap="${n.id}"><span class="av" style="background:${colore}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(n.nome[0])}</span>${esc(n.etichetta || n.nome)}</button>`;
+    return `<button class="persona" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(n.nome[0])}</span>${esc(n.etichetta || n.nome)}</button>`;
   };
   const npc = nodi.filter(n => n.tipo === "npc"), pg = nodi.filter(n => n.tipo === "pg");
   const voceDoc = p => {
@@ -1072,32 +1219,31 @@ function sessione(dir) {
   const aperti = JSON.parse(localStorage.getItem("taccuino-aperti") || "{}");
   const DEFAULT_APERTI = ["s-resoconto", "s-traccia", "s-nondire", "s-scena"];
   const riquadro = (id, titolo, corpo, classe, conta) => {
-    sez.push([id, titolo]);
+    sez.push([id, titolo, classe && classe.includes("segreto-blocco") ? "segreto-blocco" : ""]);
     const aperto = id in aperti ? aperti[id] : DEFAULT_APERTI.includes(id);
     return `<details class="acc riquadro ${classe || ""}" id="${id}"${aperto ? " open" : ""}><summary><h2>${titolo}</h2>${conta ? `<span class="conta">${conta}</span>` : ""}</summary>
       <div class="acc-corpo">${corpo}</div></details>`;
   };
   const nIncontri = gruppi.reduce((t, c) => t + s.collegati[c].length, 0);
   let html = "";
-  if (s.resoconto) html += riquadro("s-resoconto", "Com'è andata", `<div class="md">${s.resoconto}</div>`);
-  if (s.traccia) html += riquadro("s-traccia", "La traccia", `${comandiFisarmonica()}<div class="md">${s.traccia}</div>`);
-  if (s.nonDire) html += riquadro("s-nondire", "Non dire", `<div class="md">${s.nonDire}</div>`, "attento");
-  if (nodi.length) html += riquadro("s-scena", "In scena", `${pg.length ? `<div class="persone">${pg.map(persona).join("")}</div>` : ""}
-    <div class="persone" style="margin-top:.5rem">${npc.map(persona).join("")}</div><p class="sotto" style="margin:.7rem 0 .2rem">Tocca un nome per il riepilogo e la scheda.</p>`, "", nodi.length);
-  if (incontri) html += riquadro("s-incontri", "Incontri e luoghi", incontri, "", nIncontri);
+  if (s.resoconto) html += riquadro("s-resoconto", "Com'è andata", `<div class="md">${s.resoconto}</div>`, "segreto-blocco");
+  if (s.traccia) html += riquadro("s-traccia", "La traccia", `${comandiFisarmonica()}<div class="md">${s.traccia}</div>`, "segreto-blocco");
+  if (s.nonDire) html += riquadro("s-nondire", "Non dire", `<div class="md">${s.nonDire}</div>`, "attento segreto-blocco");
+  if (nodi.length) html += riquadro("s-scena", "In scena", `${pg.length ? `<h3 class="gruppo">Giocatori</h3><div class="persone">${pg.map(persona).join("")}</div>` : ""}
+    <h3 class="gruppo">NPC</h3><div class="persone">${npc.map(persona).join("")}</div><p class="sotto" style="margin:.8rem 0 .2rem">Tocca un nome per il riepilogo e la scheda.</p>`, "", nodi.length);
+  if (incontri) html += riquadro("s-incontri", "Incontri e luoghi", incontri, "segreto-blocco", nIncontri);
   if (promemoria.length) html += riquadro("s-tavolo", "Al tavolo", promemoria.map(p =>
     `<div class="md">${DATI.docs[p].h.replace(/<h1[^]*?<\/h1>/, "").replace(/<p>Solo per il Master[^]*?<\/p>/, "")}</div>`).join("")
-    + altri.map(voceDoc).join(""));
+    + altri.map(voceDoc).join(""), "segreto-blocco");
   if (suoni.length) html += riquadro("s-suoni", "Atmosfera", Suoni.tasti(suoni) + `<a class="vai" href="#suoni">Tutti i suoni e la musica →</a>`, "", suoni.length);
   if (s.imgs.length) html += riquadro("s-immagini", "Immagini", galleria(s.imgs), "", s.imgs.length);
   if (dettagli) html += riquadro("s-dettagli", "Tutti i dettagli", `<details class="indice" open><summary>Capitoli della sessione</summary><ol>${dettagli}</ol></details>
-    <a class="vai" href="${hashDoc(principale)}">Apri il documento intero →</a>`);
-  const medievale = localStorage.getItem("taccuino-stile") === "medievale";
-  v.classList.toggle("medievale", medievale);
-  v.innerHTML = `<div class="pagina"><div class="testa-sessione"><a class="indietro" href="#sessioni">← Sessioni</a>
-      <button class="stile-btn" id="stile-btn">${medievale ? "Stile semplice" : "✒︎ Stile taccuino"}</button></div>
-    <h1 class="titolo">${esc(s.t)}</h1><div class="md sotto">${s.meta}</div>
-    <nav class="seg">${sez.map(([id, t]) => `<a href="#" data-salta="${id}">${t}</a>`).join("")}</nav>${html}</div>`;
+    <a class="vai" href="${hashDoc(principale)}">Apri il documento intero →</a>`, "segreto-blocco");
+  const breve = s.metaTesto.replace(/^Data reale: [^.]*?(?=Data in gioco)/, "").split(/(?<=\.) /)[0].slice(0, 90);
+  v.innerHTML = `<div class="pagina"><a class="indietro" href="#sessioni">← Sessioni</a>
+    <h1 class="titolo">${esc(s.t)}</h1>
+    ${s.meta ? `<details class="meta-sessione"><summary><span>${esc(breve)}</span><span class="piu">Data e presenti</span></summary><div class="md sotto">${s.meta}</div></details>` : ""}
+    <nav class="seg" aria-label="Parti della sessione">${sez.map(([id, t, c]) => `<a href="#${id}" data-salta="${id}"${c ? ` class="${c}"` : ""}>${t}</a>`).join("")}</nav>${html}</div>`;
   v.querySelectorAll("[data-salta]").forEach(a => a.addEventListener("click", ev => {
     ev.preventDefault();
     const d = document.getElementById(a.dataset.salta);
@@ -1108,14 +1254,17 @@ function sessione(dir) {
     aperti[d.id] = d.open;
     localStorage.setItem("taccuino-aperti", JSON.stringify(aperti));
   }));
-  $("#stile-btn", v).addEventListener("click", () => {
-    localStorage.setItem("taccuino-stile", medievale ? "semplice" : "medievale");
-    const y = window.scrollY;
-    sessione(dir);
-    window.scrollTo(0, y);
-  });
+  // La barra delle parti segue lo scorrimento: si accende la parte che si sta leggendo
+  const voci = Object.fromEntries([...v.querySelectorAll(".seg a")].map(a => [a.dataset.salta, a]));
+  const osserva = new IntersectionObserver(righe => {
+    for (const r of righe) if (r.isIntersecting) {
+      Object.values(voci).forEach(a => a.classList.toggle("su", a === voci[r.target.id]));
+      voci[r.target.id]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, { rootMargin: "-70px 0px -70% 0px" });
+  v.querySelectorAll("details.riquadro").forEach(d => osserva.observe(d));
   const traccia = $("#s-traccia .md", v);
-  if (traccia) blocchiTraccia(traccia);
+  if (traccia) blocchiTraccia(traccia, dir);
   const tavolo = $("#s-tavolo .md", v);
   if (tavolo) fisarmonica(tavolo);
   Suoni.aggancia(v);
@@ -1124,7 +1273,7 @@ function sessione(dir) {
 }
 
 /* Nella traccia, ogni blocco ("1. Prologo: il carro (…)" con il suo elenco) diventa una fisarmonica */
-function blocchiTraccia(radice) {
+function blocchiTraccia(radice, dir) {
   // Un blocco comincia con un paragrafo in grassetto (col link al dettaglio, o corto) seguito da un elenco
   const testata = el => el.tagName === "P" && el.firstElementChild && el.firstElementChild.tagName === "STRONG"
     && el.firstChild === el.firstElementChild && (el.firstElementChild.querySelector("a") || el.textContent.length < 170);
@@ -1145,42 +1294,167 @@ function blocchiTraccia(radice) {
       det = null;
     }
   }
+  // Il segnalibro: il blocco aperto per ultimo è "dove siamo arrivati" e si riapre la volta dopo
+  if (!dir) return;
+  const chiave = "taccuino-segno-" + dir;
+  const blocchi = [...radice.querySelectorAll(".blocco-traccia")];
+  const segna = i => blocchi.forEach((b, j) => b.classList.toggle("segno", j === i));
+  const salvato = +localStorage.getItem(chiave);
+  if (localStorage.getItem(chiave) !== null && blocchi[salvato]) { blocchi[salvato].open = true; segna(salvato); }
+  blocchi.forEach((b, i) => {
+    $("summary", b).insertAdjacentHTML("beforeend", `<span class="qui">qui</span>`);
+    b.addEventListener("toggle", () => { if (b.open) { localStorage.setItem(chiave, i); segna(i); } });
+  });
 }
 
-/* ---------- Archivio ---------- */
-let testoDoc = null;
-function vistaArchivio() {
-  const v = $("#v-archivio");
-  if (!testoDoc) {
-    testoDoc = {};
-    for (const [p, d] of Object.entries(DATI.docs)) testoDoc[p] = norm(d.t + " " + d.h.replace(/<[^>]+>/g, " "));
-  }
-  const tutte = Object.keys(DATI.imgs);
-  v.innerHTML = `<div class="pagina"><h1 class="titolo">Archivio</h1>
-    <p class="sotto">Tutto ciò che serve al tavolo. Aggiornato il ${esc(DATI.aggiornato)}.</p>
-    <input type="search" class="cerca" id="cerca-doc" placeholder="Cerca in tutti i documenti…" autocomplete="off">
-    <div id="elenco-doc"></div>
-    ${tutte.length ? `<h2 class="gruppo">Tutte le immagini</h2>${galleria(tutte)}` : ""}
-    <div class="esco"><button id="dimentica">Dimentica la password su questo dispositivo</button></div></div>`;
-  const elenco = $("#elenco-doc", v);
-  function disegna() {
-    const q = norm($("#cerca-doc", v).value.trim());
-    const gruppi = {};
-    for (const [p, d] of Object.entries(DATI.docs)) {
-      if (q && !testoDoc[p].includes(q)) continue;
-      (gruppi[d.c] = gruppi[d.c] || []).push(p);
+/* ---------- Impostazioni ---------- */
+const SVG_INGRANAGGIO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
+const ingranaggio = () => `<a class="icona-btn" href="#impostazioni" aria-label="Impostazioni">${SVG_INGRANAGGIO}</a>`;
+
+// Tutte le scelte restano sul dispositivo (localStorage)
+const IMPOSTAZIONI_BASE = { stile: "semplice", testo: "normale", avvio: "rete", segreti: "mostra" };
+const Imposta = {
+  v: { ...IMPOSTAZIONI_BASE, ...JSON.parse(localStorage.getItem("taccuino-impostazioni") || "{}") },
+  salva() { localStorage.setItem("taccuino-impostazioni", JSON.stringify(this.v)); },
+  applica() {
+    const b = document.body;
+    b.classList.toggle("medievale", this.v.stile === "medievale");
+    document.documentElement.classList.toggle("testo-grande", this.v.testo === "grande");
+    b.classList.toggle("senza-segreti", this.v.segreti === "nascondi");
+    $('meta[name="theme-color"]').content = this.v.stile === "medievale" ? "#e9dbb6" : "#0a0a0a";
+    if (Rete.pronto) {
+      if (this.v.segreti === "nascondi") Rete.segreti = false;
+      Rete.aggiornaBottoni();
+      Rete.ricalcola(false);
     }
-    const ordine = Object.keys(ETICHETTE).filter(c => gruppi[c]);
-    // Senza ricerca le cartelle sono fisarmoniche chiuse; con la ricerca si aprono tutte
-    elenco.innerHTML = ordine.length ? `<div class="pila">${ordine.map(c => `<details class="acc"${q ? " open" : ""}>
-      <summary>${ETICHETTE[c]} <span class="conta">${gruppi[c].length}</span></summary><div class="acc-corpo lista-doc">${gruppi[c].map(p =>
-      `<a href="${hashDoc(p)}"><span>${esc(DATI.docs[p].t)}</span><small>${esc(p.split("/").slice(1).join("/"))}</small></a>`).join("")}</div></details>`).join("")}</div>`
-      : `<p class="vuoto">Nessun documento trovato.</p>`;
+  },
+  cambia(chiave, valore) { this.v[chiave] = valore; this.salva(); this.applica(); },
+};
+// Vecchia scelta di stile, della sola pagina di sessione
+if (localStorage.getItem("taccuino-stile") === "medievale" && !localStorage.getItem("taccuino-impostazioni")) Imposta.v.stile = "medievale";
+localStorage.removeItem("taccuino-stile");
+// Stile e testo subito, anche sulla schermata della password
+document.body.classList.toggle("medievale", Imposta.v.stile === "medievale");
+document.documentElement.classList.toggle("testo-grande", Imposta.v.testo === "grande");
+
+function vistaImpostazioni() {
+  const v = $("#v-impostazioni");
+  const scelta = (chiave, titolo, nota, opzioni) => `<fieldset class="scelta"><legend>${titolo}</legend>${nota ? `<p class="sotto">${nota}</p>` : ""}
+    <div class="opzioni">${opzioni.map(([val, nome, desc]) => `<label class="opzione${Imposta.v[chiave] === val ? " su" : ""}">
+      <input type="radio" name="${chiave}" value="${val}"${Imposta.v[chiave] === val ? " checked" : ""}>
+      <span class="nome">${nome}</span>${desc ? `<span class="desc">${desc}</span>` : ""}</label>`).join("")}</div></fieldset>`;
+  v.innerHTML = `<div class="pagina"><a class="indietro" href="#cerca">← Cerca</a><h1 class="titolo">Impostazioni</h1>
+    <p class="sotto">Restano su questo dispositivo.</p>
+    ${scelta("stile", "Stile", "", [
+      ["semplice", `<span class="anteprima a-semplice" aria-hidden="true"><b>Aa</b></span>Semplice`, "Scuro e sobrio, si legge in fretta"],
+      ["medievale", `<span class="anteprima a-medievale" aria-hidden="true"><b>Aa</b></span>Taccuino`, "Pergamena e inchiostro, come un diario"]])}
+    ${scelta("testo", "Dimensione del testo", "", [["normale", "Normale", ""], ["grande", "Grande", "Più comodo al tavolo, con poca luce"]])}
+    ${scelta("avvio", "All'apertura mostra", "", [["rete", "La rete", ""], ["sessione", "L'ultima sessione", ""], ["sessioni", "L'elenco delle sessioni", ""]])}
+    ${scelta("segreti", "Segreti del Master", "Prima di mostrare il telefono ai giocatori. Nelle sessioni restano solo chi è in scena, i suoni e le immagini; spariscono la traccia, il \"Non dire\", i segreti degli NPC, gli agganci dei PG, le sezioni segrete dei documenti e i legami segreti della rete.", [
+      ["mostra", "Mostra", ""], ["nascondi", "Nascondi", "Modalità sicura per i giocatori"]])}
+    <fieldset class="scelta"><legend>Suoni</legend>
+      <p class="sotto">I brani si scaricano la prima volta che li premi. Prima della sessione, con il wifi, puoi scaricarli tutti.</p>
+      <div class="comandi"><button id="scarica-suoni">Scarica tutti i suoni (${Math.round(DATI.audio.peso / 1e6) || "?"} MB)</button><a class="vai" href="#suoni" style="margin:0">Volumi →</a></div>
+      <p class="sotto" id="stato-scarico" aria-live="polite"></p></fieldset>
+    <fieldset class="scelta"><legend>Dispositivo</legend>
+      <p class="sotto">Aggiornato il ${esc(DATI.aggiornato)}.</p>
+      <div class="comandi"><button class="stop" id="dimentica">Dimentica la password</button></div></fieldset></div>`;
+  v.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener("change", () => {
+    Imposta.cambia(r.name, r.value);
+    r.closest(".opzioni").querySelectorAll(".opzione").forEach(o => o.classList.toggle("su", $("input", o).checked));
+  }));
+  $("#dimentica", v).addEventListener("click", () => {
+    if (confirm("Su questo dispositivo dovrai reinserire la password. Continuare?")) { localStorage.removeItem(CHIAVE_SALVATA); location.reload(); }
+  });
+  $("#scarica-suoni", v).addEventListener("click", async ev => {
+    const btn = ev.currentTarget, stato = $("#stato-scarico", v);
+    const voci = Suoni.voci();
+    btn.disabled = true;
+    let fatti = 0, errori = 0;
+    for (const x of voci) {
+      try { await fetch(x.f + "?v=" + VERSIONE, { cache: "force-cache" }).then(r => r.arrayBuffer()); } catch { errori++; }
+      fatti++;
+      stato.textContent = `Scaricati ${fatti} di ${voci.length}…`;
+    }
+    stato.textContent = errori ? `Fatto, ma ${errori} non si sono scaricati: riprova con una rete migliore.` : "Fatto: tutti i suoni sono sul telefono.";
+    btn.disabled = false;
+  });
+}
+
+/* ---------- Cerca: tutto il taccuino in un campo ---------- */
+let indiceCerca = null;
+function costruisciIndice() {
+  const voci = [];
+  for (const n of DATI.rete.nodi) {
+    const carta = n.tipo === "npc" && document.querySelector(`#v-npc details.npc[id="${CSS.escape(n.id)}"]`);
+    const riga = carta ? $(".riga", carta).textContent : n.r || "";
+    voci.push({ k: n.tipo === "luogo" ? "luoghi" : "persone", t: n.nome, sotto: riga, nodo: n,
+      testo: norm([n.nome, n.etichetta, riga, carta ? carta.textContent : ""].join(" ")), titolo: norm(n.nome + " " + (n.etichetta || "")) });
   }
-  $("#cerca-doc", v).addEventListener("input", disegna);
-  $("#dimentica", v).addEventListener("click", () => { localStorage.removeItem(CHIAVE_SALVATA); location.reload(); });
-  disegna();
-  caricaImmagini(v);
+  for (const [p, d] of Object.entries(DATI.docs)) {
+    const piano = d.h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    voci.push({ k: "documenti", t: d.t, sotto: p, href: hashDoc(p), testo: norm(d.t + " " + piano), titolo: norm(d.t), piano });
+    for (const [l, tt, id] of d.toc) voci.push({ k: "capitoli", t: tt, sotto: d.t, href: hashDoc(p, id), testo: norm(tt), titolo: norm(tt) });
+  }
+  for (const x of Suoni.voci()) voci.push({ k: "suoni", t: x.t, sotto: x.dove || x.tipo || "", suono: x.id, testo: norm(x.t + " " + (x.dove || "")), titolo: norm(x.t) });
+  return voci;
+}
+function estratto(piano, q) {
+  const i = norm(piano).indexOf(q);
+  if (i < 0) return "";
+  const da = Math.max(0, i - 50), a = Math.min(piano.length, i + q.length + 70);
+  return (da ? "…" : "") + esc(piano.slice(da, i)) + "<mark>" + esc(piano.slice(i, i + q.length)) + "</mark>" + esc(piano.slice(i + q.length, a)) + (a < piano.length ? "…" : "");
+}
+function vistaCerca() {
+  const v = $("#v-cerca");
+  if (!indiceCerca) indiceCerca = costruisciIndice();
+  if (!v.dataset.pronta) {
+    v.dataset.pronta = "1";
+    v.innerHTML = `<div class="pagina"><div class="testa-sessione"><h1 class="titolo">Cerca</h1>${ingranaggio()}</div>
+      <input type="search" class="cerca" id="cerca-tutto" placeholder="Persone, luoghi, capitoli, suoni…" autocomplete="off" aria-label="Cerca in tutto il taccuino">
+      <div id="risultati" aria-live="polite"></div></div>`;
+    $("#cerca-tutto", v).addEventListener("input", () => disegnaRisultati(v));
+    v.addEventListener("click", ev => {
+      const r = ev.target.closest("[data-nodo]");
+      if (r) { ev.preventDefault(); Rete.recap(r.dataset.nodo); }
+    });
+  }
+  disegnaRisultati(v);
+}
+function disegnaRisultati(v) {
+  const q = norm($("#cerca-tutto", v).value.trim());
+  const out = $("#risultati", v);
+  if (!q) {
+    // Senza ricerca: l'archivio dei documenti, per cartelle, e le immagini
+    const gruppi = {};
+    for (const [p, d] of Object.entries(DATI.docs)) (gruppi[d.c] = gruppi[d.c] || []).push(p);
+    const ordine = Object.keys(ETICHETTE).filter(c => gruppi[c]);
+    const immagini = Object.keys(DATI.imgs);
+    out.innerHTML = `<h2 class="gruppo">Documenti</h2><div class="pila">${ordine.map(c => `<details class="acc">
+      <summary>${ETICHETTE[c]} <span class="conta">${gruppi[c].length}</span></summary><div class="acc-corpo lista-doc">${gruppi[c].map(p =>
+      `<a href="${hashDoc(p)}"><span>${esc(DATI.docs[p].t)}</span></a>`).join("")}</div></details>`).join("")}</div>
+      ${immagini.length ? `<div class="pila"><details class="acc" id="tutte-immagini"><summary>Tutte le immagini <span class="conta">${immagini.length}</span></summary>
+        <div class="acc-corpo">${galleria(immagini)}</div></details></div>` : ""}`;
+    const det = $("#tutte-immagini", out);
+    if (det) det.addEventListener("toggle", () => { if (det.open) caricaImmagini(det); });
+    return;
+  }
+  const punteggio = x => (x.titolo.startsWith(q) ? 3 : x.titolo.includes(q) ? 2 : 1);
+  const trovati = indiceCerca.filter(x => x.testo.includes(q)).sort((a, b) => punteggio(b) - punteggio(a));
+  const sezioni = [["persone", "Persone", 8], ["luoghi", "Luoghi", 6], ["capitoli", "Capitoli", 8], ["documenti", "Nei documenti", 10], ["suoni", "Suoni e musica", 6]];
+  const riga = x => {
+    if (x.nodo) return `<button class="risultato" data-nodo="${x.nodo.id}"><i class="${x.k === "luoghi" ? "q " : ""}r-${ruoloDi(x.nodo)}"></i>
+      <span><b>${esc(x.t)}</b><small>${esc(x.sotto.slice(0, 110))}</small></span></button>`;
+    if (x.suono) return `<button class="risultato" data-suono="${esc(x.suono)}"><span class="ic-suono" aria-hidden="true">♪</span><span><b>${esc(x.t)}</b><small>${esc(x.sotto)}</small></span></button>`;
+    const sotto = x.k === "documenti" && !x.titolo.includes(q) ? estratto(x.piano, q) : esc(x.sotto);
+    return `<a class="risultato" href="${x.href}"><span><b>${esc(x.t)}</b><small>${sotto}</small></span></a>`;
+  };
+  const html = sezioni.map(([k, titolo, max]) => {
+    const lista = trovati.filter(x => x.k === k);
+    return lista.length ? `<h2 class="gruppo">${titolo} <span class="conta">${lista.length}</span></h2><div class="pila lista-risultati">${lista.slice(0, max).map(riga).join("")}</div>` : "";
+  }).join("");
+  out.innerHTML = html || `<p class="vuoto">Niente per “${esc($("#cerca-tutto", v).value.trim())}”. Prova con un nome, un luogo o una parola della traccia.</p>`;
+  Suoni.segna(out);
 }
 
 /* ---------- Documento ---------- */
@@ -1197,7 +1471,7 @@ function documento(percorso, ancora) {
     v.dataset.p = percorso;
     fisarmonica($(".pagina > .md", v));
     collegaNomi($(".pagina > .md", v), Rete.nodoDiDoc(percorso));
-    $("#doc-indietro", v).addEventListener("click", () => history.length > 1 ? history.back() : (location.hash = "#archivio"));
+    $("#doc-indietro", v).addEventListener("click", () => history.length > 1 ? history.back() : (location.hash = "#cerca"));
   }
   const bersaglio = ancora && document.getElementById(ancora);
   if (bersaglio) {
@@ -1364,7 +1638,7 @@ const Suoni = {
   },
 
   /* Interfaccia */
-  tasti(voci) {
+  tasti(voci, livello = "h3") {
     const tasto = x => {
       const ic = x.k === "ambiente" ? "↻" : x.k === "effetto" ? "▸" : "♪";
       return `<button class="tasto ${x.k}" data-suono="${esc(x.id)}"><i>${ic}</i><b>${esc(x.t)}</b><small>${esc(x.dove || x.tipo || "")}</small></button>`;
@@ -1372,7 +1646,7 @@ const Suoni = {
     const gruppi = [["ambiente", "Ambienti, in loop"], ["effetto", "Effetti"], ["musica", "Musica"]];
     return gruppi.map(([k, t]) => {
       const lista = voci.filter(x => x.k === k);
-      return lista.length ? `<h3 class="gruppo" style="margin:.8rem 0 .4rem">${t}</h3><div class="tasti">${lista.map(tasto).join("")}</div>` : "";
+      return lista.length ? `<${livello} class="gruppo" style="margin:.8rem 0 .4rem">${t}</${livello}><div class="tasti">${lista.map(tasto).join("")}</div>` : "";
     }).join("");
   },
   aggancia(radice) { this.segna(radice); },
@@ -1412,7 +1686,7 @@ const Suoni = {
       <div class="rete-barra" style="border:0;padding:.2rem 0;background:none"><div class="filtri" id="suoni-filtri">
         <button data-f="tutte">Tutte</button>${sessioni.map(n => `<button data-f="${n}">Sessione ${n}</button>`).join("")}</div></div>
       <div id="suoni-tasti"></div>
-      <h3 class="gruppo" style="margin:1.2rem 0 .3rem">Playlist</h3>
+      <h2 class="gruppo" style="margin:1.2rem 0 .3rem">Playlist</h2>
       <div class="comandi"><button data-azione="indietro">⏮</button><button data-azione="pausa">⏯</button><button data-azione="avanti">⏭</button>
         <button data-azione="ripeti" aria-pressed="${this.ripeti}">Ripeti ogni brano</button></div>
       <p class="sotto">I brani "loop" si ripetono da soli; gli altri passano al successivo.</p>
@@ -1440,7 +1714,7 @@ const Suoni = {
     const n = this.filtro === "tutte" ? null : +this.filtro;
     document.querySelectorAll("#suoni-filtri button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === this.filtro)));
     const voci = this.voci().filter(x => x.k !== "musica" && (n === null || x.s.includes(n) || !x.s.length));
-    $("#suoni-tasti").innerHTML = this.tasti(voci) || `<p class="vuoto">Nessun suono per questa sessione.</p>`;
+    $("#suoni-tasti").innerHTML = this.tasti(voci, "h2") || `<p class="vuoto">Nessun suono per questa sessione.</p>`;
     this.disegnaBrani();
   },
   disegnaBrani() {
@@ -1464,7 +1738,10 @@ document.addEventListener("click", ev => {
 });
 
 /* ---------- Rete ---------- */
-const COLORI = { alleato: "#5fd18a", neutrale: "#8f8f8f", ostile: "#f2655f", antagonista: "#8f1d18" };
+// I colori vengono dal tema (stile.css): così cambiano con lo stile scelto
+const COLORI = { alleato: "var(--c-alleato)", neutrale: "var(--c-neutrale)", ostile: "var(--c-ostile)", antagonista: "var(--c-antag)" };
+const COLORE_PG = "var(--c-pg)", COLORE_LUOGO = "var(--c-luogo)";
+const ruoloDi = n => n.tipo === "pg" ? "pg" : n.tipo === "luogo" ? "luogo" : (n.ruolo || "neutrale");
 const ZONE_ORIZZ = { bg: [-430, 30], strada: [0, 170], hm: [430, 20], gruppo: [0, -250], fuori: [0, -470] };
 // Telefono in verticale: la città in alto, la strada in mezzo, il villaggio in basso, il gruppo a lato
 const ZONE_VERT = { bg: [0, -440], strada: [-150, 20], hm: [0, 430], gruppo: [190, -60], fuori: [330, -330] };
@@ -1534,17 +1811,18 @@ const Rete = {
       const foto = n.immagine;
       if (n.tipo === "luogo") {
         const l = n.hub ? 26 : foto ? 30 : 15;
-        forma = `<rect x="${-l / 2}" y="${-l / 2}" width="${l}" height="${l}" rx="${n.hub ? 6 : foto ? 7 : 3}" fill="#0f2a44" stroke="#52a8ff" stroke-width="1.5"/>
+        forma = `<rect x="${-l / 2}" y="${-l / 2}" width="${l}" height="${l}" rx="${n.hub ? 6 : foto ? 7 : 3}" style="fill:var(--c-luogo);stroke:var(--c-luogo-bordo)" stroke-width="1.5"/>
           ${foto ? `<image class="mini" x="${-l / 2 + 1.5}" y="${-l / 2 + 1.5}" width="${l - 3}" height="${l - 3}" clip-path="url(#ritaglio-quadro)" preserveAspectRatio="xMidYMid slice"/>` : ""}
           <rect class="anello" x="${-l / 2 - 5}" y="${-l / 2 - 5}" width="${l + 10}" height="${l + 10}" rx="${n.hub ? 9 : 8}"/>`;
         n.raggio = l / 2 + 2;
       } else {
         const r = foto ? 16 : n.tipo === "pg" ? 11 : 9;
-        const colore = n.tipo === "pg" ? "#f5b74f" : COLORI[n.ruolo] || COLORI.neutrale;
-        const bordo = foto ? `stroke="${colore}" stroke-width="3"` : n.ruolo === "antagonista" ? `stroke="#f2655f" stroke-width="2.5"` : n.tipo === "fuori" ? `stroke="#737373" stroke-dasharray="2 2" stroke-width="1.5"` : `stroke="#0a0a0a" stroke-width="1.5"`;
-        forma = `<circle r="${r}" fill="${n.tipo === "fuori" ? "#111111" : colore}" ${bordo}/>
+        const colore = n.tipo === "pg" ? COLORE_PG : COLORI[n.ruolo] || COLORI.neutrale;
+        const bordo = foto ? `style="stroke:${colore}" stroke-width="3"` : n.ruolo === "antagonista" ? `style="stroke:var(--c-ostile)" stroke-width="2.5"` : n.tipo === "fuori" ? `style="stroke:var(--fg-3)" stroke-dasharray="2 2" stroke-width="1.5"` : `style="stroke:var(--bg)" stroke-width="1.5"`;
+        const riempi = n.tipo === "fuori" ? "var(--bg-1)" : colore;
+        forma = `<circle r="${r}" ${bordo.replace('style="', `style="fill:${riempi};`)}/>
           ${foto ? `<image class="mini" x="${-r + 1.5}" y="${-r + 1.5}" width="${2 * r - 3}" height="${2 * r - 3}" clip-path="url(#ritaglio-tondo)" preserveAspectRatio="xMidYMid slice"/>` : ""}
-          ${n.tipo === "fuori" && !foto ? `<circle r="4" fill="${colore}"/>` : ""}<circle class="anello" r="${r + 5}"/>`;
+          ${n.tipo === "fuori" && !foto ? `<circle r="4" style="fill:${colore}"/>` : ""}<circle class="anello" r="${r + 5}"/>`;
         n.raggio = r;
       }
       // Area di tocco più grande del disegno
@@ -1558,7 +1836,6 @@ const Rete = {
         }).catch(() => {});
       }
     }
-    $("#rete-nomi").innerHTML = R.nodi.map(n => `<option value="${esc(n.nome)}">`).join("");
     this.eventi();
   },
 
@@ -1571,7 +1848,7 @@ const Rete = {
   },
   arcoVisibile(a) {
     if (!this.nodi[a.da].vis || !this.nodi[a.a].vis) return false;
-    if (a.segreto && !this.segreti) return false;
+    if (a.segreto && (!this.segreti || Imposta.v.segreti === "nascondi")) return false;
     if (this.filtroS !== "tutte" && a.s) {
       const s = +this.filtroS;
       return a.s.some(x => (s === 2 ? x >= 2 : x === s));
@@ -1698,7 +1975,7 @@ const Rete = {
   },
 
   vicini(id, tutti) {
-    return this.archi.filter(a => (tutti ? !a.segreto || this.segreti : a.vis) && (a.da === id || a.a === id))
+    return this.archi.filter(a => (tutti ? !a.segreto || (this.segreti && Imposta.v.segreti !== "nascondi") : a.vis) && (a.da === id || a.a === id))
       .map(a => ({ arco: a, altro: a.da === id ? a.a : a.da }));
   },
   evidenzia() {
@@ -1782,7 +2059,7 @@ const Rete = {
     const vicini = this.vicini(id, fuoriRete).sort((x, y) => (this.nodi[x.altro].tipo === "luogo") - (this.nodi[y.altro].tipo === "luogo"));
     const riga = v => {
       const m = this.nodi[v.altro];
-      const colore = m.tipo === "pg" ? "#f5b74f" : m.tipo === "luogo" ? "#0f2a44" : COLORI[m.ruolo] || COLORI.neutrale;
+      const colore = m.tipo === "pg" ? COLORE_PG : m.tipo === "luogo" ? COLORE_LUOGO : COLORI[m.ruolo] || COLORI.neutrale;
       const testo = v.arco.t || (v.arco.struttura ? (v.arco.da === id ? "la zona" : "un luogo della zona") : "");
       return `<button class="vicino" data-vai="${m.id}"><i class="${m.tipo === "luogo" ? "q" : ""}" style="background:${colore}"></i>
         <b>${esc(m.nome)}</b> <span>${esc(testo)}</span>${v.arco.segreto ? " <em>segreto</em>" : ""}</button>`;
@@ -1822,12 +2099,34 @@ const Rete = {
       const z = +b.dataset.z;
       if (z) this.zoom(z); else this.adatta();
     }));
-    $("#rete-cerca").addEventListener("change", ev => {
-      const q = norm(ev.target.value.trim());
-      if (!q) return;
-      const n = Object.values(this.nodi).find(x => norm(x.nome) === q) || Object.values(this.nodi).find(x => norm(x.nome).includes(q));
-      if (n) { this.seleziona(n.id, true); ev.target.blur(); }
+    // Suggerimenti mentre si scrive: tocco su uno = selezione
+    const campo = $("#rete-cerca"), sugg = $("#rete-suggerimenti");
+    const proponi = () => {
+      const q = norm(campo.value.trim());
+      if (!q) { sugg.hidden = true; return; }
+      const tutti = Object.values(this.nodi).filter(n => !(n.tipo === "fuori" && !this.fuori) && (n.vis || n.tipo !== "luogo" || this.luoghi));
+      const trovati = tutti.filter(n => norm(n.nome + " " + (n.etichetta || "")).includes(q))
+        .sort((a, b) => norm(a.nome).startsWith(q) ? -1 : norm(b.nome).startsWith(q) ? 1 : 0).slice(0, 6);
+      sugg.innerHTML = trovati.length ? trovati.map(n => `<button role="option" data-sugg="${n.id}"><i class="${n.tipo === "luogo" ? "q " : ""}r-${ruoloDi(n)}"></i>${esc(n.nome)}<small>${n.tipo === "luogo" ? "luogo" : n.tipo === "pg" ? "PG" : n.tipo === "fuori" ? "background" : "NPC"}</small></button>`).join("")
+        : `<p>Nessun risultato</p>`;
+      sugg.hidden = false;
+    };
+    campo.addEventListener("input", proponi);
+    campo.addEventListener("focus", proponi);
+    campo.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") { const b = $("[data-sugg]", sugg); if (b) b.click(); }
+      if (ev.key === "Escape") { sugg.hidden = true; campo.blur(); }
     });
+    sugg.addEventListener("pointerdown", ev => ev.preventDefault()); // il campo non perde il fuoco prima del tocco
+    sugg.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-sugg]");
+      if (!b) return;
+      this.seleziona(b.dataset.sugg, true);
+      campo.value = "";
+      sugg.hidden = true;
+      campo.blur();
+    });
+    campo.addEventListener("blur", () => setTimeout(() => { sugg.hidden = true; }, 150));
     $("#foglio").addEventListener("click", ev => {
       const lungo = ev.target.closest(".lungo");
       if (lungo) { lungo.classList.toggle("tutto"); return; }
@@ -1916,12 +2215,22 @@ function mostra(nome) {
   document.querySelectorAll(".vista").forEach(s => { s.hidden = s.id !== "v-" + nome; });
   $("#foglio").classList.remove("aperto");
   document.body.style.overflow = nome === "rete" ? "hidden" : "";
-  const tab = nome === "doc" ? null : nome;
-  document.querySelectorAll("nav.schede a").forEach(a => a.classList.toggle("attiva", a.dataset.v === tab));
+  const tab = { npc: "personaggi", pg: "personaggi", impostazioni: "cerca", doc: null }[nome] ?? nome;
+  document.querySelectorAll("nav.schede a").forEach(a => {
+    a.classList.toggle("attiva", a.dataset.v === tab);
+    if (a.dataset.v === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
 }
+// La scheda Personaggi ricorda se l'ultima volta erano aperti gli NPC o i PG
+function ultimaPersonaggi() { return localStorage.getItem("taccuino-personaggi") === "pg" ? "#pg" : "#npc"; }
 function vai() {
   if (hashCorrente !== null) posizioni[hashCorrente] = window.scrollY;
-  const h = decodeURIComponent(location.hash.slice(1)) || "rete";
+  let h = decodeURIComponent(location.hash.slice(1));
+  if (!h) {
+    const ultima = DATI.sessioni[DATI.sessioni.length - 1];
+    h = Imposta.v.avvio === "sessione" && ultima ? "s/" + ultima.dir : Imposta.v.avvio === "sessioni" ? "sessioni" : "rete";
+    history.replaceState(null, "", "#" + h);
+  }
   hashCorrente = h;
   const ripristina = () => window.scrollTo(0, posizioni[h] || 0);
   if (h === "rete" || h.startsWith("rete/")) { mostra("rete"); Rete.mostra(h.slice(5)); return; }
@@ -1929,13 +2238,14 @@ function vai() {
     const [p, a] = h.slice(4).split("::");
     mostra("doc"); documento(p, a); return;
   }
-  if (h === "pg") { mostra("pg"); vistaPg(); ripristina(); return; }
+  if (h === "pg") { localStorage.setItem("taccuino-personaggi", "pg"); mostra("pg"); vistaPg(); ripristina(); return; }
   if (h.startsWith("pg/")) { mostra("pg"); schedaPg(h.slice(3)); window.scrollTo(0, 0); return; }
   if (h === "sessioni") { mostra("sessioni"); vistaSessioni(); ripristina(); return; }
   if (h.startsWith("s/")) { mostra("sessioni"); sessione(h.slice(2)); ripristina(); return; }
-  if (h === "archivio") { mostra("archivio"); vistaArchivio(); ripristina(); return; }
+  if (h === "cerca" || h === "archivio") { mostra("cerca"); vistaCerca(); ripristina(); return; }
+  if (h === "impostazioni") { mostra("impostazioni"); vistaImpostazioni(); window.scrollTo(0, 0); return; }
   if (h === "suoni") { mostra("suoni"); Suoni.vista(); ripristina(); return; }
-  if (h === "npc") { mostra("npc"); ripristina(); return; }
+  localStorage.setItem("taccuino-personaggi", "npc");
   mostra("npc");
   if (h.startsWith("npc/")) $("#v-npc")._apri(h.slice(4)); else ripristina();
 }
@@ -1943,7 +2253,10 @@ function avvia() {
   document.getElementById("blocco").hidden = true;
   document.getElementById("app").hidden = false;
   document.title = "Taccuino del Master";
+  Imposta.applica();
   preparaNpc();
+  // Il tab Personaggi riapre l'ultima lista vista
+  $('nav.schede a[data-v="personaggi"]').addEventListener("click", ev => { ev.preventDefault(); location.hash = ultimaPersonaggi(); });
   window.addEventListener("hashchange", vai);
   vai();
 }
