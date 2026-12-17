@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Taccuino">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Taccuino</title>
 <!--
   Guscio pubblico del taccuino: qui non c'è nessun contenuto della campagna.
-  I dati (dati.bin) e le immagini (img/*.bin) sono cifrati con AES-256-GCM e si
-  decifrano nel browser con la password. Generato da strumenti/pubblica_taccuino.py.
+  I dati (dati.bin), le immagini (img/*.bin) e i suoni (aud/*.bin) sono cifrati con
+  AES-256-GCM e si decifrano nel browser con la password. Generato da
+  strumenti/pubblica_taccuino.py.
 -->
 <style>
 /* Font: Geist e Geist Mono (Vercel), EB Garamond, IM Fell English SC, UnifrakturMaguntia. Tutti SIL Open Font License, da Google Fonts. */
@@ -108,13 +114,15 @@
 
 /* Taccuino del Master – stile.
    Base sobria, ispirata a Vercel/Geist: nero, grigi, bordi sottili, pochissimo colore.
-   In fondo il tema "taccuino medievale" (.medievale), per ora solo sulla pagina di sessione. */
+   In fondo i temi "Taccuino" (.medievale, pergamena) e "Taccuino di notte" (.medievale.notte). */
 
 :root {
   --bg: #0a0a0a; --bg-1: #111111; --bg-2: #171717; --bg-3: #1f1f1f;
   --bordo: #262626; --bordo-2: #333333; --bordo-3: #454545;
   --fg: #ededed; --fg-2: #a1a1a1; --fg-3: #8a8a8a;
   --blu: #52a8ff; --verde: #5fd18a; --ambra: #f5b74f; --rosso: #f2655f; --viola: #b98cf5;
+  /* L'azione principale (Avvia, Avanti, Scheda): ambra smorzata, non bianco pieno, per il buio del tavolo */
+  --primario: #e2a94b; --primario-testo: #0a0a0a;
   --raggio: 10px; --barra: 62px; --lettore: 0px;
   --vetro: rgba(10,10,10,.88); --vetro-2: rgba(17,17,17,.95); --punti: #1c1c1c;
   --arco: #3a3a3a; --arco-struttura: #2c2c2c; --arco-segreto: #7a3330;
@@ -124,6 +132,8 @@
   --ic-mus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E");
   --ic-fx: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
   --ic-zitto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6'/%3E%3C/svg%3E");
+  --ic-lucchetto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2'/%3E%3Cpath d='M8 10.5V7a4 4 0 0 1 8 0v3.5'/%3E%3C/svg%3E");
+  --ic-libro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7.5 4.5 3.5 4.5v14c4 0 6.5.5 8.5 2 2-1.5 4.5-2 8.5-2v-14c-4 0-6.5.5-8.5 2zM12 6.5v14'/%3E%3C/svg%3E");
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -131,7 +141,7 @@
   --sfondo: var(--bg); --carta: var(--bg-1); --carta2: var(--bg-2); --testo: var(--fg); --tenue: var(--fg-2);
   --oro: var(--ambra); --lago: var(--blu);
 }
-body.suona { --lettore: 52px; }
+body.suona { --lettore: 58px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 html { font-size: 16px; }
@@ -147,6 +157,16 @@ button { font-family: inherit; cursor: pointer; }
 p, li, dd, figcaption { text-wrap: pretty; }
 h1, h2, h3, summary { text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--blu); outline-offset: 2px; border-radius: 6px; }
+/* Per chi legge con lo screen reader, invisibile sullo schermo */
+.nascosto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Le icone a tratto (ICONE in index.html): prendono il colore del testo */
+.ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic .pieno { fill: currentColor; stroke: none; }
+button .ic { vertical-align: -.2em; }
+@keyframes gira { to { transform: rotate(360deg); } }
+/* Le immagini cifrate arrivano dopo: fino ad allora resta il fondo, senza il testo alternativo */
+img[data-img]:not([src]) { color: transparent; }
+img.rotta { color: var(--fg-3); font-size: .75rem; }
 
 /* ---------- Blocco con password ---------- */
 #blocco { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
@@ -180,11 +200,13 @@ h1.titolo { font: 600 1.6rem/1.15 var(--font); letter-spacing: -.035em; margin: 
 .sotto { color: var(--fg-2); font-size: .9rem; margin: 0 0 .8rem; }
 .sotto.md ul { margin: 0; padding-left: 1.1rem; }
 .gruppo { font: 500 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); margin: 1.6rem .1rem .6rem; }
-.indietro { display: inline-flex; align-items: center; gap: .3rem; color: var(--fg-2); text-decoration: none; padding: .3rem 0; font-size: .88rem; }
+.indietro { display: inline-flex; align-items: center; gap: .3rem; color: var(--fg-2); text-decoration: none; padding: .3rem 0; font-size: .88rem;
+  min-height: 44px; background: none; border: 0; font-family: inherit; cursor: pointer; }
 .indietro:hover { color: var(--fg); }
 .vuoto { color: var(--fg-3); text-align: center; padding: 2rem 0; font-size: .9rem; }
 .vai { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; font-weight: 500; font-size: .9rem; color: var(--fg);
-  text-decoration: none; border: 1px solid var(--bordo-2); border-radius: 999px; padding: .4rem .85rem; background: var(--bg-1); }
+  text-decoration: none; border: 1px solid var(--bordo-2); border-radius: 999px; padding: .4rem .95rem; background: var(--bg-1); min-height: 44px;
+  font-family: inherit; cursor: pointer; }
 .vai:hover { border-color: var(--bordo-3); }
 
 /* Carte e liste */
@@ -230,8 +252,11 @@ details.acc > .acc-corpo { padding: 0 0 1rem; animation: apri .18s ease; }
 .md details.acc.s3 > summary h3 { margin: 0; font-size: .95rem; }
 .md details.acc.s3 > .acc-corpo { padding-bottom: .7rem; }
 .comandi-acc { display: flex; gap: .4rem; justify-content: flex-end; margin: .2rem 0 .2rem; }
-.comandi-acc button { font: 500 .75rem var(--font); color: var(--fg-2); background: none; border: 1px solid var(--bordo-2);
-  border-radius: 999px; padding: .3rem .7rem; }
+.comandi-acc button { font: 500 .8rem var(--font); color: var(--fg-2); background: none; border: 1px solid var(--bordo-2);
+  border-radius: 999px; padding: .3rem .8rem; min-height: 40px; }
+/* Il link che stava nel titolo di una fisarmonica: dentro, in cima o in fondo */
+.link-titolo { margin: .35rem 0 .5rem; font-size: .88rem; }
+.link-titolo a { color: var(--fg-2); }
 
 /* Blocchi della scheda PG e del promemoria (vecchia classe) */
 details.blocco { background: var(--bg-1); border: 1px solid var(--bordo); border-radius: 12px; margin: .55rem 0; }
@@ -255,10 +280,26 @@ img[data-img] { height: auto; }
 .galleria figcaption { font-size: .74rem; color: var(--fg-2); margin-top: .3rem; line-height: 1.3; }
 #lente { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
 #lente img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-#lente div { padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom)); color: var(--fg-2); font-size: .85rem; background: var(--bg); border-top: 1px solid var(--bordo); }
+#lente .piede { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom));
+  color: var(--fg-2); font-size: .85rem; background: var(--bg); border-top: 1px solid var(--bordo); }
+#lente .piede > div { flex: 1; min-width: 0; }
+#lente .piede span { display: block; }
 #lente b { color: var(--fg); display: block; font-size: 1rem; font-weight: 600; }
-#lente button { position: absolute; top: calc(.7rem + env(safe-area-inset-top)); right: .7rem; width: 40px; height: 40px;
-  border-radius: 50%; border: 1px solid var(--bordo-2); background: rgba(10,10,10,.7); color: #fff; font-size: 1.2rem; }
+#lente .mostra { flex: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .95rem; border-radius: 999px;
+  border: 0; background: var(--primario); color: var(--primario-testo); font: 600 .88rem var(--font); }
+#lente .chiudi { position: absolute; top: calc(.7rem + env(safe-area-inset-top)); right: .7rem; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--bordo-2); background: rgba(10,10,10,.7); color: #fff; font-size: 1.1rem; }
+/* La vetrina per i giocatori: solo l'immagine, su nero */
+#vetrina { position: fixed; inset: 0; z-index: 70; background: #000; display: grid; place-items: center; outline: none;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#vetrina img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
+#vetrina.premuto img { transform: scale(.985); opacity: .9; }
+#vetrina .nome { position: absolute; left: 0; right: 0; bottom: calc(1.6rem + env(safe-area-inset-bottom)); margin: 0; text-align: center;
+  font: 600 1.5rem/1.2 var(--font); color: #f2f2f2; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0,0,0,.9); }
+#vetrina .aiuto { position: absolute; top: calc(.8rem + env(safe-area-inset-top)); left: 0; right: 0; margin: 0; text-align: center;
+  font: .8rem var(--font); color: rgba(255,255,255,.55); opacity: 0; }
+#vetrina.nuova .aiuto { animation: aiuto 3s ease forwards; }
+@keyframes aiuto { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- PG ---------- */
 .pg-lista { display: grid; gap: .55rem; }
@@ -298,12 +339,13 @@ img[data-img] { height: auto; }
   backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
   padding: calc(.45rem + env(safe-area-inset-top)) 1rem .45rem; }
 .doc-testa > div { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: .7rem; }
-.doc-testa button { flex: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--bordo-2); background: var(--bg-1); color: var(--fg); font-size: 1rem; }
+.doc-testa button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--bordo-2);
+  background: var(--bg-1); color: var(--fg); font-size: 1rem; }
 .doc-testa .t { min-width: 0; }
 .doc-testa .t b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: .95rem; }
-.doc-testa .t small { color: var(--fg-3); font: .7rem var(--mono); }
+.doc-testa .t small { color: var(--fg-3); font-size: .78rem; }
 details.indice { background: var(--bg-1); border: 1px solid var(--bordo); border-radius: 10px; margin: .7rem 0; }
-details.indice summary { list-style: none; padding: .65rem .9rem; cursor: pointer; color: var(--fg-2); font-size: .88rem; min-height: 42px; }
+details.indice summary { list-style: none; padding: .65rem .9rem; cursor: pointer; color: var(--fg-2); font-size: .88rem; min-height: 44px; }
 details.indice summary::-webkit-details-marker { display: none; }
 details.indice ol { margin: 0; padding: 0 .9rem .7rem 1.9rem; font-size: .9rem; }
 details.indice li { color: var(--fg-3); }
@@ -330,7 +372,8 @@ details.indice a { color: var(--fg); text-decoration: none; display: block; padd
 .md th, .md td { border-bottom: 1px solid var(--bordo); padding: .5rem .65rem; text-align: left; vertical-align: top; }
 .md tr:last-child td { border-bottom: 0; }
 .md th { background: var(--bg-2); font: 500 .72rem var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--fg-2); }
-.md a:not([href]) { color: var(--fg-2); text-decoration: underline dotted var(--fg-3); }
+/* Un link a un file che non è nel taccuino: resta testo normale, non promette un tocco */
+.md a:not([href]) { color: inherit; text-decoration: none; }
 .md img { max-width: 100%; }
 .md button.nome { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
   text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--blu); text-underline-offset: 3px; }
@@ -340,7 +383,8 @@ details.indice a { color: var(--fg); text-decoration: none; display: block; padd
   position: sticky; top: 0; z-index: 5; background: var(--vetro); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--bordo); }
 .seg::-webkit-scrollbar { display: none; }
-.seg a { flex: none; font-size: .8rem; font-weight: 500; padding: .35rem .7rem; border-radius: 999px; color: var(--fg-2); text-decoration: none; }
+.seg a { flex: none; display: inline-flex; align-items: center; min-height: 36px; font-size: .82rem; font-weight: 500; padding: 0 .8rem;
+  border-radius: 999px; color: var(--fg-2); text-decoration: none; }
 .seg a:hover, .seg a.su { color: var(--fg); background: var(--bg-3); }
 .testa-sessione { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 details.riquadro { background: var(--bg-1); border: 1px solid var(--bordo); border-radius: 12px; padding: 0 1rem; margin: .65rem 0; scroll-margin-top: 60px; }
@@ -364,7 +408,7 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
 .blocco-traccia > .acc-corpo { padding-bottom: .5rem; }
 .persone { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
 .persona { display: flex; align-items: center; gap: .45rem; border: 1px solid var(--bordo-2); background: var(--bg-2);
-  border-radius: 999px; padding: .2rem .75rem .2rem .2rem; color: var(--fg); font-size: .86rem; min-height: 38px; }
+  border-radius: 999px; padding: .2rem .8rem .2rem .25rem; color: var(--fg); font-size: .88rem; min-height: 44px; }
 .persona:hover { border-color: var(--bordo-3); }
 .persona .av { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden;
   font-weight: 600; font-size: .8rem; }
@@ -373,6 +417,18 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
 .scheda-link:last-child { border-bottom: 0; }
 .scheda-link b { display: block; font-weight: 500; }
 .scheda-link small { color: var(--fg-3); font-size: .8rem; }
+/* Il materiale della sessione: voci a fisarmonica una sotto l'altra, senza scatole dentro la scatola */
+details.voce-materiale + details.voce-materiale { border-top: 1px solid var(--bordo); }
+details.voce-materiale > summary { min-height: 48px; padding: .6rem 0; font-size: 1rem; font-weight: 600; }
+details.riquadro > .acc-corpo > details.voce-materiale:first-child > summary { padding-top: .2rem; }
+details.voce-materiale > .acc-corpo { padding-bottom: .8rem; }
+/* I documenti dentro il materiale: le loro sezioni stanno un gradino sotto la voce */
+.voce-materiale .md details.acc.s2 > summary h2 { font-size: .95rem; font-weight: 500; }
+.voce-materiale .md details.acc.s3 > summary h3 { font-size: .9rem; font-weight: 500; color: var(--fg-2); }
+ol.capitoli { margin: .2rem 0; padding-left: 1.3rem; font-size: .92rem; }
+ol.capitoli li { color: var(--fg-3); }
+ol.capitoli li.l3 { margin-left: 1rem; list-style: circle; }
+ol.capitoli a { display: block; padding: .3rem 0; color: var(--fg); text-decoration: none; }
 
 /* ---------- Suoni ---------- */
 .tasti { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
@@ -381,10 +437,14 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
   transition: border-color .15s, background .15s; -webkit-tap-highlight-color: transparent; }
 .tasto:active { transform: scale(.985); }
 .tasto b { display: block; font-weight: 500; padding-right: 1.4rem; }
-.tasto small { display: block; color: var(--fg-3); font-size: .72rem; margin-top: .25rem; }
-.tasto i { position: absolute; top: .6rem; right: .65rem; font-style: normal; color: var(--fg-3); font-size: .8rem; }
+.tasto small { display: block; color: var(--fg-3); font-size: .78rem; margin-top: .25rem; }
+/* Il tipo di suono, con la stessa icona dei riassunti delle scene */
+.tasto .tipo, .ic-suono { width: 15px; height: 15px; background: var(--fg-3); -webkit-mask: var(--ic-amb) center / contain no-repeat; mask: var(--ic-amb) center / contain no-repeat; }
+.tasto .tipo { position: absolute; top: .7rem; right: .7rem; }
+.tasto.effetto .tipo, .ic-suono.effetto { -webkit-mask-image: var(--ic-fx); mask-image: var(--ic-fx); }
+.tasto.musica .tipo, .ic-suono.musica { -webkit-mask-image: var(--ic-mus); mask-image: var(--ic-mus); }
 .tasto.attivo { border-color: var(--fg); background: var(--bg-3); }
-.tasto.attivo i { color: var(--fg); }
+.tasto.attivo .tipo { background: var(--fg); }
 .tasto.attivo::after { content: ""; position: absolute; left: .75rem; bottom: .45rem; width: 18px; height: 3px; border-radius: 2px;
   background: linear-gradient(90deg, var(--fg) 0 30%, transparent 30% 40%, var(--fg) 40% 65%, transparent 65% 75%, var(--fg) 75%);
   animation: suona 1s ease-in-out infinite alternate; }
@@ -393,28 +453,84 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
 .tasto.carica { opacity: .55; }
 .volumi { display: grid; grid-template-columns: auto 1fr; gap: .5rem .8rem; align-items: center; font-size: .82rem; color: var(--fg-2);
   background: var(--bg-1); border: 1px solid var(--bordo); border-radius: 12px; padding: .75rem .9rem; margin: .6rem 0; }
-.volumi input { width: 100%; accent-color: var(--fg); }
+.volumi input { width: 100%; accent-color: var(--fg); min-height: 32px; }
 .brano { display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left; background: none; border: 0;
-  border-bottom: 1px solid var(--bordo); color: var(--fg); padding: .7rem 0; font-size: .93rem; }
+  border-bottom: 1px solid var(--bordo); color: var(--fg); padding: .7rem 0; font-size: .93rem; min-height: 56px; }
 .brano:last-child { border-bottom: 0; }
-.brano .ic { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--bordo-2); display: grid; place-items: center;
-  flex: none; color: var(--fg); font-size: .7rem; }
-.brano.attivo .ic { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.brano .ic-brano { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--bordo-2); display: grid; place-items: center;
+  flex: none; color: var(--fg); font-size: .8rem; }
+.brano.attivo .ic-brano { background: rgba(226,169,75,.16); color: var(--fg); border-color: var(--primario); }
 .brano b { font-weight: 500; }
-.brano small { display: block; color: var(--fg-3); font-size: .76rem; margin-top: .1rem; }
+.brano small { display: block; color: var(--fg-3); font-size: .78rem; margin-top: .1rem; }
 .comandi { display: flex; gap: .4rem; margin: .5rem 0; flex-wrap: wrap; }
-.comandi button { border: 1px solid var(--bordo-2); background: var(--bg-1); color: var(--fg); border-radius: 8px; padding: .45rem .8rem;
-  font-size: .85rem; min-height: 38px; font-weight: 500; }
+.comandi button { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--bordo-2); background: var(--bg-1); color: var(--fg);
+  border-radius: 8px; padding: .45rem .85rem; font-size: .86rem; min-height: 44px; font-weight: 500; }
 .comandi button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .comandi button.stop { color: var(--rosso); border-color: rgba(242,101,95,.35); }
+.filtri-suoni { display: flex; gap: .3rem; overflow-x: auto; padding: .3rem 0 .2rem; scrollbar-width: none; }
+.filtri-suoni::-webkit-scrollbar { display: none; }
+.filtri-suoni button { flex: none; font: 500 .82rem var(--font); padding: 0 .85rem; border-radius: 999px; min-height: 40px;
+  border: 1px solid var(--bordo-2); background: var(--bg-1); color: var(--fg-2); }
+.filtri-suoni button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+/* ---------- Il lettore: scena in corso, Avanti e Audio, sopra le schede ---------- */
 #lettore { position: fixed; left: 0; right: 0; bottom: calc(var(--barra) + env(safe-area-inset-bottom)); height: var(--lettore); z-index: 19;
-  background: var(--vetro-2); border-top: 1px solid var(--bordo); display: flex; align-items: center; gap: .4rem; padding: 0 .6rem; overflow-x: auto;
+  background: var(--vetro-2); border-top: 1px solid var(--bordo); display: flex; align-items: center; gap: .4rem; padding: 0 .5rem;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-#lettore .pezzo { display: flex; align-items: center; gap: .35rem; flex: none; max-width: 70%; background: var(--bg-3); border: 1px solid var(--bordo-2);
-  border-radius: 999px; padding: .2rem .25rem .2rem .75rem; font-size: .78rem; }
-#lettore .pezzo span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
-#lettore button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--bg-1); color: var(--fg); flex: none; font-size: .7rem; }
-#lettore a { color: var(--fg-2); font-size: .76rem; margin-left: auto; flex: none; padding: 0 .3rem; }
+#lettore button { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; border-radius: 10px; border: 1px solid var(--bordo-2);
+  background: var(--bg-2); color: var(--fg); font: 500 .85rem var(--font); padding: 0 .75rem; flex: none; -webkit-tap-highlight-color: transparent; }
+#lettore .l-scena { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; border-color: transparent; background: none; padding: 0 .4rem; }
+#lettore .l-scena .sc-num { flex: none; }
+#lettore .l-testo { display: grid; min-width: 0; line-height: 1.2; }
+#lettore .l-testo small { font-size: .72rem; color: var(--fg-3); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lettore .l-testo b { font-weight: 600; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lettore .l-avanti { background: var(--primario); color: var(--primario-testo); border-color: var(--primario); font-weight: 600; }
+#lettore .l-icona { width: 44px; padding: 0; justify-content: center; }
+#lettore .l-audio.suona .ic { color: var(--ambra); }
+#lettore .l-audio.suona .ic path:last-child { animation: suona 1s ease-in-out infinite alternate; }
+/* Telefoni stretti: Audio solo con l'icona, così il titolo della scena resta leggibile */
+@media (max-width: 370px) {
+  #lettore .l-audio { width: 44px; padding: 0; justify-content: center; }
+  #lettore .l-audio span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #lettore .l-avanti { padding: 0 .65rem; }
+}
+
+/* ---------- Il pannello Audio ---------- */
+#audio { position: fixed; left: 0; right: 0; bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom)); z-index: 18;
+  max-height: 70vh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-1); border-top: 1px solid var(--bordo-2);
+  border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.5); }
+#audio .dentro { max-width: 720px; margin: 0 auto; padding: .6rem 1rem 1rem; }
+#audio .a-testa { display: flex; align-items: center; justify-content: space-between; }
+#audio h2 { font: 600 1.15rem/1.2 var(--font); letter-spacing: -.02em; margin: 0; }
+#audio .chiudi, #foglio .chiudi { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--bordo-2);
+  background: var(--bg-2); color: var(--fg); flex: none; }
+#audio .a-riga { display: flex; align-items: center; gap: .6rem; padding: .6rem 0; border-bottom: 1px solid var(--bordo); }
+#audio .a-nome { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+#audio .a-nome small { color: var(--fg-3); font-size: .75rem; }
+#audio .a-nome b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#audio .a-comandi { display: flex; gap: .35rem; flex: none; }
+#audio .a-comandi button, #audio .ferma-tutto { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .75rem;
+  border-radius: 8px; border: 1px solid var(--bordo-2); background: var(--bg-2); color: var(--fg); font: 500 .84rem var(--font); }
+#audio .ferma-tutto { width: 100%; justify-content: center; margin: .8rem 0 .2rem; color: var(--rosso); border-color: rgba(242,101,95,.35); background: none; }
+#audio .ferma-tutto:disabled { opacity: .45; }
+#audio .vuoto { padding: 1rem 0 .4rem; }
+#audio .volumi { border: 0; background: none; padding: .5rem 0; margin: .2rem 0; border-radius: 0; }
+#velo { position: fixed; inset: 0; z-index: 14; background: rgba(0,0,0,.45); }
+
+/* ---------- Avviso e ritorno ---------- */
+#avviso { position: fixed; left: .75rem; right: .75rem; bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom) + .6rem); z-index: 40;
+  max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: .5rem; padding: .35rem .35rem .35rem .9rem; border-radius: 12px;
+  background: var(--bg-3); border: 1px solid var(--bordo-3); color: var(--fg); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
+#avviso.su { visibility: visible; opacity: 1; transform: none; transition: opacity .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+#avviso p { flex: 1; margin: 0; font-size: .88rem; line-height: 1.35; }
+#avviso button { flex: none; min-height: 44px; border-radius: 8px; border: 0; background: none; color: var(--fg); font: 600 .86rem var(--font); padding: 0 .7rem; }
+#avviso .azione { color: var(--primario); }
+#avviso .chiudi { width: 44px; padding: 0; display: grid; place-items: center; color: var(--fg-2); }
+#ritorno { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom) + .6rem);
+  z-index: 16; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; white-space: nowrap;
+  background: var(--bg-3); border: 1px solid var(--bordo-3); color: var(--fg); font: 600 .86rem var(--font); text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 
 /* ---------- Rete ---------- */
 #v-rete { position: fixed; inset: 0 0 calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom)) 0; display: flex; flex-direction: column;
@@ -424,7 +540,7 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
 .rete-barra input { flex: 1; min-width: 0; margin: 0; padding-top: .5rem; padding-bottom: .5rem; }
 .rete-barra .filtri { display: flex; gap: .3rem; overflow-x: auto; padding: .45rem 0 .1rem; scrollbar-width: none; }
 .rete-barra .filtri::-webkit-scrollbar { display: none; }
-.rete-barra button { flex: none; font: 500 .78rem var(--font); padding: .35rem .7rem; border-radius: 999px; min-height: 32px;
+.rete-barra button { flex: none; font: 500 .8rem var(--font); padding: 0 .8rem; border-radius: 999px; min-height: 40px;
   border: 1px solid var(--bordo-2); background: var(--bg-1); color: var(--fg-2); }
 .rete-barra button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .rete-barra button.interr[aria-pressed=true] { background: var(--bg-3); color: var(--fg); border-color: var(--bordo-3); }
@@ -434,7 +550,7 @@ details.riquadro > .acc-corpo { border-top: 1px solid var(--bordo); padding-top:
   background: radial-gradient(circle, var(--punti) 1px, transparent 1px) 0 0 / 22px 22px, var(--bg); }
 #rete-tela svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 .zoom { position: absolute; right: .7rem; top: .7rem; display: grid; border: 1px solid var(--bordo-2); border-radius: 10px; overflow: hidden; background: var(--bg-1); }
-.zoom button { width: 38px; height: 38px; border: 0; background: none; color: var(--fg); font-size: 1.05rem; }
+.zoom button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--fg); font-size: 1.05rem; }
 .zoom button + button { border-top: 1px solid var(--bordo-2); }
 .legenda { position: absolute; left: .7rem; bottom: .55rem; right: .7rem; display: flex; flex-wrap: wrap; gap: .2rem .8rem;
   font: .75rem var(--mono); color: var(--fg-2); pointer-events: none; }
@@ -453,7 +569,8 @@ svg .nodo.hub text { font-size: 14px; font-weight: 600; fill: var(--fg); }
 svg .nodo.pg text { fill: var(--ambra); font-weight: 600; }
 svg .nodo.scelto text { fill: var(--fg); font-weight: 600; font-size: 13.5px; }
 svg .nodo .anello { fill: none; stroke: var(--fg); stroke-width: 2; opacity: 0; }
-svg .nodo.scelto .anello { opacity: 1; }
+svg .nodo.scelto .anello, svg .nodo:focus-visible .anello { opacity: 1; }
+svg .nodo:focus { outline: none; }
 svg .attenuato { opacity: .12; }
 svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease, opacity .2s; }
 
@@ -463,13 +580,12 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
   border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.6); transform: translateY(110%); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
 #foglio.aperto { transform: none; }
 #foglio .dentro { max-width: 720px; margin: 0 auto; padding: .45rem 1rem 1.1rem; }
-#foglio .maniglia { width: 36px; height: 4px; border-radius: 2px; background: var(--bordo-3); margin: .2rem auto .6rem; }
-#foglio .testa { display: flex; align-items: center; gap: .75rem; }
+#foglio .maniglia { width: 36px; height: 4px; border-radius: 2px; background: var(--bordo-3); margin: .2rem auto .5rem; touch-action: none; }
+#foglio .testa { display: flex; align-items: center; gap: .75rem; touch-action: none; }
 #foglio .testa img.foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid var(--bordo-2);
   background: var(--bg-2); cursor: zoom-in; }
 #foglio .testa img.foto.quadra { border-radius: 10px; }
-#foglio .testa h2 { font: 600 1.25rem/1.2 var(--font); letter-spacing: -.025em; margin: 0; flex: 1; }
-#foglio .chiudi { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--bordo-2); background: var(--bg-2); color: var(--fg); font-size: .95rem; flex: none; }
+#foglio .testa h2 { font: 600 1.25rem/1.2 var(--font); letter-spacing: -.025em; margin: 0; flex: 1; outline: none; }
 #foglio .riga { color: var(--fg-2); font-size: .9rem; margin: .45rem 0 0; }
 #foglio .etichette { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .55rem; }
 #foglio p { margin: .6rem 0; font-size: .93rem; }
@@ -482,12 +598,12 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #foglio .stato { background: var(--bg-2); border-radius: 8px; padding: .6rem .75rem; margin-top: .6rem; font-size: .88rem; }
 #foglio .stato b { color: var(--fg); }
 #foglio .azioni { display: flex; gap: .45rem; margin: .85rem 0 .2rem; flex-wrap: wrap; }
-#foglio .azioni a { flex: 1; min-width: 100px; text-align: center; padding: .6rem .5rem; border-radius: 8px; font-weight: 600; font-size: .88rem;
-  text-decoration: none; background: var(--fg); color: var(--bg); }
+#foglio .azioni a { flex: 1; min-width: 100px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 .5rem;
+  border-radius: 8px; font-weight: 600; font-size: .88rem; text-decoration: none; background: var(--primario); color: var(--primario-testo); }
 #foglio .azioni a.sec { background: var(--bg-2); color: var(--fg); border: 1px solid var(--bordo-2); font-weight: 500; }
 #foglio h3 { font: 500 .7rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); margin: 1.1rem 0 .2rem; }
 #foglio .vicino { display: flex; align-items: baseline; gap: .55rem; width: 100%; text-align: left; background: none; border: 0;
-  border-bottom: 1px solid var(--bordo); color: var(--fg); padding: .6rem 0; font-size: .9rem; }
+  border-bottom: 1px solid var(--bordo); color: var(--fg); padding: .7rem 0; font-size: .9rem; min-height: 44px; }
 #foglio .vicino:last-child { border-bottom: 0; }
 #foglio .vicino i { flex: none; width: 8px; height: 8px; border-radius: 50%; display: inline-block; transform: translateY(-1px); }
 #foglio .vicino i.q { border-radius: 2px; }
@@ -513,7 +629,7 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #v-npc .barra > div { max-width: 720px; margin: 0 auto; }
 #v-npc .filtri { display: flex; gap: .3rem; overflow-x: auto; padding: .4rem 0 .1rem; scrollbar-width: none; }
 #v-npc .filtri::-webkit-scrollbar { display: none; }
-#v-npc .filtri button { flex: none; font: 500 .78rem var(--font); padding: .35rem .7rem; border-radius: 999px; min-height: 32px;
+#v-npc .filtri button { flex: none; font: 500 .8rem var(--font); padding: 0 .8rem; border-radius: 999px; min-height: 40px;
   border: 1px solid var(--bordo-2); background: var(--bg-1); color: var(--fg-2); }
 #v-npc .filtri button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
 #v-npc main { max-width: 720px; margin: 0 auto; padding: .3rem 1rem; }
@@ -543,9 +659,11 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 #v-npc .stato { background: var(--bg-2); border: 1px solid var(--bordo); border-radius: 8px; padding: .6rem .75rem; margin-top: .8rem; font-size: .88rem; }
 #v-npc .stato b { color: var(--fg); }
 #v-npc details.segreti { margin-top: .8rem; border: 1px solid rgba(242,101,95,.3); border-radius: 8px; background: rgba(242,101,95,.04); }
-#v-npc details.segreti > summary { list-style: none; padding: .55rem .75rem; color: var(--rosso); cursor: pointer; font-size: .86rem; font-weight: 500; min-height: 40px; }
+#v-npc details.segreti > summary { list-style: none; display: flex; align-items: center; gap: .45rem; padding: .55rem .75rem; color: var(--rosso);
+  cursor: pointer; font-size: .88rem; font-weight: 500; min-height: 44px; }
 #v-npc details.segreti > summary::-webkit-details-marker { display: none; }
-#v-npc details.segreti > summary::before { content: "🔒 "; }
+#v-npc details.segreti > summary::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+  -webkit-mask: var(--ic-lucchetto) center / contain no-repeat; mask: var(--ic-lucchetto) center / contain no-repeat; }
 #v-npc details.segreti > div { padding: 0 .75rem .6rem; font-size: .9rem; }
 #v-npc .corpo a { color: var(--fg); }
 #v-npc footer { max-width: 720px; margin: 1.5rem auto 0; padding: 0 1rem; color: var(--fg-3); font-size: .78rem; }
@@ -564,7 +682,7 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 
 /* ---------- Intestazioni con un pulsante a destra ---------- */
 .testa-sessione { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
-.icona-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--bordo-2);
+.icona-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--bordo-2);
   background: var(--bg-1); color: var(--fg-2); }
 .icona-btn:hover { color: var(--fg); border-color: var(--bordo-3); }
 .icona-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -572,7 +690,7 @@ svg .mondo.anima .nodo, svg .mondo.anima .arco { transition: transform .45s ease
 /* ---------- Segmenti (NPC | PG) ---------- */
 .segmenti { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin: .5rem 0 .8rem; border-radius: 10px;
   background: var(--bg-2); border: 1px solid var(--bordo); }
-.segmenti a { display: flex; justify-content: center; align-items: center; gap: .4rem; min-height: 38px; border-radius: 8px;
+.segmenti a { display: flex; justify-content: center; align-items: center; gap: .4rem; min-height: 44px; border-radius: 8px;
   color: var(--fg-2); text-decoration: none; font-weight: 500; font-size: .9rem; }
 .segmenti a[aria-selected="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px var(--bordo-2); }
 .segmenti .conta, .gruppo .conta { font: .75rem var(--mono); color: var(--fg-3); letter-spacing: 0; text-transform: none; }
@@ -613,9 +731,8 @@ details.riquadro .gruppo:first-child { margin-top: .3rem; }
 .risultato b { display: block; font-weight: 500; font-size: .95rem; }
 .risultato small { display: block; color: var(--fg-2); font-size: .82rem; line-height: 1.4; margin-top: .1rem; }
 .risultato mark { background: rgba(245,183,79,.22); color: var(--fg); border-radius: 3px; padding: 0 .1em; }
-.risultato .ic-suono { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem;
-  background: var(--bg-3); color: var(--fg-2); }
-.risultato.attivo .ic-suono { background: var(--fg); color: var(--bg); }
+.risultato .ic-suono { flex: none; width: 16px; height: 16px; margin: 0 5px; }
+.risultato.attivo .ic-suono { background: var(--fg); }
 #v-cerca .gruppo { display: flex; align-items: baseline; gap: .4rem; }
 
 /* ---------- Impostazioni ---------- */
@@ -633,23 +750,16 @@ fieldset.scelta .sotto { margin: .2rem 0 .6rem; }
 .anteprima { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; flex: none; font-size: .95rem; }
 .anteprima.a-semplice { background: #0a0a0a; color: #ededed; border: 1px solid #333; font-family: "Geist", sans-serif; }
 .anteprima.a-medievale { background: #efe2c1; color: #8e1b17; border: 1px solid #b79a64; font-family: "UnifrakturMaguntia", serif; font-size: 1.1rem; }
+.anteprima.a-notte { background: #1c150e; color: #e0715c; border: 1px solid #4a3a26; font-family: "UnifrakturMaguntia", serif; font-size: 1.1rem; }
 .comandi button:disabled { opacity: .5; }
 .da-fare { color: var(--ambra); font-style: italic; }
-
-/* ---------- Modalità giocatori: niente segreti ---------- */
-body.senza-segreti .segreto-blocco, body.senza-segreti #v-npc details.segreti, body.senza-segreti #v-npc .stato, body.senza-segreti #foglio .stato,
-body.senza-segreti .seg a[data-salta="s-nondire"], body.senza-segreti #rete-filtri [data-t="segreti"] { display: none !important; }
-/* Una striscia sopra le schede ricorda che i segreti sono nascosti */
-body.senza-segreti { --barra: 84px; }
-body.senza-segreti nav.schede { padding-top: 22px; }
-body.senza-segreti nav.schede::after { content: "Modalità giocatori · segreti nascosti"; position: absolute; top: 0; left: 0; right: 0; height: 22px;
-  display: grid; place-items: center; font: 600 .72rem/1 var(--font); color: var(--c-alleato-testo); background: var(--c-alleato); pointer-events: none; }
 
 /* ---------- Movimento ridotto ---------- */
 @media (prefers-reduced-motion: reduce) {
   details.acc > .acc-corpo { animation: none; }
-  .tasto.attivo::after { animation: none; }
-  #foglio { transition-duration: .01s; }
+  .tasto.attivo::after, #lettore .l-audio.suona .ic path:last-child, .avvia[aria-busy=true] .ic, #vetrina.nuova .aiuto { animation: none; }
+  #vetrina .aiuto { opacity: 1; }
+  #foglio, #avviso { transition-duration: .01s; }
   * { scroll-behavior: auto !important; }
 }
 
@@ -668,6 +778,7 @@ body.medievale {
   --fg: #2b1d0e; --fg-2: #5a4326; --fg-3: #6b5232;
   --blu: #8e1b17; --verde: #4f6b2a; --ambra: #7a5512; --rosso: #8e1b17;
   --font: var(--serif); --mono: var(--capitale);
+  --primario: var(--rubrica); --primario-testo: #f6ecd2;
   --vetro: rgba(239,226,193,.94); --vetro-2: rgba(234,219,181,.97); --punti: rgba(90,67,38,.18);
   --arco: rgba(90,67,38,.38); --arco-struttura: rgba(90,67,38,.22); --arco-segreto: rgba(142,27,23,.55);
   --c-pg: #c99a3c; --c-pg-testo: #2b1d0e; --c-alleato: #4f6b2a; --c-alleato-testo: #f6ecd2; --c-neutrale: #6e604c; --c-neutrale-testo: #f6ecd2;
@@ -735,7 +846,7 @@ body.medievale ::selection { background: rgba(142,27,23,.2); }
 .medievale .opzione.su { border-color: var(--rubrica); box-shadow: inset 0 0 0 1px var(--rubrica); }
 .medievale .tasto.attivo { border-color: var(--rubrica); background: rgba(142,27,23,.07); }
 .medievale .tasto.attivo::after { background: linear-gradient(90deg, var(--rubrica) 0 30%, transparent 30% 40%, var(--rubrica) 40% 65%, transparent 65% 75%, var(--rubrica) 75%); }
-.medievale .brano.attivo .ic { background: var(--rubrica); border-color: var(--rubrica); color: var(--bg-1); }
+.medievale .brano.attivo .ic-brano { background: var(--rubrica); border-color: var(--rubrica); color: var(--bg-1); }
 .medievale input.cerca, .medievale .rete-barra input, .medievale #v-npc .barra input[type=search] { background-color: var(--bg-1); font-family: var(--serif); }
 .medievale .risultato mark { background: rgba(142,27,23,.15); }
 .medievale #foglio { box-shadow: 0 -12px 40px rgba(60,40,10,.35); }
@@ -745,66 +856,100 @@ body.medievale ::selection { background: rgba(142,27,23,.2); }
 .medievale #rete-tela { background: radial-gradient(circle, var(--punti) 1px, transparent 1px) 0 0 / 22px 22px; }
 .medievale svg .arco.acceso { stroke: var(--rubrica); }
 .medievale svg .nodo .anello { stroke: var(--rubrica); }
-.medievale #lettore .pezzo { background: var(--bg-1); }
-body.medievale.senza-segreti nav.schede::after { font-family: var(--capitale); font-weight: 400; font-size: .85rem; }
+.medievale #lettore button:not(.l-scena):not(.l-avanti) { background: var(--bg-1); }
+.medievale #lettore button, .medievale #audio button, .medievale #avviso button, .medievale #ritorno, .medievale #lente .mostra,
+.medievale .filtri-suoni button { font-family: var(--capitale); font-weight: 400; letter-spacing: .01em; }
+.medievale #lettore .l-testo b, .medievale #audio .a-nome b, .medievale #audio h2 { font-family: var(--capitale); font-weight: 400; }
+.medievale .filtri-suoni button[aria-pressed=true] { background: var(--rubrica); border-color: var(--rubrica); color: var(--bg-1); }
+.medievale #audio, .medievale #avviso { box-shadow: 0 -12px 40px rgba(60,40,10,.3); }
+.medievale #ritorno { box-shadow: 0 8px 24px rgba(60,40,10,.3); }
 
 /* Il maiuscoletto di IM Fell è piccolo: le etichette un po' più grandi */
 .medievale .chip, .medievale .et { font-size: .82rem; }
 
 /* ---------- Sceneggiatura: le scene della sessione ---------- */
 .atto { margin-top: .4rem; }
-.atto + .atto { margin-top: 1.2rem; }
-.atto-titolo { font: 600 .82rem/1.3 var(--font); color: var(--fg-2); margin: .6rem 0 .1rem; letter-spacing: 0; }
-.atto-intro { font-size: .86rem; color: var(--fg-2); }
+.atto + .atto { margin-top: 1.4rem; }
+.atto-titolo { font: 600 .86rem/1.3 var(--font); color: var(--fg-2); margin: .6rem 0 .15rem; letter-spacing: 0; }
+.atto-intro { font-size: .88rem; color: var(--fg-2); }
 .atto-intro p { margin: .2rem 0 .4rem; }
 details.scena { border-top: 1px solid var(--bordo); scroll-margin-top: 64px; }
 .atto details.scena:last-child { border-bottom: 1px solid var(--bordo); }
 details.scena > summary { list-style: none; display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .75rem; align-items: start;
-  padding: .75rem 0; cursor: pointer; min-height: 56px; -webkit-tap-highlight-color: transparent; }
+  padding: .8rem 0; cursor: pointer; min-height: 56px; -webkit-tap-highlight-color: transparent; }
 details.scena > summary::-webkit-details-marker { display: none; }
-.sc-num { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--bg-3); color: var(--fg-2);
-  font: 600 .82rem var(--mono); margin-top: .1rem; font-variant-numeric: tabular-nums; }
-.sc-testa { display: grid; gap: .15rem; min-width: 0; }
-.sc-intest { font: 500 .74rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--fg-3); }
-.sc-testa b { font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
-.sc-audio { display: flex; flex-wrap: wrap; gap: .15rem .7rem; margin-top: .1rem; }
-.sc-durata { font: .78rem var(--mono); color: var(--fg-3); margin-top: .3rem; }
-.au { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--fg-2); }
+.sc-num { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--bg-3); color: var(--fg-2);
+  font: 600 .85rem var(--mono); font-variant-numeric: tabular-nums; flex: none; }
+.sc-testa { display: grid; gap: .2rem; min-width: 0; }
+.sc-intest { font: 500 .8125rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--fg-3); }
+.sc-titolo { margin: 0; font: 600 1.02rem/1.3 var(--font); letter-spacing: -.01em; color: var(--fg); }
+.sc-corso { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; font: 600 .8125rem/1.2 var(--font); color: var(--ambra); }
+.sc-corso::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sc-audio { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin-top: .1rem; }
+.sc-durata { font: .8125rem var(--mono); color: var(--fg-3); margin-top: .35rem; font-variant-numeric: tabular-nums; }
+.au { display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; color: var(--fg-2); }
 .au::before, .cue::before { content: ""; width: 13px; height: 13px; flex: none; background: currentColor; -webkit-mask: var(--ic-amb) center / contain no-repeat; mask: var(--ic-amb) center / contain no-repeat; }
 .au.mus::before, .cue.musica::before { -webkit-mask-image: var(--ic-mus); mask-image: var(--ic-mus); }
 .cue.effetto::before { -webkit-mask-image: var(--ic-fx); mask-image: var(--ic-fx); }
 .au.zitto { color: var(--fg-3); }
 .au.zitto::before { -webkit-mask-image: var(--ic-zitto); mask-image: var(--ic-zitto); }
-/* La scena in corso */
 details.scena.in-corso .sc-num { background: var(--ambra); color: var(--bg); }
-details.scena.in-corso > summary b::after { content: "in corso"; margin-left: .5rem; font: 600 .7rem/1 var(--font); text-transform: uppercase;
-  letter-spacing: .05em; color: var(--ambra); vertical-align: .12em; }
 details.scena > .acc-corpo { padding: 0 0 1rem; }
-/* La console: un tasto per l'atmosfera, poi i singoli suoni */
-.console { display: grid; gap: .5rem; padding: .7rem; border-radius: 10px; background: var(--bg-2); margin: 0 0 .7rem; }
-.avvia { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 0; border-radius: 8px; background: var(--fg);
-  color: var(--bg); font: 600 .92rem var(--font); min-height: 44px; padding: 0 1rem; }
-.avvia svg { width: 15px; height: 15px; fill: currentColor; }
+/* La console: Avvia a tutta larghezza (si centra anche al buio), poi i singoli suoni */
+.console { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 0 0 .8rem; margin: 0 0 .7rem; border-bottom: 1px solid var(--bordo); }
+.console > .avvia, .console > .cue-riga { flex: 1 1 100%; }
+.avvia { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--primario); border-radius: 10px;
+  background: var(--primario); color: var(--primario-testo); font: 600 .95rem var(--font); min-height: 48px; padding: 0 1.1rem; }
+.avvia small { font-weight: 500; font-size: .78rem; opacity: .85; }
+.avvia span { white-space: nowrap; }
+@media (max-width: 370px) {
+  .avvia.in-corso { flex-wrap: wrap; row-gap: 0; padding-top: .35rem; padding-bottom: .35rem; }
+  .avvia.in-corso small { flex-basis: 100%; text-align: center; }
+}
+.avvia.in-corso { background: transparent; color: var(--ambra); border-color: rgba(226,169,75,.55); }
+.avvia[aria-busy=true] { opacity: .85; }
+.avvia[aria-busy=true] .ic { animation: gira 1s linear infinite; }
 .avvia:active { transform: scale(.985); }
 .cue-riga { display: flex; flex-wrap: wrap; gap: .35rem; }
 .cue { display: inline-flex; align-items: center; gap: .35rem; vertical-align: baseline; border: 1px solid var(--bordo-2); background: var(--bg-1);
-  color: var(--fg); border-radius: 999px; padding: .3rem .65rem; font: 500 .82rem/1.2 var(--font); min-height: 32px; }
-.md .cue { margin: .1rem 0; }
-.cue.attivo { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.cue.effetto.attivo { background: var(--blu); border-color: var(--blu); color: #0a0a0a; }
+  color: var(--fg); border-radius: 999px; padding: .3rem .75rem; font: 500 .85rem/1.2 var(--font); min-height: 40px; }
+.md .cue { min-height: 36px; margin: .15rem 0; padding: .2rem .65rem; }
+.cue.attivo { background: rgba(226,169,75,.16); color: var(--fg); border-color: var(--primario); }
+.cue.effetto.attivo { background: rgba(82,168,255,.16); border-color: var(--blu); color: var(--fg); }
 .cue.carica { opacity: .55; }
 .cue.manca { opacity: .6; border-style: dashed; cursor: default; }
+.errore-scena { flex-basis: 100%; margin: 0; color: var(--rosso); font-size: .88rem; }
 .sc-chi { margin: 0 0 .6rem; }
-.persona.piccola { min-height: 34px; font-size: .82rem; padding: .15rem .65rem .15rem .15rem; }
-.persona.piccola .av { width: 26px; height: 26px; font-size: .72rem; }
+.persona.piccola { min-height: 40px; font-size: .85rem; padding: .15rem .75rem .15rem .2rem; }
+.persona.piccola .av { width: 28px; height: 28px; font-size: .74rem; }
 /* Il corpo della scena, come un copione */
 .sc-corpo ol { padding-left: 1.3rem; }
-.sc-corpo li { margin: .4rem 0; }
-.sc-corpo strong.voce { font: 600 .78rem/1 var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--fg); }
-.sc-corpo strong.leggi { font: 600 .7rem/1 var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--bg); background: var(--fg-2);
+.sc-corpo li { margin: .45rem 0; }
+.sc-corpo strong.voce { font: 600 .8rem/1 var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--fg); }
+.sc-corpo strong.leggi { font: 600 .72rem/1 var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--bg); background: var(--fg-2);
   border-radius: 4px; padding: .2rem .35rem; vertical-align: .08em; }
-.sc-piede { margin-top: .4rem; }
-.sc-piede .vai { margin-top: .3rem; }
+/* Il testo da leggere ad alta voce, preso dal documento: dentro la voce dell'elenco, aperto.
+   Niente scatola (sarebbe una carta nella carta): due filetti e un corpo più grande e più chiaro */
+details.lettura { margin: .6rem 0 .4rem; border-top: 1px solid var(--bordo-2); border-bottom: 1px solid var(--bordo-2); }
+details.lettura > summary { list-style: none; display: flex; align-items: center; gap: .45rem; min-height: 40px; padding: .3rem 0;
+  cursor: pointer; font: 600 .78rem/1.25 var(--font); text-transform: uppercase; letter-spacing: .05em; color: var(--fg-2); }
+details.lettura > summary::-webkit-details-marker { display: none; }
+details.lettura > summary::before { content: ""; width: 15px; height: 15px; flex: none; background: currentColor;
+  -webkit-mask: var(--ic-libro) center / contain no-repeat; mask: var(--ic-libro) center / contain no-repeat; }
+details.lettura > summary::after { content: ""; margin-left: auto; width: 14px; height: 14px; flex: none; background: var(--fg-3); transition: transform .2s ease;
+  -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
+details.lettura[open] > summary::after { transform: rotate(180deg); }
+.md details.lettura blockquote { margin: 0; padding: 0 0 .7rem; border: 0; background: none; border-radius: 0; font-style: normal;
+  font-size: 1.06rem; line-height: 1.62; color: var(--fg); }
+.md details.lettura blockquote + blockquote { padding-top: .1rem; }
+.md details.lettura blockquote p { margin: .4rem 0; }
+/* Precedente e successiva: aprono la scena, l'audio resta com'è */
+.sc-piede { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
+.vicina { display: grid; gap: .1rem; min-width: 0; min-height: 52px; padding: .45rem .8rem; text-align: left; border: 1px solid var(--bordo-2);
+  border-radius: 10px; background: var(--bg-1); color: var(--fg); font: inherit; }
+.vicina.dopo { grid-column: 2; text-align: right; }
+.vicina small { color: var(--fg-3); font-size: .78rem; font-weight: 500; }
+.vicina b { font-weight: 500; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Le scene nella scheda Suoni */
 .lista-scene { padding: 0; }
 .riga-scena { display: flex; align-items: center; gap: .75rem; padding: .55rem .8rem; border-top: 1px solid var(--bordo); }
@@ -812,33 +957,91 @@ details.scena > .acc-corpo { padding: 0 0 1rem; }
 .riga-scena a { flex: 1; min-width: 0; color: var(--fg); text-decoration: none; }
 .riga-scena a b { display: block; font-weight: 500; font-size: .93rem; }
 .riga-scena a small { display: flex; flex-wrap: wrap; gap: .1rem .6rem; margin-top: .15rem; }
-.riga-scena .sc-n { font: .8rem var(--mono); color: var(--fg-3); margin-right: .2rem; }
+.riga-scena .sc-n { font: .8125rem var(--mono); color: var(--fg-3); margin-right: .2rem; }
+.riga-scena .sc-corso { display: inline-flex; margin-left: .35rem; vertical-align: .05em; }
 .riga-scena.in-corso { background: var(--bg-2); }
 .riga-scena.in-corso .sc-n { color: var(--ambra); }
-.avvia.tondo { width: 40px; min-height: 40px; height: 40px; padding: 0; border-radius: 50%; flex: none; }
-#lettore .scena-pezzo a { color: var(--ambra); font-weight: 600; margin: 0; padding: 0; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
-/* Modalità giocatori: resta solo la regia */
-body.senza-segreti .sc-corpo, body.senza-segreti .atto-intro { display: none; }
+.avvia.tondo { width: 44px; min-height: 44px; height: 44px; padding: 0; border-radius: 50%; flex: none; }
+/* Nell'elenco le scene sono tante: il pieno solo per quella in corso */
+.riga-scena .avvia.tondo { background: var(--bg-2); color: var(--primario); border-color: var(--bordo-2); }
+.riga-scena.in-corso .avvia.tondo { background: var(--primario); color: var(--primario-testo); border-color: var(--primario); }
+.carta .nome .chip { margin: 0 0 0 .3rem; }
 
 /* Sceneggiatura nello stile taccuino */
-.medievale .sc-intest { font-family: var(--capitale); text-transform: none; font-size: .92rem; letter-spacing: .01em; color: var(--rubrica); }
-.medievale .sc-testa b, .medievale .atto-titolo { font-family: var(--capitale); font-weight: 400; font-size: 1.12rem; }
+.medievale .sc-intest { font-family: var(--capitale); text-transform: none; font-size: .95rem; letter-spacing: .01em; color: var(--rubrica); }
+.medievale .sc-titolo, .medievale .atto-titolo { font-family: var(--capitale); font-weight: 400; font-size: 1.15rem; }
 .medievale .atto-titolo { color: var(--fg); font-size: 1.2rem; text-align: center; }
 .medievale .atto-titolo::before, .medievale .atto-titolo::after { content: " ❧ "; color: var(--rubrica); }
 .medievale .sc-num { font-family: var(--capitale); font-weight: 400; font-size: 1rem; border-radius: 50%; background: transparent; color: var(--rubrica);
   box-shadow: inset 0 0 0 1px rgba(142,27,23,.5); }
 .medievale details.scena.in-corso .sc-num { background: var(--rubrica); color: var(--bg-1); }
-.medievale details.scena.in-corso > summary b::after { font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: .85rem; color: var(--rubrica); }
-.medievale .console { background: rgba(255,250,235,.55); box-shadow: inset 0 0 0 1px var(--bordo); }
-.medievale .avvia { background: var(--rubrica); color: var(--bg-1); font-family: var(--capitale); font-weight: 400; font-size: 1rem; }
-.medievale .cue { font-family: var(--serif); font-size: .92rem; background: transparent; }
+.medievale .sc-corso { font-family: var(--capitale); font-weight: 400; font-size: .95rem; color: var(--rubrica); }
+.medievale .console { border-bottom-style: dashed; }
+.medievale .avvia { font-family: var(--capitale); font-weight: 400; font-size: 1.02rem; }
+.medievale .avvia.in-corso { color: var(--rubrica); border-color: rgba(142,27,23,.5); }
+.medievale .cue { font-family: var(--serif); font-size: .95rem; background: transparent; }
 .medievale .cue.attivo, .medievale .cue.effetto.attivo { background: var(--rubrica); border-color: var(--rubrica); color: var(--bg-1); }
 .medievale .sc-corpo strong.voce { font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: 1rem; letter-spacing: .02em; color: var(--rubrica); }
-.medievale .sc-corpo strong.leggi { font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: .85rem; background: transparent;
+.medievale .sc-corpo strong.leggi { font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: .88rem; background: transparent;
   color: var(--rubrica); box-shadow: inset 0 0 0 1px var(--rubrica); }
+.medievale details.lettura { border-color: rgba(142,27,23,.35); border-top-style: dashed; border-bottom-style: dashed; }
+.medievale details.lettura > summary { font-family: var(--capitale); text-transform: none; letter-spacing: .01em; font-weight: 400; font-size: .98rem; color: var(--rubrica); }
+.medievale .md details.lettura blockquote { font-size: 1.1rem; }
+.medievale .vicina { border-radius: 3px; background: transparent; }
+.medievale .vicina b { font-family: var(--capitale); font-weight: 400; font-size: .98rem; }
 .medievale .riga-scena.in-corso { background: rgba(142,27,23,.07); }
-.medievale .riga-scena.in-corso .sc-n, .medievale #lettore .scena-pezzo a { color: var(--rubrica); }
+.medievale .riga-scena.in-corso .sc-n { color: var(--rubrica); }
 .medievale details.scena.in-corso { background: none; }
+/* I numeri del Garamond sono a testo vecchio, e quelli di IM Fell sembrano lettere ("10'" pare "Io'"):
+   per CD, PF, durate e conteggi servono le cifre allineate del Garamond */
+body.medievale { font-variant-numeric: lining-nums; }
+.medievale :is(.sc-num, .sc-durata, .conta, .riga-scena .sc-n, .tessera .val, .car .mod, .car .ts, .attacco .r1 span:last-child) {
+  font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+
+/* =====================================================================
+   TACCUINO DI NOTTE (Impostazioni → Stile → Taccuino di notte).
+   Lo stesso manoscritto, su pergamena scura: per il tavolo con poca luce.
+   ===================================================================== */
+body.medievale.notte {
+  --pergamena: #1c150e; --inchiostro: #ead9b8; --inchiostro-2: #c9b48f; --rubrica: #e0715c;
+  --bg: #1c150e; --bg-1: #241b12; --bg-2: #2c2116; --bg-3: #382a1b;
+  --bordo: rgba(234,217,184,.14); --bordo-2: rgba(234,217,184,.24); --bordo-3: rgba(234,217,184,.4);
+  --fg: #ead9b8; --fg-2: #c9b48f; --fg-3: #a8936f;
+  --blu: #e0715c; --verde: #9fb86a; --ambra: #d9a74e; --rosso: #e0715c;
+  --primario: #a8432f; --primario-testo: #f6ead2;
+  --vetro: rgba(28,21,14,.94); --vetro-2: rgba(36,27,18,.97); --punti: rgba(234,217,184,.08);
+  --arco: rgba(234,217,184,.26); --arco-struttura: rgba(234,217,184,.13); --arco-segreto: rgba(224,113,92,.55);
+  --c-pg: #d9a74e; --c-pg-testo: #1c150e; --c-alleato: #8fa65c; --c-alleato-testo: #1c150e; --c-neutrale: #9a8a70; --c-neutrale-testo: #1c150e;
+  --c-ostile: #d0664f; --c-ostile-testo: #1c150e; --c-antag: #8a2a1d; --c-antag-testo: #f3e6cc; --c-luogo: #3a2c1c; --c-luogo-bordo: #e0715c;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,230,180,.05), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(0,0,0,.35), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .8 0 0 0 0 .6 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--pergamena);
+  background-attachment: fixed;
+}
+body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
+.notte a { text-decoration-color: rgba(224,113,92,.45); }
+.notte .md blockquote, .notte #v-npc blockquote { background: rgba(255,240,210,.04); border-color: rgba(224,113,92,.3); }
+.notte details.lettura { border-color: rgba(224,113,92,.35); }
+/* Le etichette: il luogo in inchiostro, il pericolo in rosso più chiaro (sul fondo scuro serve) */
+.medievale .et.l { color: var(--fg-2); background: rgba(90,67,38,.1); }
+.notte .et.l { color: var(--fg-2); background: rgba(234,217,184,.08); }
+.notte .et.k { color: #ec8a76; background: rgba(224,113,92,.12); }
+.notte .galleria img, .notte .figura img { border-color: #2c2116; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.notte details.riquadro.attento { background: rgba(224,113,92,.07); border-color: rgba(224,113,92,.3); }
+.notte .tasto.attivo, .notte .riga-scena.in-corso { background: rgba(224,113,92,.1); }
+.notte .risultato mark { background: rgba(224,113,92,.25); }
+.notte .segmenti a[aria-selected="true"] { box-shadow: 0 0 0 1px rgba(224,113,92,.4); }
+.notte .persona .av, .notte #v-npc summary .av, .notte .pg-carta .ritratto { box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3px rgba(234,217,184,.3); }
+.notte .md code, .notte .md th { background: rgba(234,217,184,.07); }
+.notte .sc-num { box-shadow: inset 0 0 0 1px rgba(224,113,92,.5); }
+.notte .avvia.in-corso { border-color: rgba(224,113,92,.55); }
+.notte details.riquadro, .notte .carta, .notte .pila, .notte #v-npc .pila-npc, .notte fieldset.scelta, .notte details.blocco,
+.notte .attacco, .notte .tessere, .notte .car > div { box-shadow: 0 1px 0 rgba(0,0,0,.3), 0 8px 18px -14px rgba(0,0,0,.8); }
+.notte #foglio, .notte #audio, .notte #avviso { box-shadow: 0 -12px 40px rgba(0,0,0,.55); }
+.notte #ritorno { box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.notte .persona .av img, .notte #v-npc summary .av img, .notte .pg-carta .ritratto img, .notte svg image.mini { filter: sepia(.35) contrast(1.05) brightness(.95); }
 
 </style>
 </head>
@@ -856,6 +1059,7 @@ body.senza-segreti .sc-corpo, body.senza-segreti .atto-intro { display: none; }
 
 <div id="app" hidden>
   <section id="v-rete" class="vista">
+    <h1 class="nascosto">Rete</h1>
     <div class="rete-barra">
       <div class="riga1"><input type="search" id="rete-cerca" placeholder="Trova nella rete…" autocomplete="off" aria-label="Trova un personaggio o un luogo nella rete" aria-controls="rete-suggerimenti">
         <div class="suggerimenti" id="rete-suggerimenti" role="listbox" hidden></div></div>
@@ -866,20 +1070,23 @@ body.senza-segreti .sc-corpo, body.senza-segreti .atto-intro { display: none; }
         <button data-s="2" aria-pressed="false">Sessione 2+</button>
         <span class="sep"></span>
         <button class="interr" data-t="luoghi" aria-pressed="true">Luoghi</button>
-        <button class="interr" data-t="fuori" aria-pressed="false">Background</button>
+        <button class="interr" data-t="fuori" aria-pressed="false">Fuori scena</button>
         <button class="interr" data-t="segreti" aria-pressed="true">Segreti</button>
       </div>
     </div>
     <div id="rete-tela">
-      <svg id="rete-svg" aria-label="Rete dei personaggi e dei luoghi"><g class="mondo"><g class="archi"></g><g class="nodi"></g></g></svg>
-      <div class="zoom"><button data-z="1.35" aria-label="Ingrandisci">+</button><button data-z="0.74" aria-label="Riduci">−</button>
-        <button data-z="0" aria-label="Adatta">⤢</button></div>
+      <svg id="rete-svg" role="group" aria-label="Rete dei personaggi e dei luoghi"><g class="mondo"><g class="archi"></g><g class="nodi"></g></g></svg>
+      <div class="zoom">
+        <button data-z="1.35" aria-label="Ingrandisci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button data-z="0.74" aria-label="Riduci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button data-z="0" aria-label="Adatta allo schermo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
       <div class="legenda"><span><i class="r-pg"></i>PG</span><span><i class="r-alleato"></i>alleato</span>
         <span><i class="r-neutrale"></i>neutrale</span><span><i class="r-ostile"></i>ostile</span>
         <span><i class="r-antagonista"></i>antagonista</span><span><i class="q r-luogo"></i>luogo</span></div>
     </div>
   </section>
-  <aside id="foglio" aria-live="polite"></aside>
+  <div id="velo" hidden></div>
+  <aside id="foglio" role="dialog" aria-labelledby="foglio-titolo"></aside>
   <section id="v-npc" class="vista"></section>
   <section id="v-pg" class="vista"></section>
   <section id="v-sessioni" class="vista"></section>
@@ -887,7 +1094,10 @@ body.senza-segreti .sc-corpo, body.senza-segreti .atto-intro { display: none; }
   <section id="v-cerca" class="vista"></section>
   <section id="v-impostazioni" class="vista"></section>
   <section id="v-doc" class="vista"></section>
+  <a id="ritorno" href="#sessioni" hidden>← Torna alla sessione</a>
+  <div id="audio" role="dialog" aria-labelledby="audio-titolo" hidden></div>
   <div id="lettore" hidden></div>
+  <div id="avviso" role="status" aria-live="polite"></div>
   <nav class="schede" aria-label="Sezioni">
     <a href="#rete" data-v="rete"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="12" cy="13" r="2.6"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7 7.2l3 3.8M17.2 6.4l-3.4 4.4M7 17.8l3-2.8M17 17.6l-3-2.6"/></svg><span>Rete</span></a>
     <a href="#sessioni" data-v="sessioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6M9 10.5h4"/></svg><span>Sessioni</span></a>
@@ -899,11 +1109,13 @@ body.senza-segreti .sc-corpo, body.senza-segreti .atto-intro { display: none; }
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "a637d0a6d8f4";
-const CHIAVE_SALVATA = "taccuino-chiave";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "4c9afe59431d";
+const CHIAVE_SALVATA = "taccuino-chiave", CACHE_MEDIA = "taccuino-media";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 let CHIAVE = null, DATI = null;
+// Anche senza rete: il service worker tiene la pagina e i file cifrati (sw.js)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 /* ---------- Cifratura ---------- */
 async function chiaveDaPassword(pw) {
@@ -914,8 +1126,11 @@ async function chiaveDaPassword(pw) {
 async function decifra(buf) {
   return crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, CHIAVE, buf.slice(12));
 }
+// I dati cambiano a ogni pubblicazione: la versione è nell'indirizzo. Immagini e suoni hanno
+// nel nome l'impronta del contenuto, quindi restano validi (e salvati) da una versione all'altra.
+const indirizzo = percorso => percorso === "dati.bin" ? "dati.bin?v=" + VERSIONE : percorso;
 async function scarica(percorso) {
-  const r = await fetch(percorso + "?v=" + VERSIONE);
+  const r = await fetch(indirizzo(percorso));
   if (!r.ok) throw new Error("HTTP " + r.status);
   return decifra(await r.arrayBuffer());
 }
@@ -934,7 +1149,7 @@ document.getElementById("modulo").addEventListener("submit", async ev => {
   try {
     await apri(await chiaveDaPassword(document.getElementById("pw").value), document.getElementById("ricorda").checked);
   } catch (e) {
-    errore.textContent = e.name === "OperationError" ? "Password sbagliata." : "Errore: " + e.message;
+    errore.textContent = e.name === "OperationError" ? "Password sbagliata." : "Non riesco ad aprire il taccuino: " + (navigator.onLine ? e.message : "manca la rete.");
   }
 });
 
@@ -947,6 +1162,7 @@ document.getElementById("modulo").addEventListener("submit", async ev => {
     await apri(chiave, false);
   } catch (e) {
     if (e.name === "OperationError") localStorage.removeItem(CHIAVE_SALVATA);
+    else document.getElementById("errore").textContent = "Non riesco ad aprire il taccuino: " + (navigator.onLine ? e.message : "manca la rete.");
   }
 })();
 
@@ -955,19 +1171,58 @@ const $ = (sel, el = document) => el.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const hashDoc = (p, a) => "#doc/" + encodeURIComponent(p) + (a ? "::" + encodeURIComponent(a) : "");
+const iniziale = nome => nome.replace(/^(Il|La|Lo) /, "")[0].toUpperCase();
 const ETICHETTE = {
   campagna: "Campagna", sessioni: "Sessioni", pg: "Personaggi", npc: "NPC", luoghi: "Luoghi",
   incontri: "Incontri", enigmi: "Enigmi", trappole: "Trappole", nemici: "Nemici", idee: "Idee",
   "per-i-giocatori": "Per i giocatori", "prompt-immagini": "Prompt immagini",
 };
+// Icone a tratto, tutte uguali per spessore (il colore viene dal testo)
+const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICONE = {
+  play: svg('<path class="pieno" d="M7 4.5v15l12-7.5z"/>'),
+  pausa: svg('<path d="M8 5v14M16 5v14"/>'),
+  stop: svg('<rect class="pieno" x="6" y="6" width="12" height="12" rx="1.5"/>'),
+  avanti: svg('<path class="pieno" d="M5 5.5v13l9-6.5z"/><path d="M18 5.5v13"/>'),
+  indietro: svg('<path class="pieno" d="M19 5.5v13l-9-6.5z"/><path d="M6 5.5v13"/>'),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  riprova: svg('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
+  audio: svg('<path d="M11 5 6 9H2.5v6H6l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/>'),
+  check: svg('<path d="M20 6 9 17l-5-5"/>'),
+  attesa: svg('<path d="M12 3a9 9 0 1 0 9 9"/>'),
+  occhio: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  ripeti: svg('<path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'),
+  sinistra: svg('<path d="M15 5l-7 7 7 7"/>'),
+};
 
-/* Immagini cifrate: si scaricano solo quando servono */
+/* Un avviso in basso: non blocca, sparisce da solo, può avere un'azione ("Riprova") */
+function avviso(testo, azione, fn) {
+  const a = $("#avviso");
+  a.innerHTML = `<p>${esc(testo)}</p>${azione ? `<button type="button" class="azione">${esc(azione)}</button>` : ""}
+    <button type="button" class="chiudi" aria-label="Chiudi l'avviso">${ICONE.x}</button>`;
+  a.classList.add("su");
+  const via = () => a.classList.remove("su");
+  if (azione) $(".azione", a).onclick = () => { via(); fn(); };
+  $(".chiudi", a).onclick = via;
+  clearTimeout(avviso.t);
+  avviso.t = setTimeout(via, azione ? 9000 : 4500);
+}
+/* Il velo dietro i fogli aperti fuori dalla rete: un tocco li chiude */
+const Velo = {
+  mostra(chiudi) { const v = $("#velo"); v.hidden = false; v.onclick = chiudi; },
+  nascondi() { $("#velo").hidden = true; },
+};
+
+/* ---------- Immagini ---------- */
+// Cifrate: si scaricano solo quando servono. Un download fallito non resta in memoria.
 const urlImmagini = {};
-function urlImmagine(id) {
-  if (!urlImmagini[id]) {
-    urlImmagini[id] = scarica(DATI.imgs[id].f).then(buf => URL.createObjectURL(new Blob([buf], { type: "image/jpeg" })));
+function urlImmagine(id, mini) {
+  const im = DATI.imgs[id], f = mini && im.fm ? im.fm : im.f;
+  if (!urlImmagini[f]) {
+    urlImmagini[f] = scarica(f).then(buf => URL.createObjectURL(new Blob([buf], { type: "image/jpeg" })));
+    urlImmagini[f].catch(() => { delete urlImmagini[f]; });
   }
-  return urlImmagini[id];
+  return urlImmagini[f];
 }
 function imgTag(id, classe) {
   const im = DATI.imgs[id];
@@ -975,12 +1230,11 @@ function imgTag(id, classe) {
   return `<img data-img="${esc(id)}" class="${classe || ""}${largo}" alt="${esc(im.t)}" width="${im.w}" height="${im.h}">`;
 }
 function caricaImmagini(radice) {
+  if (!radice) return;
   radice.querySelectorAll("img[data-img]:not([src])").forEach(el => {
-    const im = DATI.imgs[el.dataset.img];
-    const p = "mini" in el.dataset && im.fm
-      ? scarica(im.fm).then(buf => URL.createObjectURL(new Blob([buf], { type: "image/jpeg" })))
-      : urlImmagine(el.dataset.img);
-    p.then(u => { el.src = u; }).catch(() => { el.alt = "Immagine non disponibile"; });
+    if (!DATI.imgs[el.dataset.img]) return;
+    urlImmagine(el.dataset.img, "mini" in el.dataset).then(u => { el.src = u; })
+      .catch(() => { el.alt = "Immagine non disponibile"; el.classList.add("rotta"); });
   });
 }
 function figura(id) {
@@ -991,34 +1245,126 @@ function galleria(ids) {
   return `<div class="galleria">${ids.map(id => `<figure>${imgTag(id)}<figcaption>${esc(DATI.imgs[id].t)}</figcaption></figure>`).join("")}</div>`;
 }
 document.addEventListener("click", ev => {
-  // Un nome nella traccia o in un documento (npc/nome.md) apre il riepilogo, non il documento
+  // Un nome nel testo (o un link a npc/nome.md) apre il riepilogo, non il documento
   const b = ev.target.closest("[data-recap]");
-  if (b) { ev.preventDefault(); Rete.recap(b.dataset.recap); return; }
+  if (b) { ev.preventDefault(); Rete.recap(b.dataset.recap, b); return; }
   const a = ev.target.closest('.md a[href^="#doc/"]');
   if (a && !a.closest("#foglio")) {
     const h = decodeURIComponent(a.getAttribute("href").slice(5));
     const id = !h.includes("::") && Rete.nodoDiDoc(h);
-    if (id && Rete.recap(id)) ev.preventDefault();
+    if (id && Rete.recap(id, a)) ev.preventDefault();
   }
 });
+
+/* La lente: l'immagine grande, con il pulsante per mostrarla ai giocatori */
+const Lente = {
+  d: null,
+  apri(el) {
+    const id = el.dataset.img, im = DATI.imgs[id];
+    this.chiudi(true);
+    this.prima = document.activeElement;
+    const d = document.createElement("div");
+    d.id = "lente";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", im.t);
+    d.innerHTML = `<button class="chiudi" aria-label="Chiudi">${ICONE.x}</button><img src="${el.src}" alt="${esc(im.t)}">
+      <div class="piede"><div><b>${esc(im.t)}</b>${im.m ? `<span>Si può mostrare: ${esc(im.m)}</span>` : ""}</div>
+        <button class="mostra">${ICONE.occhio}Mostra ai giocatori</button></div>`;
+    // La miniatura si vede subito, poi arriva l'immagine intera
+    urlImmagine(id).then(u => { if (this.d === d) $("img", d).src = u; }).catch(() => {});
+    d.addEventListener("click", ev => {
+      if (ev.target.closest(".mostra")) { this.chiudi(true); Vetrina.apri(id); return; }
+      if (ev.target.closest(".piede") && !ev.target.closest(".chiudi")) return;
+      this.chiudi();
+    });
+    document.body.appendChild(d);
+    this.d = d;
+    $(".chiudi", d).focus();
+  },
+  chiudi(senzaFuoco) {
+    if (!this.d) return;
+    this.d.remove();
+    this.d = null;
+    if (!senzaFuoco && this.prima && this.prima.isConnected) this.prima.focus({ preventScroll: true });
+  },
+};
 document.addEventListener("click", ev => {
   const el = ev.target.closest("img[data-img]");
-  if (!el || !el.src) return;
-  const im = DATI.imgs[el.dataset.img];
-  const lente = document.createElement("div");
-  lente.id = "lente";
-  lente.innerHTML = `<button aria-label="Chiudi">×</button><img src="${el.src}" alt="${esc(im.t)}">
-    <div><b>${esc(im.t)}</b>${im.m ? "Si può mostrare: " + esc(im.m) : ""}</div>`;
-  // La miniatura si vede subito, poi arriva l'immagine intera
-  urlImmagine(el.dataset.img).then(u => { $("img", lente).src = u; });
-  lente.addEventListener("click", () => lente.remove());
-  document.body.appendChild(lente);
+  // I ritratti dentro pulsanti, link e intestazioni aprono la loro scheda, non l'immagine
+  if (!el || !el.src || el.closest("button, a, summary, #lente, #vetrina")) return;
+  Lente.apri(el);
+});
+
+/* La vetrina: una sola immagine a tutto schermo, da mostrare ai giocatori, senza niente
+   intorno. Un tocco mostra o nasconde il nome; si esce solo tenendo premuto (o con Esc). */
+const Vetrina = {
+  d: null,
+  apri(id) {
+    const nome = nomePubblico(id);
+    const d = document.createElement("div");
+    d.id = "vetrina";
+    d.tabIndex = -1;
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", "Vetrina per i giocatori");
+    d.innerHTML = `<img alt=""><p class="nome" hidden>${esc(nome)}</p>
+      <p class="aiuto">${nome ? "Tocca per il nome · " : ""}tieni premuto per uscire</p>`;
+    urlImmagine(id).then(u => { $("img", d).src = u; }).catch(() => avviso("Immagine non disponibile."));
+    let timer = null;
+    d.addEventListener("pointerdown", () => {
+      d.classList.add("premuto");
+      timer = setTimeout(() => { timer = null; this.chiudi(); }, 700);
+    });
+    d.addEventListener("pointerup", () => {
+      d.classList.remove("premuto");
+      if (!timer) return;
+      clearTimeout(timer);
+      timer = null;
+      const n = $(".nome", d);
+      if (nome) n.hidden = !n.hidden;
+      d.classList.remove("nuova");
+      void d.offsetWidth;
+      d.classList.add("nuova"); // l'aiuto ricompare per un attimo
+    });
+    d.addEventListener("pointercancel", () => { clearTimeout(timer); timer = null; d.classList.remove("premuto"); });
+    d.addEventListener("contextmenu", ev => ev.preventDefault()); // niente menu "salva immagine"
+    d.classList.add("nuova");
+    document.body.appendChild(d);
+    this.d = d;
+    this.colore = $('meta[name="theme-color"]').content;
+    $('meta[name="theme-color"]').content = "#000000";
+    d.focus();
+    document.documentElement.requestFullscreen?.()?.catch?.(() => {});
+  },
+  chiudi() {
+    if (!this.d) return;
+    this.d.remove();
+    this.d = null;
+    $('meta[name="theme-color"]').content = this.colore;
+    if (document.fullscreenElement) document.exitFullscreen?.()?.catch?.(() => {});
+  },
+};
+// Il nome che i giocatori possono leggere: quello della rete, o il titolo senza le note
+function nomePubblico(id) {
+  const nodi = DATI.rete.nodi.filter(n => Rete.immagineDi(n) === id);
+  const n = nodi.find(x => x.tipo !== "luogo") || nodi[0];
+  return n ? n.nome : DATI.imgs[id].t.replace(/\s*\([^)]*\)/g, "").trim();
+}
+
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Escape") return;
+  if (Vetrina.d) Vetrina.chiudi();
+  else if (Lente.d) Lente.chiudi();
+  else if (!$("#audio").hidden) PannelloAudio.chiudi();
+  else if ($("#foglio").classList.contains("aperto")) Rete.chiudiFoglio();
 });
 
 /* ---------- NPC ---------- */
 function segmentiPersonaggi(attivo) {
+  const npc = document.querySelectorAll("#v-npc details.npc").length;
   return `<div class="segmenti" role="tablist" aria-label="Personaggi">
-    <a role="tab" href="#npc" aria-selected="${attivo === "npc"}">NPC <span class="conta">${DATI.rete.nodi.filter(n => n.tipo === "npc").length}</span></a>
+    <a role="tab" href="#npc" aria-selected="${attivo === "npc"}">NPC <span class="conta">${npc}</span></a>
     <a role="tab" href="#pg" aria-selected="${attivo === "pg"}">PG <span class="conta">${DATI.pg.length}</span></a></div>`;
 }
 function preparaNpc() {
@@ -1026,12 +1372,6 @@ function preparaNpc() {
   // Il CSS dell'indice NPC (pensato per la pagina a sé) non serve: lo stile è in stile.css
   v.innerHTML = DATI.npc.html;
   const testa = $("header", v);
-  if (testa) {
-    $("h1", testa).textContent = "Personaggi";
-    $("h1", testa).className = "titolo";
-    $(".sotto", testa).remove();
-    testa.insertAdjacentHTML("beforeend", segmentiPersonaggi("npc"));
-  }
   $("footer", v)?.remove();
   // Ogni gruppo di schede in una pila con i bordi, e un ritratto piccolo nella riga
   v.querySelectorAll("h2[data-gruppo]").forEach(t => {
@@ -1040,11 +1380,17 @@ function preparaNpc() {
     while (t.nextElementSibling && t.nextElementSibling.matches("details.npc")) pila.appendChild(t.nextElementSibling);
     t.after(pila);
   });
+  if (testa) {
+    $("h1", testa).textContent = "Personaggi";
+    $("h1", testa).className = "titolo";
+    $(".sotto", testa)?.remove();
+    testa.insertAdjacentHTML("beforeend", segmentiPersonaggi("npc"));
+  }
   v.querySelectorAll("details.npc").forEach(s => {
     const im = (s.dataset.img || "").split(" ").find(id => DATI.imgs[id]);
     const nome = $(".nome", s).textContent.trim();
     $("summary", s).insertAdjacentHTML("afterbegin",
-      `<span class="av">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(nome.replace(/^(Il|La|Lo) /, "")[0].toUpperCase())}</span>`);
+      `<span class="av">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(iniziale(nome))}</span>`);
   });
   caricaImmagini(v);
   const schede = [...v.querySelectorAll("details.npc")];
@@ -1122,7 +1468,7 @@ function vistaPg() {
   v.innerHTML = `<div class="pagina"><h1 class="titolo">Personaggi</h1>${segmentiPersonaggi("pg")}
     <div class="pg-lista">${carte}</div>
     ${extra ? `<h2 class="gruppo">Proposte e nuovi ingressi</h2>${extra}` : ""}
-    <a class="vai segreto-blocco" href="${hashDoc("pg/agganci-personaggi.md")}">Agganci per i personaggi →</a></div>`;
+    <a class="vai" href="${hashDoc("pg/agganci-personaggi.md")}">Agganci per i personaggi →</a></div>`;
   caricaImmagini(v);
 }
 function primo(t) { return (t || "–").replace(/<[^>]+>/g, "").split(" (")[0].split(";")[0]; }
@@ -1134,7 +1480,7 @@ function resto(t) {
 function schedaPg(slug) {
   const p = DATI.pg.find(x => x.slug === slug);
   const v = $("#v-pg");
-  if (!p) { v.innerHTML = `<div class="pagina"><p class="vuoto">PG non trovato.</p></div>`; return; }
+  if (!p) { v.innerHTML = `<div class="pagina"><a class="indietro" href="#pg">← PG</a><p class="vuoto">PG non trovato.</p></div>`; return; }
   const c = p.comb;
   const tessera = (eti, val) => `<div class="tessera"><div class="eti">${eti}</div>
     <div class="val">${esc(primo(val))}</div><div class="nota">${esc(resto(val))}</div></div>`;
@@ -1161,24 +1507,31 @@ function schedaPg(slug) {
     <div class="car">${car}</div>
     ${attacchi ? `<h2 class="gruppo">Attacchi</h2>${attacchi}` : ""}
     ${blocco("Scheda completa", p.scheda, "", false)}
-    ${blocco("Agganci e spunti · solo Master", p.agganci, "master segreto-blocco", false)}
+    ${blocco("Agganci e spunti · solo Master", p.agganci, "master", false)}
     <a class="vai" href="${hashDoc(p.doc)}">Apri come documento →</a>
   </div>`;
   caricaImmagini(v);
 }
 
 /* ---------- Sessioni ---------- */
+// I campi della sessione (data, presenti...) in una riga, tagliata a una parola intera
+function breveMeta(s, max) {
+  const t = s.metaTesto || "";
+  return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, "") + "…" : t;
+}
 function vistaSessioni() {
   const v = $("#v-sessioni");
   v.dataset.dir = "";
-  const ultima = DATI.sessioni.length ? DATI.sessioni[DATI.sessioni.length - 1].dir : null;
+  const ultima = DATI.sessioni.length ? DATI.sessioni[DATI.sessioni.length - 1] : null;
   v.innerHTML = `<div class="pagina"><div class="testa-sessione"><h1 class="titolo">Sessioni</h1>${ingranaggio()}</div>
-    <p class="sotto">Ogni sessione: traccia, chi è in scena, incontri, suoni e immagini.</p>
-    ${DATI.sessioni.slice().reverse().map(s => `<a class="carta" href="#s/${s.dir}"><div class="nome">${esc(s.t)}${s.dir === ultima ? ` <span class="chip oro" style="margin:0 0 0 .3rem">prossima</span>` : ""}</div>
-      <div class="riga">${esc(s.metaTesto.slice(0, 160))}${s.metaTesto.length > 160 ? "…" : ""}</div>
+    ${DATI.sessioni.slice().reverse().map(s => {
+      const scene = Regia.elenco(s).length;
+      return `<a class="carta" href="#s/${s.dir}"><div class="nome">${esc(s.t)}${s === ultima && !s.resoconto ? ` <span class="chip oro">prossima</span>` : ""}</div>
+      <div class="riga">${esc(breveMeta(s, 150))}</div>
       <span class="chip">${s.resoconto ? "giocata" : "da giocare"}</span>
-      ${s.imgs.length ? `<span class="chip">${s.imgs.length} immagini</span>` : ""}
-      ${Suoni.perSessione(s.n).length ? `<span class="chip">${Suoni.perSessione(s.n).length} suoni</span>` : ""}</a>`).join("")}</div>`;
+      ${scene ? `<span class="chip">${scene} scene</span>` : ""}
+      ${s.imgs.length ? `<span class="chip">${s.imgs.length} immagini</span>` : ""}</a>`;
+    }).join("")}</div>`;
 }
 /* Le sezioni di un documento (h2) e i loro capitoli (h3) diventano fisarmoniche.
    Il testo prima della prima sezione resta visibile; la prima sezione parte aperta. */
@@ -1205,23 +1558,27 @@ function fisarmonica(radice) {
   };
   avvolgi(2, radice);
   radice.querySelectorAll("details.s2 > .acc-corpo").forEach(c => avvolgi(3, c));
-  // Le sezioni per il solo Master spariscono in modalità giocatori
+  // Un link nel titolo aprirebbe il documento invece della fisarmonica: va nel corpo
   radice.querySelectorAll("details.acc > summary > :is(h2, h3)").forEach(h => {
-    if (/segret|solo master/i.test(h.textContent)) h.closest("details").classList.add("segreto-blocco");
+    const link = [...h.querySelectorAll("a[href]")];
+    if (!link.length) return;
+    h.closest("details").querySelector(":scope > .acc-corpo").insertAdjacentHTML("afterbegin",
+      `<p class="link-titolo">${link.map(a => `<a href="${esc(a.getAttribute("href"))}">${esc(a.textContent)} →</a>`).join(" · ")}</p>`);
+    link.forEach(a => a.replaceWith(...a.childNodes));
   });
-  const prima = radice.querySelector("details.s2:not(.segreto-blocco)") || radice.querySelector("details.s2");
+  const prima = radice.querySelector("details.s2");
   if (prima) prima.open = true;
 }
 function apriFino(el) {
   for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
 }
-function comandiFisarmonica(radice) {
+function comandiFisarmonica() {
   return `<div class="comandi-acc"><button data-tutte="1">Apri tutto</button><button data-tutte="0">Chiudi tutto</button></div>`;
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-tutte]");
   if (!b) return;
-  const radice = b.closest(".pagina, details") || document;
+  const radice = b.closest(".acc-corpo, .pagina") || document;
   radice.querySelectorAll("details.acc, details.blocco-traccia").forEach(d => { d.open = b.dataset.tutte === "1"; });
 });
 
@@ -1285,105 +1642,130 @@ function collegaNomi(radice, escludi) {
   }
 }
 
+/* La pagina di una sessione: Scene (o la traccia) · Non dire · Personaggi · Materiale */
 function sessione(dir, scenaDaAprire) {
   const s = DATI.sessioni.find(x => x.dir === dir);
   const v = $("#v-sessioni");
   v.dataset.dir = dir;
-  if (!s) { v.innerHTML = `<div class="pagina"><p class="vuoto">Sessione non trovata.</p></div>`; return; }
+  if (!s) { v.innerHTML = `<div class="pagina"><a class="indietro" href="#sessioni">← Sessioni</a><p class="vuoto">Sessione non trovata.</p></div>`; return; }
   const principale = s.docs[0];
+  const conScene = Regia.elenco(s).length > 0;
   // Chi è in scena: i nodi della rete presenti in questa sessione
   const nodi = DATI.rete.nodi.filter(n => (n.tipo === "npc" || n.tipo === "pg") && n.s.includes(s.n));
+  const npc = nodi.filter(n => n.tipo === "npc"), pg = nodi.filter(n => n.tipo === "pg");
   const persona = n => {
     const im = Rete.immagineDi(n);
-    return `<button class="persona" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(n.nome.replace(/^(Il|La|Lo) /, "")[0].toUpperCase())}</span>${esc(n.etichetta || n.nome)}</button>`;
+    return `<button class="persona" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(iniziale(n.nome))}</span>${esc(n.etichetta || n.nome)}</button>`;
   };
-  const npc = nodi.filter(n => n.tipo === "npc"), pg = nodi.filter(n => n.tipo === "pg");
+  const corpoDoc = p => DATI.docs[p].h.replace(/<h1[^]*?<\/h1>/, "").replace(/<p>Solo per il Master[^]*?<\/p>/, "");
   const voceDoc = p => {
     const d = DATI.docs[p];
     const sotto = d.h.replace(/<h1[^]*?<\/h1>/, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 110);
     return `<a class="scheda-link" href="${hashDoc(p)}"><b>${esc(d.t)}</b><small>${esc(sotto)}…</small></a>`;
   };
   const gruppi = ["incontri", "luoghi", "enigmi", "trappole", "nemici"].filter(c => s.collegati[c]);
-  const incontri = gruppi.map(c => `<h3 class="gruppo" style="margin:.8rem 0 .2rem">${ETICHETTE[c]}</h3>${s.collegati[c].map(voceDoc).join("")}`).join("");
-  const promemoria = s.docs.slice(1).filter(p => /promemoria/.test(p));
-  const altri = s.docs.slice(1).filter(p => !/promemoria/.test(p));
-  const suoni = Suoni.perSessione(s.n);
-  const dettagli = s.toc.filter(([l]) => l === 2 || l === 3).map(([l, t, id]) =>
+  const incontri = gruppi.map(c => `<h3 class="gruppo">${ETICHETTE[c]}</h3>${s.collegati[c].map(voceDoc).join("")}`).join("");
+  const nIncontri = gruppi.reduce((t, c) => t + s.collegati[c].length, 0);
+  const altri = s.docs.slice(1);
+  const promemoria = altri.filter(p => /promemoria/.test(p)), spunti = altri.filter(p => /spunti/.test(p));
+  const resto = altri.filter(p => !promemoria.includes(p) && !spunti.includes(p));
+  const capitoli = s.toc.filter(([l]) => l === 2 || l === 3).map(([l, t, id]) =>
     `<li class="l${l}"><a href="${hashDoc(principale, id)}">${esc(t)}</a></li>`).join("");
-  const sez = [];
   const aperti = JSON.parse(localStorage.getItem("taccuino-aperti") || "{}");
   // Con la sceneggiatura si parte dalle scene; senza, dalla traccia
-  const DEFAULT_APERTI = s.scene ? ["s-resoconto", "s-scene", "s-nondire"] : ["s-resoconto", "s-traccia", "s-nondire", "s-scena"];
+  const DEFAULT_APERTI = conScene ? ["s-resoconto", "s-scene", "s-nondire", "m-tavolo"] : ["s-resoconto", "s-traccia", "s-nondire", "s-scena", "m-tavolo"];
+  const aperto = id => id in aperti ? aperti[id] : DEFAULT_APERTI.includes(id);
+  const sez = [];
   const riquadro = (id, titolo, corpo, classe, conta) => {
-    sez.push([id, titolo, classe && classe.includes("segreto-blocco") ? "segreto-blocco" : ""]);
-    const aperto = id in aperti ? aperti[id] : DEFAULT_APERTI.includes(id);
-    return `<details class="acc riquadro ${classe || ""}" id="${id}"${aperto ? " open" : ""}><summary><h2>${titolo}</h2>${conta ? `<span class="conta">${conta}</span>` : ""}</summary>
+    sez.push([id, titolo]);
+    return `<details class="acc riquadro ${classe || ""}" id="${id}"${aperto(id) ? " open" : ""}><summary><h2>${titolo}</h2>${conta ? `<span class="conta">${conta}</span>` : ""}</summary>
       <div class="acc-corpo">${corpo}</div></details>`;
   };
-  const nIncontri = gruppi.reduce((t, c) => t + s.collegati[c].length, 0);
+  const traccia = s.traccia ? `${comandiFisarmonica()}<div class="md traccia">${s.traccia}</div>` : "";
   let html = "";
-  if (s.resoconto) html += riquadro("s-resoconto", "Com'è andata", `<div class="md">${s.resoconto}</div>`, "segreto-blocco");
-  if (s.scene) html += riquadro("s-scene", "Scene", Regia.html(s), "", s.scene.reduce((t, b) => t + b.scene.length, 0));
-  if (s.traccia) html += riquadro("s-traccia", "La traccia", `${comandiFisarmonica()}<div class="md">${s.traccia}</div>`, "segreto-blocco");
-  if (s.nonDire) html += riquadro("s-nondire", "Non dire", `<div class="md">${s.nonDire}</div>`, "attento segreto-blocco");
+  if (s.resoconto) html += riquadro("s-resoconto", "Com'è andata", `<div class="md">${s.resoconto}</div>`);
+  if (conScene) html += riquadro("s-scene", "Scene", Regia.html(s), "", Regia.elenco(s).length);
+  else if (traccia) html += riquadro("s-traccia", "La traccia", traccia);
+  if (s.nonDire) html += riquadro("s-nondire", "Non dire", `<div class="md">${s.nonDire}</div>`, "attento");
   if (nodi.length) html += riquadro("s-scena", "Personaggi", `${pg.length ? `<h3 class="gruppo">Giocatori</h3><div class="persone">${pg.map(persona).join("")}</div>` : ""}
-    <h3 class="gruppo">NPC</h3><div class="persone">${npc.map(persona).join("")}</div><p class="sotto" style="margin:.8rem 0 .2rem">Tocca un nome per il riepilogo e la scheda.</p>`, "", nodi.length);
-  if (incontri) html += riquadro("s-incontri", "Incontri e luoghi", incontri, "segreto-blocco", nIncontri);
-  if (promemoria.length) html += riquadro("s-tavolo", "Al tavolo", promemoria.map(p =>
-    `<div class="md">${DATI.docs[p].h.replace(/<h1[^]*?<\/h1>/, "").replace(/<p>Solo per il Master[^]*?<\/p>/, "")}</div>`).join("")
-    + altri.map(voceDoc).join(""), "segreto-blocco");
-  if (suoni.length) html += riquadro("s-suoni", "Atmosfera", Suoni.tasti(suoni) + `<a class="vai" href="#suoni">Tutti i suoni e la musica →</a>`, "", suoni.length);
-  if (s.imgs.length) html += riquadro("s-immagini", "Immagini", galleria(s.imgs), "", s.imgs.length);
-  if (dettagli) html += riquadro("s-dettagli", "Tutti i dettagli", `<details class="indice" open><summary>Capitoli della sessione</summary><ol>${dettagli}</ol></details>
-    <a class="vai" href="${hashDoc(principale)}">Apri il documento intero →</a>`, "segreto-blocco");
-  const breve = s.metaTesto.replace(/^Data reale: [^.]*?(?=Data in gioco)/, "").split(/(?<=\.) /)[0].slice(0, 90);
+    ${npc.length ? `<h3 class="gruppo">NPC</h3><div class="persone">${npc.map(persona).join("")}</div>` : ""}`, "", nodi.length);
+  // Il materiale: ciò che si consulta ogni tanto, una fisarmonica per voce
+  const voci = [];
+  promemoria.forEach(p => voci.push(["m-tavolo", "Al tavolo", `<div class="md promemoria">${corpoDoc(p)}</div>`]));
+  if (conScene && traccia) voci.push(["m-traccia", "La traccia", traccia]);
+  spunti.forEach(p => voci.push(["m-spunti", "Spunti per improvvisare", `<div class="md spunti">${corpoDoc(p)}</div>`]));
+  if (incontri) voci.push(["m-incontri", "Incontri e luoghi", incontri, nIncontri]);
+  if (s.imgs.length) voci.push(["m-immagini", "Immagini", galleria(s.imgs), s.imgs.length]);
+  if (capitoli) voci.push(["m-capitoli", "Capitoli della sessione", `<ol class="capitoli">${capitoli}</ol>
+    <a class="vai" href="${hashDoc(principale)}">Apri il documento intero →</a>`]);
+  if (resto.length) voci.push(["m-altri", "Altri documenti", resto.map(voceDoc).join(""), resto.length]);
+  if (voci.length) html += riquadro("s-materiale", "Materiale", voci.map(([id, t, c, n]) =>
+    `<details class="acc voce-materiale" id="${id}"${aperto(id) ? " open" : ""}><summary>${t}${n ? ` <span class="conta">${n}</span>` : ""}</summary>
+      <div class="acc-corpo">${c}</div></details>`).join(""));
   v.innerHTML = `<div class="pagina"><a class="indietro" href="#sessioni">← Sessioni</a>
     <h1 class="titolo">${esc(s.t)}</h1>
-    ${s.meta ? `<details class="meta-sessione"><summary><span>${esc(breve)}</span><span class="piu">Data e presenti</span></summary><div class="md sotto">${s.meta}</div></details>` : ""}
-    <nav class="seg" aria-label="Parti della sessione">${sez.map(([id, t, c]) => `<a href="#${id}" data-salta="${id}"${c ? ` class="${c}"` : ""}>${t}</a>`).join("")}</nav>${html}</div>`;
+    ${s.meta ? `<details class="meta-sessione"><summary><span>${esc(breveMeta(s, 90))}</span><span class="piu">Data e presenti</span></summary><div class="md sotto">${s.meta}</div></details>` : ""}
+    <nav class="seg" aria-label="Parti della sessione">${sez.map(([id, t]) => `<a href="#${id}" data-salta="${id}">${t}</a>`).join("")}</nav>${html}</div>`;
   v.querySelectorAll("[data-salta]").forEach(a => a.addEventListener("click", ev => {
     ev.preventDefault();
     const d = document.getElementById(a.dataset.salta);
     d.open = true;
     d.scrollIntoView({ behavior: "smooth", block: "start" });
   }));
-  v.querySelectorAll("details.riquadro").forEach(d => d.addEventListener("toggle", () => {
+  v.querySelectorAll("details.riquadro, details.voce-materiale").forEach(d => d.addEventListener("toggle", () => {
     aperti[d.id] = d.open;
     localStorage.setItem("taccuino-aperti", JSON.stringify(aperti));
   }));
+  // Le immagini si scaricano quando la loro parte si apre
+  const chi = $("#s-scena", v), imm = $("#m-immagini", v);
+  if (chi) { chi.addEventListener("toggle", () => { if (chi.open) caricaImmagini(chi); }); if (chi.open) caricaImmagini(chi); }
+  if (imm) imm.addEventListener("toggle", () => { if (imm.open) caricaImmagini(imm); });
+  if (imm && imm.open && $("#s-materiale", v).open) caricaImmagini(imm);
   // La barra delle parti segue lo scorrimento: si accende la parte che si sta leggendo
-  const voci = Object.fromEntries([...v.querySelectorAll(".seg a")].map(a => [a.dataset.salta, a]));
+  const vociSeg = Object.fromEntries([...v.querySelectorAll(".seg a")].map(a => [a.dataset.salta, a]));
   const osserva = new IntersectionObserver(righe => {
     for (const r of righe) if (r.isIntersecting) {
-      Object.values(voci).forEach(a => a.classList.toggle("su", a === voci[r.target.id]));
-      voci[r.target.id]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      Object.values(vociSeg).forEach(a => a.classList.toggle("su", a === vociSeg[r.target.id]));
+      vociSeg[r.target.id]?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }, { rootMargin: "-70px 0px -70% 0px" });
   v.querySelectorAll("details.riquadro").forEach(d => osserva.observe(d));
-  const traccia = $("#s-traccia .md", v);
-  if (traccia) blocchiTraccia(traccia, dir);
-  if (s.scene) Regia.aggancia(v, s, scenaDaAprire);
-  const tavolo = $("#s-tavolo .md", v);
-  if (tavolo) fisarmonica(tavolo);
-  Suoni.aggancia(v);
-  ["#s-traccia", "#s-nondire", "#s-resoconto", "#s-tavolo", "#s-scene"].forEach(sel => { const el = $(sel + " .acc-corpo", v); if (el) collegaNomi(el); });
-  caricaImmagini(v);
+  const tr = $(".md.traccia", v);
+  // Il segnalibro "qui" serve solo senza scene: con le scene, il segno è la scena in corso
+  if (tr) blocchiTraccia(tr, conScene ? null : dir);
+  v.querySelectorAll(".md.promemoria, .md.spunti").forEach(el => fisarmonica(el));
+  // Il "Non dire" del promemoria è già in cima alla pagina
+  v.querySelectorAll(".md.promemoria details.s2").forEach(d => {
+    if (/^non dire/i.test($("summary", d).textContent.trim())) d.remove();
+  });
+  // Nomi toccabili nel testo, ma non nelle scene: lì ci sono già i ritratti di chi c'è
+  v.querySelectorAll("#s-traccia .acc-corpo, #m-traccia .acc-corpo, #s-nondire .acc-corpo, #s-resoconto .acc-corpo, .md.promemoria, .md.spunti")
+    .forEach(el => collegaNomi(el));
+  if (conScene) Regia.aggancia(v, s, scenaDaAprire);
+  Suoni.segna(v);
 }
 
 /* ---------- Regia: le scene della sceneggiatura ---------- */
 // Una scena = intestazione, chi c'è, cosa succede, ambiente e musica. "Avvia la scena"
-// porta l'atmosfera con le dissolvenze; la scena in corso resta segnata.
+// porta l'atmosfera con le dissolvenze; la scena in corso resta segnata anche dopo un riavvio.
 const Regia = {
-  elenco(s) { return s.scene ? s.scene.flatMap(b => b.scene) : []; },
+  attiva: false, stati: {}, falliti: {},
+  elenco(s) { return s && s.scene ? s.scene.flatMap(b => b.scene) : []; },
   trova(dir, id) {
     const s = DATI.sessioni.find(x => x.dir === dir);
-    const lista = s ? this.elenco(s) : [];
+    const lista = this.elenco(s);
     const i = lista.findIndex(x => x.id === id);
     return i < 0 ? null : { dir, s: lista[i], dopo: lista[i + 1] || null, prima: lista[i - 1] || null, lista };
   },
-  attuale() {
-    const a = JSON.parse(localStorage.getItem("taccuino-scena") || "null");
-    return a && this.attiva ? this.trova(a.dir, a.id) : null;
+  salvata() { try { return JSON.parse(localStorage.getItem("taccuino-scena") || "null"); } catch { return null; } },
+  // La scena segnata: in corso, o (dopo un riavvio, finché non suona) da riprendere
+  segnata() { const a = this.salvata(); return a ? this.trova(a.dir, a.id) : null; },
+  attuale() { return this.attiva ? this.segnata() : null; },
+  dimentica() {
+    localStorage.removeItem("taccuino-scena");
+    this.attiva = false;
+    this.segna();
+    Suoni.aggiorna();
   },
   nomeSuono(id) { const v = id && Suoni.voce(id); return v ? v.t : ""; },
   riassuntoAudio(sc) {
@@ -1398,43 +1780,76 @@ const Regia = {
       const n = nodi[id];
       if (!n) return "";
       const im = Rete.immagineDi(n);
-      return `<button class="persona piccola" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(n.nome.replace(/^(Il|La|Lo) /, "")[0].toUpperCase())}</span>${esc(n.etichetta || n.nome)}</button>`;
+      return `<button class="persona piccola" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(iniziale(n.nome))}</span>${esc(n.etichetta || n.nome)}</button>`;
     };
     const tasto = (id, k) => id ? `<button class="cue ${k}" data-suono="${esc(id)}">${esc(this.nomeSuono(id))}</button>` : "";
-    return `${comandiFisarmonica()}` + s.scene.map(b => `<section class="atto"><h3 class="atto-titolo">${esc(b.t)}</h3>
-      ${b.intro ? `<div class="md atto-intro segreto-blocco">${b.intro}</div>` : ""}
-      ${b.scene.map(sc => `<details class="scena" id="${sc.id}" data-scena="${sc.id}">
+    const lista = this.elenco(s);
+    // Precedente e successiva aprono la scena, senza toccare l'audio
+    const vicina = (x, verso) => x ? `<button class="vicina ${verso}" data-apri-scena="${x.id}"><small>${verso === "prima" ? "‹ Precedente" : "Successiva ›"}</small><b>${x.n} · ${esc(x.t)}</b></button>` : "<span></span>";
+    return s.scene.map(b => `<section class="atto"><h3 class="atto-titolo">${esc(b.t)}</h3>
+      ${b.intro ? `<div class="md atto-intro">${b.intro}</div>` : ""}
+      ${b.scene.map(sc => {
+        const i = lista.indexOf(sc);
+        const cue = tasto(sc.amb, "ambiente") + tasto(sc.mus, "musica") + (sc.fx || []).map(id => tasto(id, "effetto")).join("");
+        return `<details class="scena" id="${sc.id}">
         <summary><span class="sc-num">${sc.n}</span><span class="sc-testa">
-          ${sc.intest ? `<span class="sc-intest">${esc(sc.intest)}</span>` : ""}<b>${esc(sc.t)}</b>
+          ${sc.intest ? `<span class="sc-intest">${esc(sc.intest)}</span>` : ""}<h4 class="sc-titolo">${esc(sc.t)}</h4>
+          <span class="sc-corso" hidden>In corso</span>
           <span class="sc-audio">${this.riassuntoAudio(sc)}</span></span>
           ${sc.durata ? `<span class="sc-durata">${esc(sc.durata)}</span>` : ""}</summary>
         <div class="acc-corpo">
           <div class="console">
-            <button class="avvia" data-avvia="${sc.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Avvia la scena</button>
-            <div class="cue-riga">${tasto(sc.amb, "ambiente")}${tasto(sc.mus, "musica")}${(sc.fx || []).map(id => tasto(id, "effetto")).join("")}</div>
+            <button class="avvia" data-avvia="${sc.id}">${ICONE.play}<span>Avvia la scena</span></button>
+            ${cue ? `<div class="cue-riga">${cue}</div>` : ""}
+            <p class="errore-scena" role="alert" hidden></p>
           </div>
           ${sc.chi && sc.chi.length ? `<div class="persone sc-chi">${sc.chi.map(persona).join("")}</div>` : ""}
-          <div class="md sc-corpo segreto-blocco">${sc.h}</div>
-          <div class="sc-piede">${this.trova(s.dir, sc.id).dopo ? `<button class="vai" data-avanti="${sc.id}">Scena ${sc.n + 1}: ${esc(this.trova(s.dir, sc.id).dopo.t)} →</button>` : ""}</div>
-        </div></details>`).join("")}</section>`).join("");
+          <div class="md sc-corpo">${sc.h}</div>
+          <nav class="sc-piede" aria-label="Scene vicine">${vicina(lista[i - 1], "prima")}${vicina(lista[i + 1], "dopo")}</nav>
+        </div></details>`;
+      }).join("")}</section>`).join("");
   },
   aggancia(v, s, daAprire) {
-    this.v = v; this.s = s;
-    const a = JSON.parse(localStorage.getItem("taccuino-scena") || "null");
-    const corrente = a && a.dir === s.dir ? a.id : null;
-    this.segna(corrente);
-    const target = daAprire || corrente;
-    // Si apre la scena (quella richiesta o quella in corso); si scorre fin lì solo se richiesta
-    if (target) requestAnimationFrame(() => requestAnimationFrame(() => this.apri(target, !daAprire ? "niente" : "subito")));
+    this.v = v;
+    this.s = s;
+    v.querySelectorAll("details.scena").forEach(d => d.addEventListener("toggle", () => { if (d.open) caricaImmagini(d); }));
+    this.segna();
+    // Si apre e si mostra la scena richiesta, o quella in corso
+    const target = daAprire || this.idCorrente(s.dir);
+    if (target) requestAnimationFrame(() => requestAnimationFrame(() => this.apri(target, "subito")));
   },
-  segna(id) {
-    if (!this.v) return;
-    this.v.querySelectorAll("details.scena").forEach(d => d.classList.toggle("in-corso", d.id === id));
+  idCorrente(dir) { const a = this.salvata(); return a && a.dir === dir ? a.id : null; },
+  pagina() { return this.v && this.s && this.v.dataset.dir === this.s.dir ? this.v : null; },
+  segna() {
+    const v = this.pagina();
+    if (!v) return;
+    const corrente = this.idCorrente(this.s.dir);
+    v.querySelectorAll("details.scena").forEach(d => {
+      const su = d.id === corrente;
+      d.classList.toggle("in-corso", su);
+      $(".sc-corso", d).hidden = !su;
+      this.bottone(d, su);
+    });
   },
+  // Il pulsante della scena dice cosa succede: avvia, carica, in corso, riprova
+  bottone(d, corrente) {
+    const b = $(".avvia", d), stato = this.stati[d.id], err = $(".errore-scena", d);
+    const inCorso = corrente && this.attiva && !stato;
+    b.classList.toggle("in-corso", !!inCorso);
+    b.setAttribute("aria-busy", String(stato === "carica"));
+    b.innerHTML = stato === "carica" ? `${ICONE.attesa}<span>Carico l'atmosfera…</span>`
+      : stato === "errore" ? `${ICONE.riprova}<span>Riprova</span>`
+      : inCorso ? `${ICONE.check}<span>In corso</span><small>tocca per riavviare l'audio</small>`
+      : corrente ? `${ICONE.play}<span>Riprendi la scena</span>` : `${ICONE.play}<span>Avvia la scena</span>`;
+    err.hidden = stato !== "errore";
+    if (stato === "errore") err.textContent = `Non si carica: ${this.falliti[d.id].join(", ")}. Controlla la rete.`;
+  },
+  scena(id) { const v = this.pagina(); return v && v.querySelector(`details.scena[id="${CSS.escape(id)}"]`); },
   apri(id, scorri = "liscio") {
-    const d = this.v && this.v.querySelector(`details.scena[id="${CSS.escape(id)}"]`);
+    const d = this.scena(id);
     if (!d) return;
-    $("#s-scene", this.v).open = true;
+    const riq = $("#s-scene", this.v);
+    if (riq) riq.open = true;
     d.open = true;
     caricaImmagini(d);
     if (scorri !== "niente") d.scrollIntoView({ behavior: scorri === "subito" ? "auto" : "smooth", block: "start" });
@@ -1443,40 +1858,68 @@ const Regia = {
     dir = dir || (this.s && this.s.dir);
     const t = this.trova(dir, id);
     if (!t) return;
+    const sc = t.s;
     this.attiva = true;
     localStorage.setItem("taccuino-scena", JSON.stringify({ dir, id }));
-    if (this.s && this.s.dir === dir) this.segna(id);
-    Suoni.contesto();
-    const sc = t.s;
-    try {
-      if ("amb" in sc) {
-        if (!sc.amb) Suoni.fermaAmbiente();
-        else if (!Suoni.amb || Suoni.amb.id !== sc.amb) await Suoni.ambiente(sc.amb);
-      }
-      if ("mus" in sc) {
-        if (!sc.mus) Suoni.fermaMusica(2);
-        else if (!Suoni.mus || Suoni.mus.id !== sc.mus) await Suoni.musica(sc.mus);
-        else if (Suoni.mus.el.paused) Suoni.mus.el.play();
-      }
-    } catch (e) { /* il singolo suono mostra già il suo errore */ }
+    this.stati[id] = "carica";
+    Suoni.contesto(); // subito, dentro il tocco: su iPhone l'audio si sblocca solo così
+    this.segna();
     Suoni.aggiorna();
+    // Ambiente e musica partono ognuno per conto suo: se uno non si carica, l'altro suona
+    const lavori = [], nomi = [];
+    if ("amb" in sc) {
+      if (!sc.amb) Suoni.fermaAmbiente();
+      else { lavori.push(Suoni.ambiente(sc.amb, true)); nomi.push(this.nomeSuono(sc.amb)); }
+    }
+    if ("mus" in sc) {
+      if (!sc.mus) Suoni.fermaMusica(2);
+      else { lavori.push(Suoni.musica(sc.mus, "scena")); nomi.push(this.nomeSuono(sc.mus)); }
+    }
+    const esiti = await Promise.allSettled(lavori);
+    const falliti = nomi.filter((_, i) => esiti[i].status === "rejected");
+    if (falliti.length) { this.stati[id] = "errore"; this.falliti[id] = falliti; } else delete this.stati[id];
+    this.segna();
+    Suoni.aggiorna();
+    const d = this.scena(id);
+    if (falliti.length && !(d && d.open && !this.v.hidden)) avviso(`Non si carica: ${falliti.join(", ")}.`, "Riprova", () => this.avvia(id, dir));
   },
-  avanti(id) {
-    const a = id ? { id, dir: this.s && this.s.dir } : JSON.parse(localStorage.getItem("taccuino-scena") || "null");
-    const t = a && this.trova(a.dir, a.id);
+  // Avanti (dal lettore): avvia la scena dopo, e sulla pagina chiude quella finita
+  avanti() {
+    const t = this.segnata();
     if (!t || !t.dopo) return;
-    const d = this.v && this.v.querySelector(`details.scena[id="${CSS.escape(t.s.id)}"]`);
-    if (d && this.v.isConnected && !this.v.hidden) d.open = false;
-    this.avvia(t.dopo.id, a.dir);
-    if (this.v && !this.v.hidden && this.s && this.s.dir === a.dir) this.apri(t.dopo.id);
+    const prima = this.scena(t.s.id);
+    this.avvia(t.dopo.id, t.dir);
+    if (prima && !this.v.hidden) {
+      prima.open = false;
+      this.apri(t.dopo.id);
+    }
+  },
+  // Precedente e successiva: solo navigazione, l'audio resta com'è
+  vaiA(id, da) {
+    const d = da && da.closest("details.scena");
+    if (d) d.open = false;
+    this.apri(id, "subito");
+  },
+  // Dal lettore o dalla scheda Sessioni: la scena in corso, aperta e in vista
+  mostra() {
+    const t = this.segnata();
+    if (!t) return false;
+    const h = `s/${t.dir}::${t.s.id}`;
+    delete posizioni[h];
+    if (!$("#v-sessioni").hidden && this.scena(t.s.id)) { this.apri(t.s.id); return true; }
+    location.hash = "#" + h;
+    return true;
   },
 };
 document.addEventListener("click", ev => {
   const a = ev.target.closest("[data-avvia]");
   if (a) { ev.preventDefault(); Regia.avvia(a.dataset.avvia, a.dataset.dir); return; }
-  const n = ev.target.closest("[data-avanti]");
-  if (n) { ev.preventDefault(); Regia.avanti(n.dataset.avanti); return; }
-  if (ev.target.closest("[data-scena-avanti]")) Regia.avanti();
+  const n = ev.target.closest("[data-apri-scena]");
+  if (n) { ev.preventDefault(); Regia.vaiA(n.dataset.apriScena, n); return; }
+  if (ev.target.closest("[data-scena-avanti]")) { Regia.avanti(); return; }
+  if (ev.target.closest("[data-mostra-scena]")) { ev.preventDefault(); Regia.mostra(); return; }
+  if (ev.target.closest("[data-riprendi]")) { const t = Regia.segnata(); if (t) Regia.avvia(t.s.id, t.dir); return; }
+  if (ev.target.closest("[data-dimentica-scena]")) Regia.dimentica();
 });
 
 /* Nella traccia, ogni blocco ("1. Prologo: il carro (…)" con il suo elenco) diventa una fisarmonica */
@@ -1484,27 +1927,38 @@ function blocchiTraccia(radice, dir) {
   // Un blocco comincia con un paragrafo in grassetto (col link al dettaglio, o corto) seguito da un elenco
   const testata = el => el.tagName === "P" && el.firstElementChild && el.firstElementChild.tagName === "STRONG"
     && el.firstChild === el.firstElementChild && (el.firstElementChild.querySelector("a") || el.textContent.length < 170);
-  let det = null, corpo = null;
+  const blocchi = [];
+  let corpo = null;
   for (const el of [...radice.children]) {
     if (testata(el) && el.nextElementSibling && !testata(el.nextElementSibling) && /^(OL|UL)$/.test(el.nextElementSibling.tagName)) {
-      det = document.createElement("details");
+      const det = document.createElement("details");
       det.className = "blocco-traccia";
       const sum = document.createElement("summary");
       corpo = document.createElement("div");
       corpo.className = "acc-corpo";
       el.before(det);
+      // Il titolo apre e chiude il blocco: il link al dettaglio va dentro, in fondo
+      det._link = [...el.querySelectorAll("a[href]")].map(a => {
+        const l = [a.getAttribute("href"), a.textContent];
+        a.replaceWith(...a.childNodes);
+        return l;
+      });
       sum.appendChild(el);
       det.append(sum, corpo);
-    } else if (det && /^(OL|UL|BLOCKQUOTE|DIV)$/.test(el.tagName)) {
+      blocchi.push(det);
+    } else if (corpo && /^(OL|UL|BLOCKQUOTE|DIV)$/.test(el.tagName)) {
       corpo.appendChild(el);
     } else {
-      det = null;
+      corpo = null;
     }
+  }
+  for (const det of blocchi) {
+    if (det._link.length) det.lastElementChild.insertAdjacentHTML("beforeend", `<p class="link-titolo">${det._link.map(([h, t]) =>
+      `<a href="${esc(h)}">${det._link.length > 1 ? esc(t) + " " : "Dettagli "}→</a>`).join(" · ")}</p>`);
   }
   // Il segnalibro: il blocco aperto per ultimo è "dove siamo arrivati" e si riapre la volta dopo
   if (!dir) return;
   const chiave = "taccuino-segno-" + dir;
-  const blocchi = [...radice.querySelectorAll(".blocco-traccia")];
   const segna = i => blocchi.forEach((b, j) => b.classList.toggle("segno", j === i));
   const salvato = +localStorage.getItem(chiave);
   if (localStorage.getItem(chiave) !== null && blocchi[salvato]) { blocchi[salvato].open = true; segna(salvato); }
@@ -1519,30 +1973,61 @@ const SVG_INGRANAGGIO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const ingranaggio = () => `<a class="icona-btn" href="#impostazioni" aria-label="Impostazioni">${SVG_INGRANAGGIO}</a>`;
 
 // Tutte le scelte restano sul dispositivo (localStorage)
-const IMPOSTAZIONI_BASE = { stile: "semplice", testo: "normale", avvio: "rete", segreti: "mostra" };
+const IMPOSTAZIONI_BASE = { stile: "semplice", testo: "normale", avvio: "sessione", versione: 2 };
+const COLORE_BARRA = { semplice: "#0a0a0a", medievale: "#e9dbb6", notte: "#1c150e" };
 const Imposta = {
-  v: { ...IMPOSTAZIONI_BASE, ...JSON.parse(localStorage.getItem("taccuino-impostazioni") || "{}") },
+  v: (() => {
+    let salvate = {};
+    try { salvate = JSON.parse(localStorage.getItem("taccuino-impostazioni") || "{}"); } catch { /* si riparte da capo */ }
+    // Versione 2: la modalità giocatori non c'è più (c'è la vetrina) e si apre sull'ultima sessione
+    if (!salvate.versione) {
+      delete salvate.segreti;
+      if (!salvate.avvio || salvate.avvio === "rete") salvate.avvio = "sessione";
+      salvate.versione = 2;
+    }
+    return { ...IMPOSTAZIONI_BASE, ...salvate };
+  })(),
   salva() { localStorage.setItem("taccuino-impostazioni", JSON.stringify(this.v)); },
   applica() {
-    const b = document.body;
-    b.classList.toggle("medievale", this.v.stile === "medievale");
+    document.body.classList.toggle("medievale", this.v.stile !== "semplice");
+    document.body.classList.toggle("notte", this.v.stile === "notte");
     document.documentElement.classList.toggle("testo-grande", this.v.testo === "grande");
-    b.classList.toggle("senza-segreti", this.v.segreti === "nascondi");
-    $('meta[name="theme-color"]').content = this.v.stile === "medievale" ? "#e9dbb6" : "#0a0a0a";
-    if (Rete.pronto) {
-      if (this.v.segreti === "nascondi") Rete.segreti = false;
-      Rete.aggiornaBottoni();
-      Rete.ricalcola(false);
-    }
+    $('meta[name="theme-color"]').content = COLORE_BARRA[this.v.stile] || COLORE_BARRA.semplice;
   },
   cambia(chiave, valore) { this.v[chiave] = valore; this.salva(); this.applica(); },
 };
 // Vecchia scelta di stile, della sola pagina di sessione
 if (localStorage.getItem("taccuino-stile") === "medievale" && !localStorage.getItem("taccuino-impostazioni")) Imposta.v.stile = "medievale";
 localStorage.removeItem("taccuino-stile");
+Imposta.salva();
 // Stile e testo subito, anche sulla schermata della password
-document.body.classList.toggle("medievale", Imposta.v.stile === "medievale");
-document.documentElement.classList.toggle("testo-grande", Imposta.v.testo === "grande");
+Imposta.applica();
+
+/* Senza rete: tutti i file (dati, immagini, suoni) nella copia salvata del telefono */
+function fileOffline() {
+  const media = new Set();
+  for (const im of Object.values(DATI.imgs)) { media.add(im.f); if (im.fm) media.add(im.fm); }
+  for (const x of Suoni.voci()) media.add(x.f);
+  return [indirizzo("dati.bin"), ...media];
+}
+async function statoOffline(el) {
+  if (!window.caches) { el.textContent = "Questo browser non salva i file per l'uso senza rete."; return; }
+  const cache = await caches.open(CACHE_MEDIA), lista = fileOffline();
+  let ci = 0;
+  for (const u of lista) if (await cache.match(u)) ci++;
+  el.textContent = ci === lista.length ? "Tutto è sul telefono: il taccuino si apre anche senza rete."
+    : `Sul telefono ${ci} file su ${lista.length}. Prima della sessione, con il wifi, scarica il resto.`;
+}
+// Le immagini e i suoni che non servono più (cambiati o tolti) si cancellano dalla copia
+async function potaCache() {
+  if (!window.caches) return;
+  const vivi = new Set(fileOffline().map(u => new URL(u, location.href).pathname));
+  const cache = await caches.open(CACHE_MEDIA);
+  for (const k of await cache.keys()) {
+    const p = new URL(k.url).pathname;
+    if (/\/(img|aud)\/[^/]+\.bin$/.test(p) && !vivi.has(p)) cache.delete(k);
+  }
+}
 
 function vistaImpostazioni() {
   const v = $("#v-impostazioni");
@@ -1550,19 +2035,20 @@ function vistaImpostazioni() {
     <div class="opzioni">${opzioni.map(([val, nome, desc]) => `<label class="opzione${Imposta.v[chiave] === val ? " su" : ""}">
       <input type="radio" name="${chiave}" value="${val}"${Imposta.v[chiave] === val ? " checked" : ""}>
       <span class="nome">${nome}</span>${desc ? `<span class="desc">${desc}</span>` : ""}</label>`).join("")}</div></fieldset>`;
-  v.innerHTML = `<div class="pagina"><a class="indietro" href="#cerca">← Cerca</a><h1 class="titolo">Impostazioni</h1>
+  const anteprima = classe => `<span class="anteprima ${classe}" aria-hidden="true"><b>Aa</b></span>`;
+  v.innerHTML = `<div class="pagina"><button class="indietro" type="button" id="imp-indietro">← Indietro</button><h1 class="titolo">Impostazioni</h1>
     <p class="sotto">Restano su questo dispositivo.</p>
     ${scelta("stile", "Stile", "", [
-      ["semplice", `<span class="anteprima a-semplice" aria-hidden="true"><b>Aa</b></span>Semplice`, "Scuro e sobrio, si legge in fretta"],
-      ["medievale", `<span class="anteprima a-medievale" aria-hidden="true"><b>Aa</b></span>Taccuino`, "Pergamena e inchiostro, come un diario"]])}
-    ${scelta("testo", "Dimensione del testo", "", [["normale", "Normale", ""], ["grande", "Grande", "Più comodo al tavolo, con poca luce"]])}
-    ${scelta("avvio", "All'apertura mostra", "", [["rete", "La rete", ""], ["sessione", "L'ultima sessione", ""], ["sessioni", "L'elenco delle sessioni", ""]])}
-    ${scelta("segreti", "Segreti del Master", "Prima di mostrare il telefono ai giocatori. Nelle sessioni restano solo chi è in scena, i suoni e le immagini; spariscono la traccia, il \"Non dire\", i segreti degli NPC, gli agganci dei PG, le sezioni segrete dei documenti e i legami segreti della rete.", [
-      ["mostra", "Mostra", ""], ["nascondi", "Nascondi", "Modalità sicura per i giocatori"]])}
-    <fieldset class="scelta"><legend>Suoni</legend>
-      <p class="sotto">I brani si scaricano la prima volta che li premi. Prima della sessione, con il wifi, puoi scaricarli tutti.</p>
-      <div class="comandi"><button id="scarica-suoni">Scarica tutti i suoni (${Math.round(DATI.audio.peso / 1e6) || "?"} MB)</button><a class="vai" href="#suoni" style="margin:0">Volumi →</a></div>
-      <p class="sotto" id="stato-scarico" aria-live="polite"></p></fieldset>
+      ["semplice", `${anteprima("a-semplice")}Semplice`, "Scuro e sobrio"],
+      ["medievale", `${anteprima("a-medievale")}Taccuino`, "Pergamena e inchiostro"],
+      ["notte", `${anteprima("a-notte")}Taccuino di notte`, "Pergamena scura, per la poca luce"]])}
+    ${scelta("testo", "Dimensione del testo", "", [["normale", "Normale", ""], ["grande", "Grande", "Più comodo con poca luce"]])}
+    ${scelta("avvio", "All'apertura", "", [["sessione", "L'ultima sessione", "Sulla scena in corso, se c'è"], ["rete", "La rete", ""], ["sessioni", "L'elenco delle sessioni", ""]])}
+    <fieldset class="scelta"><legend>Mostrare ai giocatori</legend>
+      <p class="sotto">Apri un'immagine e tocca «Mostra ai giocatori»: resta solo l'immagine, a tutto schermo. Un tocco mostra il nome; si esce tenendo premuto.</p></fieldset>
+    <fieldset class="scelta"><legend>Senza rete</legend>
+      <p class="sotto" id="stato-offline" aria-live="polite">Controllo cosa c'è sul telefono…</p>
+      <div class="comandi"><button id="scarica-tutto">Scarica tutto (${Math.round((DATI.peso || DATI.audio.peso) / 1e6) || "?"} MB)</button></div></fieldset>
     <fieldset class="scelta"><legend>Dispositivo</legend>
       <p class="sotto">Aggiornato il ${esc(DATI.aggiornato)}.</p>
       <div class="comandi"><button class="stop" id="dimentica">Dimentica la password</button></div></fieldset></div>`;
@@ -1570,21 +2056,31 @@ function vistaImpostazioni() {
     Imposta.cambia(r.name, r.value);
     r.closest(".opzioni").querySelectorAll(".opzione").forEach(o => o.classList.toggle("su", $("input", o).checked));
   }));
+  $("#imp-indietro", v).addEventListener("click", () => (hashPrecedente ? history.back() : (location.hash = "#cerca")));
   $("#dimentica", v).addEventListener("click", () => {
     if (confirm("Su questo dispositivo dovrai reinserire la password. Continuare?")) { localStorage.removeItem(CHIAVE_SALVATA); location.reload(); }
   });
-  $("#scarica-suoni", v).addEventListener("click", async ev => {
-    const btn = ev.currentTarget, stato = $("#stato-scarico", v);
-    const voci = Suoni.voci();
+  const stato = $("#stato-offline", v);
+  statoOffline(stato);
+  $("#scarica-tutto", v).addEventListener("click", async ev => {
+    const btn = ev.currentTarget;
+    if (!window.caches) return;
     btn.disabled = true;
+    navigator.storage?.persist?.().catch(() => {}); // che il telefono non la cancelli per fare spazio
+    const cache = await caches.open(CACHE_MEDIA), lista = fileOffline();
+    const sw = !!navigator.serviceWorker?.controller; // se c'è, salva lui ciò che passa
     let fatti = 0, errori = 0;
-    for (const x of voci) {
-      try { await fetch(x.f + "?v=" + VERSIONE, { cache: "force-cache" }).then(r => r.arrayBuffer()); } catch { errori++; }
-      fatti++;
-      stato.textContent = `Scaricati ${fatti} di ${voci.length}…`;
+    for (const u of lista) {
+      try {
+        if (!(await cache.match(u))) {
+          if (sw) { const r = await fetch(u); if (!r.ok) throw new Error(); await r.arrayBuffer(); } else await cache.add(u);
+        }
+      } catch { errori++; }
+      stato.textContent = `Scarico ${++fatti} di ${lista.length}…`;
     }
-    stato.textContent = errori ? `Fatto, ma ${errori} non si sono scaricati: riprova con una rete migliore.` : "Fatto: tutti i suoni sono sul telefono.";
+    stato.textContent = errori ? `Fatto, ma ${errori} file non si sono scaricati: riprova con una rete migliore.` : "Tutto è sul telefono: il taccuino si apre anche senza rete.";
     btn.disabled = false;
+    potaCache();
   });
 }
 
@@ -1600,7 +2096,7 @@ function costruisciIndice() {
   }
   for (const [p, d] of Object.entries(DATI.docs)) {
     const piano = d.h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    voci.push({ k: "documenti", t: d.t, sotto: p, href: hashDoc(p), testo: norm(d.t + " " + piano), titolo: norm(d.t), piano });
+    voci.push({ k: "documenti", t: d.t, sotto: ETICHETTE[d.c] || d.c, href: hashDoc(p), testo: norm(d.t + " " + piano), titolo: norm(d.t), piano });
     for (const [l, tt, id] of d.toc) voci.push({ k: "capitoli", t: tt, sotto: d.t, href: hashDoc(p, id), testo: norm(tt), titolo: norm(tt) });
   }
   for (const s of DATI.sessioni) for (const sc of Regia.elenco(s)) {
@@ -1608,7 +2104,7 @@ function costruisciIndice() {
     voci.push({ k: "scene", t: `${sc.n} · ${sc.t}`, sotto: `${s.t.split(/ [–-] /)[0]} · ${sc.intest || ""}`, href: `#s/${s.dir}::${sc.id}`,
       testo: norm([sc.t, sc.intest, piano].join(" ")), titolo: norm(sc.t), piano });
   }
-  for (const x of Suoni.voci()) voci.push({ k: "suoni", t: x.t, sotto: x.dove || x.tipo || "", suono: x.id, testo: norm(x.t + " " + (x.dove || "")), titolo: norm(x.t) });
+  for (const x of Suoni.voci()) voci.push({ k: "suoni", t: x.t, sotto: x.dove || x.tipo || "", suono: x.id, tipo: x.k, testo: norm(x.t + " " + (x.dove || "")), titolo: norm(x.t) });
   return voci;
 }
 function estratto(piano, q) {
@@ -1623,12 +2119,12 @@ function vistaCerca() {
   if (!v.dataset.pronta) {
     v.dataset.pronta = "1";
     v.innerHTML = `<div class="pagina"><div class="testa-sessione"><h1 class="titolo">Cerca</h1>${ingranaggio()}</div>
-      <input type="search" class="cerca" id="cerca-tutto" placeholder="Persone, luoghi, capitoli, suoni…" autocomplete="off" aria-label="Cerca in tutto il taccuino">
+      <input type="search" class="cerca" id="cerca-tutto" placeholder="Persone, luoghi, scene, suoni…" autocomplete="off" aria-label="Cerca in tutto il taccuino">
       <div id="risultati" aria-live="polite"></div></div>`;
     $("#cerca-tutto", v).addEventListener("input", () => disegnaRisultati(v));
     v.addEventListener("click", ev => {
       const r = ev.target.closest("[data-nodo]");
-      if (r) { ev.preventDefault(); Rete.recap(r.dataset.nodo); }
+      if (r) { ev.preventDefault(); Rete.recap(r.dataset.nodo, r); }
     });
   }
   disegnaRisultati(v);
@@ -1657,7 +2153,7 @@ function disegnaRisultati(v) {
   const riga = x => {
     if (x.nodo) return `<button class="risultato" data-nodo="${x.nodo.id}"><i class="${x.k === "luoghi" ? "q " : ""}r-${ruoloDi(x.nodo)}"></i>
       <span><b>${esc(x.t)}</b><small>${esc(x.sotto.slice(0, 110))}</small></span></button>`;
-    if (x.suono) return `<button class="risultato" data-suono="${esc(x.suono)}"><span class="ic-suono" aria-hidden="true">♪</span><span><b>${esc(x.t)}</b><small>${esc(x.sotto)}</small></span></button>`;
+    if (x.suono) return `<button class="risultato" data-suono="${esc(x.suono)}"><span class="ic-suono ${x.tipo}" aria-hidden="true"></span><span><b>${esc(x.t)}</b><small>${esc(x.sotto)}</small></span></button>`;
     const sotto = (x.k === "documenti" || x.k === "scene") && !x.titolo.includes(q) ? estratto(x.piano, q) : esc(x.sotto);
     return `<a class="risultato" href="${x.href}"><span><b>${esc(x.t)}</b><small>${sotto}</small></span></a>`;
   };
@@ -1673,17 +2169,17 @@ function disegnaRisultati(v) {
 function documento(percorso, ancora) {
   const d = DATI.docs[percorso];
   const v = $("#v-doc");
-  if (!d) { v.innerHTML = `<div class="pagina"><p class="vuoto">Documento non trovato: ${esc(percorso)}</p></div>`; return; }
+  if (!d) { v.innerHTML = `<div class="pagina"><button class="indietro" type="button" onclick="history.back()">← Indietro</button><p class="vuoto">Documento non trovato: ${esc(percorso)}</p></div>`; v.dataset.p = ""; return; }
   if (v.dataset.p !== percorso) {
     const indice = d.toc.length > 3 ? `<details class="indice"><summary>Indice</summary><ol>${d.toc.map(([l, t, id]) =>
       `<li class="l${l}"><a href="${hashDoc(percorso, id)}">${esc(t)}</a></li>`).join("")}</ol></details>` : "";
-    v.innerHTML = `<div class="doc-testa"><div><button aria-label="Indietro" id="doc-indietro">←</button>
-      <div class="t"><b>${esc(d.t)}</b><small>${esc(percorso)}</small></div></div></div>
+    v.innerHTML = `<div class="doc-testa"><div><button aria-label="Indietro" id="doc-indietro">${ICONE.sinistra}</button>
+      <div class="t"><b>${esc(d.t)}</b><small>${esc(ETICHETTE[d.c] || d.c)}</small></div></div></div>
       <div class="pagina">${indice}${comandiFisarmonica()}<div class="md">${d.h}</div></div>`;
     v.dataset.p = percorso;
     fisarmonica($(".pagina > .md", v));
     collegaNomi($(".pagina > .md", v), Rete.nodoDiDoc(percorso));
-    $("#doc-indietro", v).addEventListener("click", () => history.length > 1 ? history.back() : (location.hash = "#cerca"));
+    $("#doc-indietro", v).addEventListener("click", () => (hashPrecedente ? history.back() : (location.hash = "#cerca")));
   }
   const bersaglio = ancora && document.getElementById(ancora);
   if (bersaglio) {
@@ -1697,9 +2193,12 @@ function documento(percorso, ancora) {
 /* ---------- Suoni e musica ---------- */
 // Ambienti ed effetti passano dalla Web Audio API (loop senza stacchi); la musica da un
 // elemento <audio> collegato allo stesso contesto, così il volume funziona anche su iPhone.
+// Ogni brano ricorda da dove è partito: dalla playlist passa al successivo, da una scena
+// finisce in silenzio, da un tasto torna alla musica della scena in corso.
 const Suoni = {
-  ctx: null, uscite: {}, buffer: {}, amb: null, mus: null, ripeti: false, filtro: "tutte",
-  vol: JSON.parse(localStorage.getItem("taccuino-volumi") || '{"amb":0.7,"fx":0.9,"mus":0.5}'),
+  ctx: null, uscite: {}, buffer: {}, amb: null, mus: null, fx: new Set(), turno: { amb: 0, mus: 0 },
+  ripeti: false, filtro: "tutte",
+  vol: (() => { try { return JSON.parse(localStorage.getItem("taccuino-volumi")) || null; } catch { return null; } })() || { amb: 0.7, fx: 0.9, mus: 0.5 },
 
   voci() {
     if (!this._voci) {
@@ -1725,44 +2224,48 @@ const Suoni = {
     if (this.ctx.state === "suspended") this.ctx.resume();
     return this.ctx;
   },
-  async decodifica(id) {
+  decodifica(id) {
     if (!this.buffer[id]) {
       this.buffer[id] = scarica(this.voce(id).f).then(buf => this.ctx.decodeAudioData(buf));
+      this.buffer[id].catch(() => { delete this.buffer[id]; }); // al prossimo tocco si riprova
     }
     return this.buffer[id];
   },
   carica(id, si) { document.querySelectorAll(`[data-suono="${CSS.escape(id)}"]`).forEach(el => el.classList.toggle("carica", si)); },
 
-  async premi(id) {
+  async premi(id, origine) {
     const v = this.voce(id);
     if (!v) return;
     this.contesto();
     try {
       if (v.k === "ambiente") await this.ambiente(id);
       else if (v.k === "effetto") await this.effetto(id);
-      else await this.musica(id);
+      else await this.musica(id, origine || "tasto");
     } catch (e) {
       this.carica(id, false);
-      alert("Non riesco a riprodurre questo suono: " + e.message);
+      avviso(`Non si carica «${v.t}». Controlla la rete.`, "Riprova", () => this.premi(id, origine));
     }
   },
+  sfuma(nodo, durata) {
+    const ora = this.ctx.currentTime;
+    nodo.g.gain.cancelScheduledValues(ora);
+    nodo.g.gain.setValueAtTime(nodo.g.gain.value, ora);
+    nodo.g.gain.linearRampToValueAtTime(0, ora + durata);
+  },
 
-  async ambiente(id) {
-    const ctx = this.ctx, ora = ctx.currentTime;
-    const vecchio = this.amb;
-    if (vecchio) {
-      vecchio.g.gain.cancelScheduledValues(ora);
-      vecchio.g.gain.setValueAtTime(vecchio.g.gain.value, ora);
-      vecchio.g.gain.linearRampToValueAtTime(0, ora + 1.5);
-      vecchio.src.stop(ora + 1.6);
-      this.amb = null;
-    }
-    if (vecchio && vecchio.id === id) { this.aggiorna(); return; } // secondo tocco: si ferma
+  // soloAvvio: dalla scena, che lo vuole acceso (un secondo tocco su un tasto lo spegne)
+  async ambiente(id, soloAvvio) {
+    if (this.amb && this.amb.id === id) { if (!soloAvvio) this.fermaAmbiente(); return; }
+    const turno = ++this.turno.amb;
     this.carica(id, true);
-    const b = await this.decodifica(id);
-    this.carica(id, false);
+    let b;
+    try { b = await this.decodifica(id); } finally { this.carica(id, false); }
+    if (turno !== this.turno.amb) return; // nel frattempo è stato chiesto altro
+    const ctx = this.ctx, vecchio = this.amb;
+    if (vecchio) { this.sfuma(vecchio, 1.5); vecchio.src.stop(ctx.currentTime + 1.6); }
     const src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = b; src.loop = true;
+    src.buffer = b;
+    src.loop = true;
     g.gain.value = 0;
     src.connect(g).connect(this.uscite.amb);
     src.start();
@@ -1770,67 +2273,101 @@ const Suoni = {
     this.amb = { id, src, g };
     this.aggiorna();
   },
+  fermaAmbiente() {
+    this.turno.amb++;
+    if (!this.amb) return;
+    const a = this.amb;
+    this.sfuma(a, 1);
+    a.src.stop(this.ctx.currentTime + 1.1);
+    this.amb = null;
+    this.aggiorna();
+  },
 
   async effetto(id) {
     this.carica(id, true);
-    const b = await this.decodifica(id);
-    this.carica(id, false);
+    let b;
+    try { b = await this.decodifica(id); } finally { this.carica(id, false); }
     const src = this.ctx.createBufferSource();
     src.buffer = b;
     src.connect(this.uscite.fx);
     const tasti = () => document.querySelectorAll(`[data-suono="${CSS.escape(id)}"]`);
     tasti().forEach(el => el.classList.add("attivo"));
-    src.onended = () => tasti().forEach(el => el.classList.remove("attivo"));
+    src.onended = () => {
+      this.fx.delete(src);
+      if (![...this.fx].some(x => x._id === id)) tasti().forEach(el => el.classList.remove("attivo"));
+      this.aggiorna();
+    };
+    src._id = id;
+    this.fx.add(src);
     src.start();
+    this.aggiorna();
+  },
+  fermaEffetti() {
+    for (const s of [...this.fx]) { try { s.stop(); } catch { /* già finito */ } }
+    this.fx.clear();
+    document.querySelectorAll(".effetto.attivo").forEach(el => el.classList.remove("attivo"));
+    this.aggiorna();
   },
 
-  async musica(id) {
+  // origine: "playlist", "scena" o "tasto"
+  async musica(id, origine = "tasto") {
     if (this.mus && this.mus.id === id) {
-      // Secondo tocco sullo stesso brano: pausa o ripresa
-      if (this.mus.el.paused) this.mus.el.play(); else this.mus.el.pause();
-      this.aggiorna();
+      if (origine === "scena") { this.mus.origine = "scena"; if (this.mus.el.paused) await this.mus.el.play(); return; }
+      this.pausa();
       return;
     }
-    this.fermaMusica(.8);
+    const turno = ++this.turno.mus;
     this.carica(id, true);
     const v = this.voce(id);
-    const url = URL.createObjectURL(new Blob([await scarica(v.f)], { type: v.mime }));
-    this.carica(id, false);
+    let buf;
+    try { buf = await scarica(v.f); } finally { this.carica(id, false); }
+    if (turno !== this.turno.mus) return;
+    this.chiudiMusica(.8);
+    const url = URL.createObjectURL(new Blob([buf], { type: v.mime }));
     const el = new Audio(url);
     el.loop = this.ripeti || v.loop;
     const g = this.ctx.createGain();
     g.gain.value = 0;
     this.ctx.createMediaElementSource(el).connect(g).connect(this.uscite.mus);
     g.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 1);
-    el.addEventListener("ended", () => this.prossimo(1));
+    el.addEventListener("ended", () => this.finito(el));
     el.addEventListener("play", () => this.aggiorna());
     el.addEventListener("pause", () => this.aggiorna());
-    this.mus = { id, el, g, url };
-    await el.play();
+    this.mus = { id, el, g, url, origine };
+    // Se il browser non parte (o non risponde), non si resta in "carico" per sempre
+    const avvio = el.play();
+    avvio.catch(() => { if (this.mus && this.mus.el === el) this.fermaMusica(.1); });
+    await Promise.race([avvio, new Promise(r => setTimeout(r, 2500))]);
     this.aggiorna();
   },
-  fermaMusica(dissolvenza) {
+  finito(el) {
+    if (!this.mus || this.mus.el !== el) return;
+    if (this.mus.origine === "playlist") { this.prossimo(1); return; }
+    const sc = Regia.attuale();
+    if (this.mus.origine === "tasto" && sc && sc.s.mus && sc.s.mus !== this.mus.id) {
+      this.musica(sc.s.mus, "scena").catch(() => this.fermaMusica(.3));
+      return;
+    }
+    this.fermaMusica(.3);
+  },
+  pausa() {
+    if (!this.mus) return;
+    if (this.mus.el.paused) this.mus.el.play().catch(() => {}); else this.mus.el.pause();
+    this.aggiorna();
+  },
+  chiudiMusica(dissolvenza) {
     const m = this.mus;
     if (!m) return;
     this.mus = null;
-    const ora = this.ctx.currentTime;
-    m.g.gain.cancelScheduledValues(ora);
-    m.g.gain.setValueAtTime(m.g.gain.value, ora);
-    m.g.gain.linearRampToValueAtTime(0, ora + (dissolvenza || .3));
+    this.sfuma(m, dissolvenza || .3);
     setTimeout(() => { m.el.pause(); URL.revokeObjectURL(m.url); }, ((dissolvenza || .3) + .1) * 1000);
+  },
+  fermaMusica(dissolvenza) {
+    this.turno.mus++;
+    this.chiudiMusica(dissolvenza);
     this.aggiorna();
   },
-  fermaAmbiente() {
-    if (!this.amb) return;
-    const a = this.amb, ora = this.ctx.currentTime;
-    a.g.gain.cancelScheduledValues(ora);
-    a.g.gain.setValueAtTime(a.g.gain.value, ora);
-    a.g.gain.linearRampToValueAtTime(0, ora + 1);
-    a.src.stop(ora + 1.1);
-    this.amb = null;
-    this.aggiorna();
-  },
-  fermaTutto() { this.fermaAmbiente(); this.fermaMusica(.5); },
+  fermaTutto() { this.fermaAmbiente(); this.fermaMusica(.5); this.fermaEffetti(); },
   scaletta() {
     const n = this.filtro === "tutte" ? null : +this.filtro;
     return this.voci().filter(x => x.k === "musica" && (n === null || x.s.includes(n) || !x.s.length));
@@ -1840,28 +2377,29 @@ const Suoni = {
     if (!lista.length) return;
     const i = this.mus ? lista.findIndex(x => x.id === this.mus.id) : -1;
     const dopo = lista[(i + passo + lista.length) % lista.length];
-    if (this.mus && dopo.id === this.mus.id) { this.mus.el.currentTime = 0; this.mus.el.play(); return; }
-    this.musica(dopo.id);
+    if (this.mus && dopo.id === this.mus.id) { this.mus.el.currentTime = 0; this.mus.el.play().catch(() => {}); return; }
+    this.musica(dopo.id, "playlist").catch(() => avviso(`Non si carica «${dopo.t}».`, "Riprova", () => this.prossimo(0)));
   },
   volume(k, valore) {
     this.vol[k] = valore;
     localStorage.setItem("taccuino-volumi", JSON.stringify(this.vol));
     if (this.ctx) this.uscite[k].gain.setTargetAtTime(valore, this.ctx.currentTime, .05);
+    document.querySelectorAll(`[data-vol="${k}"]`).forEach(r => { if (+r.value !== valore) r.value = valore; });
+  },
+  volumiHtml(pre) {
+    return `<div class="volumi">${[["amb", "Ambiente"], ["fx", "Effetti"], ["mus", "Musica"]].map(([k, t]) =>
+      `<label for="${pre}-vol-${k}">${t}</label><input id="${pre}-vol-${k}" type="range" min="0" max="1" step=".05" value="${this.vol[k]}" data-vol="${k}">`).join("")}</div>`;
   },
 
   /* Interfaccia */
   tasti(voci, livello = "h3") {
-    const tasto = x => {
-      const ic = x.k === "ambiente" ? "↻" : x.k === "effetto" ? "▸" : "♪";
-      return `<button class="tasto ${x.k}" data-suono="${esc(x.id)}"><i>${ic}</i><b>${esc(x.t)}</b><small>${esc(x.dove || x.tipo || "")}</small></button>`;
-    };
+    const tasto = x => `<button class="tasto ${x.k}" data-suono="${esc(x.id)}"><span class="tipo" aria-hidden="true"></span><b>${esc(x.t)}</b><small>${esc(x.dove || x.tipo || "")}</small></button>`;
     const gruppi = [["ambiente", "Ambienti, in loop"], ["effetto", "Effetti"], ["musica", "Musica"]];
     return gruppi.map(([k, t]) => {
       const lista = voci.filter(x => x.k === k);
-      return lista.length ? `<${livello} class="gruppo" style="margin:.8rem 0 .4rem">${t}</${livello}><div class="tasti">${lista.map(tasto).join("")}</div>` : "";
+      return lista.length ? `<${livello} class="gruppo">${t}</${livello}><div class="tasti">${lista.map(tasto).join("")}</div>` : "";
     }).join("");
   },
-  aggancia(radice) { this.segna(radice); },
   segna(radice) {
     (radice || document).querySelectorAll("[data-suono]").forEach(el => {
       const id = el.dataset.suono, v = this.voce(id);
@@ -1872,51 +2410,41 @@ const Suoni = {
   },
   aggiorna() {
     this.segna();
-    const l = $("#lettore");
-    const pezzi = [];
-    if (this.amb) pezzi.push(`<div class="pezzo"><span>↻ ${esc(this.voce(this.amb.id).t)}</span><button data-ferma="amb" aria-label="Ferma">■</button></div>`);
-    if (this.mus) pezzi.push(`<div class="pezzo"><span>♪ ${esc(this.voce(this.mus.id).t)}</span>
-      <button data-pausa aria-label="Pausa">${this.mus.el.paused ? "▶" : "❚❚"}</button><button data-ferma="mus" aria-label="Ferma">■</button></div>`);
-    const sc = Regia.attuale();
-    if (sc) pezzi.unshift(`<div class="pezzo scena-pezzo"><a href="#s/${sc.dir}::${sc.s.id}">Sc. ${sc.s.n} · ${esc(sc.s.t)}</a>${sc.dopo ? `<button data-scena-avanti aria-label="Scena successiva: ${esc(sc.dopo.t)}">⏭</button>` : ""}</div>`);
-    l.hidden = !pezzi.length;
-    document.body.classList.toggle("suona", !!pezzi.length);
-    l.innerHTML = pezzi.join("") + `<a href="#suoni">Suoni</a>`;
+    Lettore.disegna();
+    PannelloAudio.righe();
     const v = $("#v-suoni");
-    if (!v.hidden && v.dataset.pronta) { this.disegnaBrani(); if (this._scenaVista !== JSON.stringify(sc && [sc.dir, sc.s.id])) { this._scenaVista = JSON.stringify(sc && [sc.dir, sc.s.id]); this.disegna(); } }
+    if (!v.hidden && v.dataset.pronta) {
+      this.disegnaBrani();
+      const sc = Regia.segnata(), chiave = JSON.stringify(sc && [sc.dir, sc.s.id, Regia.attiva]);
+      if (this._scenaVista !== chiave) { this._scenaVista = chiave; this.disegna(); }
+    }
   },
 
   vista() {
     const v = $("#v-suoni");
     const sessioni = DATI.sessioni.map(s => s.n);
     v.innerHTML = `<div class="pagina"><h1 class="titolo">Suoni e musica</h1>
-      <p class="sotto">Un ambiente alla volta, in loop, con dissolvenza. Gli effetti si sovrappongono. Su iPhone, se non senti niente, controlla il volume e il tasto silenzioso.</p>
-      <div class="comandi"><button class="stop" data-azione="stop">■ Ferma tutto</button></div>
-      <div class="volumi">
-        <label for="vol-amb">Ambiente</label><input id="vol-amb" type="range" min="0" max="1" step=".05" value="${this.vol.amb}" data-vol="amb">
-        <label for="vol-fx">Effetti</label><input id="vol-fx" type="range" min="0" max="1" step=".05" value="${this.vol.fx}" data-vol="fx">
-        <label for="vol-mus">Musica</label><input id="vol-mus" type="range" min="0" max="1" step=".05" value="${this.vol.mus}" data-vol="mus">
-      </div>
-      <div class="rete-barra" style="border:0;padding:.2rem 0;background:none"><div class="filtri" id="suoni-filtri">
-        <button data-f="tutte">Tutte</button>${sessioni.map(n => `<button data-f="${n}">Sessione ${n}</button>`).join("")}</div></div>
+      <p class="sotto">Un ambiente alla volta, in loop; gli effetti si sovrappongono. Su iPhone controlla il tasto silenzioso.</p>
+      <div class="comandi"><button class="stop" data-ferma="tutto">${ICONE.stop}Ferma tutto</button></div>
+      ${this.volumiHtml("s")}
+      <div class="filtri filtri-suoni" id="suoni-filtri" role="group" aria-label="Sessione">
+        <button data-f="tutte">Tutte</button>${sessioni.map(n => `<button data-f="${n}">Sessione ${n}</button>`).join("")}</div>
       <div id="suoni-scene"></div>
       <div id="suoni-tasti"></div>
-      <h2 class="gruppo" style="margin:1.2rem 0 .3rem">Playlist</h2>
-      <div class="comandi"><button data-azione="indietro">⏮</button><button data-azione="pausa">⏯</button><button data-azione="avanti">⏭</button>
-        <button data-azione="ripeti" aria-pressed="${this.ripeti}">Ripeti ogni brano</button></div>
-      <p class="sotto">I brani "loop" si ripetono da soli; gli altri passano al successivo.</p>
+      <h2 class="gruppo">Playlist</h2>
+      <div class="comandi" id="playlist-comandi"><button data-azione="indietro">${ICONE.indietro}<span>Precedente</span></button>
+        <button data-azione="pausa" id="pl-pausa"></button><button data-azione="avanti">${ICONE.avanti}<span>Successivo</span></button>
+        <button data-azione="ripeti" aria-pressed="${this.ripeti}">${ICONE.ripeti}<span>Ripeti il brano</span></button></div>
       <div id="suoni-brani"></div></div>`;
     v.dataset.pronta = "1";
-    v.querySelectorAll("[data-vol]").forEach(r => r.addEventListener("input", () => this.volume(r.dataset.vol, +r.value)));
     v.querySelectorAll("#suoni-filtri button").forEach(b => b.addEventListener("click", () => { this.filtro = b.dataset.f; this.disegna(); }));
-    v.querySelector(".comandi").addEventListener("click", ev => { if (ev.target.closest("[data-azione=stop]")) this.fermaTutto(); });
-    v.querySelectorAll(".comandi")[1].addEventListener("click", ev => {
+    $("#playlist-comandi", v).addEventListener("click", ev => {
       const a = ev.target.closest("[data-azione]");
       if (!a) return;
       this.contesto();
       if (a.dataset.azione === "indietro") this.prossimo(-1);
       if (a.dataset.azione === "avanti") this.prossimo(1);
-      if (a.dataset.azione === "pausa") { if (this.mus) this.musica(this.mus.id); else this.prossimo(1); }
+      if (a.dataset.azione === "pausa") { if (this.mus) this.pausa(); else this.prossimo(1); }
       if (a.dataset.azione === "ripeti") {
         this.ripeti = !this.ripeti;
         a.setAttribute("aria-pressed", String(this.ripeti));
@@ -1931,33 +2459,114 @@ const Suoni = {
     const voci = this.voci().filter(x => x.k !== "musica" && (n === null || x.s.includes(n) || !x.s.length));
     $("#suoni-tasti").innerHTML = this.tasti(voci, "h2") || `<p class="vuoto">Nessun suono per questa sessione.</p>`;
     // Le scene della sessione scelta (o dell'ultima con la sceneggiatura): un tocco e c'è l'atmosfera
-    const conScene = DATI.sessioni.filter(s => s.scene);
+    const conScene = DATI.sessioni.filter(s => Regia.elenco(s).length);
     const s = conScene.find(x => x.n === n) || (n === null ? conScene[conScene.length - 1] : null);
-    const corrente = JSON.parse(localStorage.getItem("taccuino-scena") || "null");
-    $("#suoni-scene").innerHTML = s ? `<h2 class="gruppo">Scene · ${esc(s.t.split(/ [–-] /)[0])}</h2><div class="pila lista-scene">${Regia.elenco(s).map(sc => `
-      <div class="riga-scena${corrente && corrente.dir === s.dir && corrente.id === sc.id ? " in-corso" : ""}">
-        <button class="avvia tondo" data-avvia="${sc.id}" data-dir="${s.dir}" aria-label="Avvia la scena ${sc.n}: ${esc(sc.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button>
-        <a href="#s/${s.dir}::${sc.id}"><b><span class="sc-n">${sc.n}</span> ${esc(sc.t)}</b><small>${Regia.riassuntoAudio(sc) || "nessun suono"}</small></a></div>`).join("")}</div>` : "";
+    const corrente = Regia.salvata();
+    $("#suoni-scene").innerHTML = s ? `<h2 class="gruppo">Scene · ${esc(s.t.split(/ [–-] /)[0])}</h2><div class="pila lista-scene">${Regia.elenco(s).map(sc => {
+      const su = corrente && corrente.dir === s.dir && corrente.id === sc.id;
+      return `<div class="riga-scena${su ? " in-corso" : ""}">
+        <button class="avvia tondo" data-avvia="${sc.id}" data-dir="${s.dir}" aria-label="Avvia la scena ${sc.n}: ${esc(sc.t)}">${ICONE.play}</button>
+        <a href="#s/${s.dir}::${sc.id}"><b><span class="sc-n">${sc.n}</span> ${esc(sc.t)}${su ? ` <span class="sc-corso">${Regia.attiva ? "In corso" : "Da riprendere"}</span>` : ""}</b><small>${Regia.riassuntoAudio(sc) || "nessun suono"}</small></a></div>`;
+    }).join("")}</div>` : "";
     this.disegnaBrani();
   },
   disegnaBrani() {
     const lista = this.scaletta();
     const durata = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
     $("#suoni-brani").innerHTML = lista.map(x => {
-      const attivo = this.mus && this.mus.id === x.id;
-      return `<button class="brano${attivo ? " attivo" : ""}" data-suono="${esc(x.id)}"><span class="ic">${attivo && !this.mus.el.paused ? "❚❚" : "▶"}</span>
+      const attivo = this.mus && this.mus.id === x.id, suona = attivo && !this.mus.el.paused;
+      return `<button class="brano${attivo ? " attivo" : ""}" data-suono="${esc(x.id)}"><span class="ic-brano">${suona ? ICONE.pausa : ICONE.play}</span>
         <span><b>${esc(x.t)}</b><small>${esc([x.tipo, durata(x.durata), x.dove].filter(Boolean).join(" · "))}</small></span></button>`;
     }).join("") || `<p class="vuoto">Nessun brano: mettili in audio/musica/ e ripubblica.</p>`;
+    const p = $("#pl-pausa");
+    if (p) p.innerHTML = this.mus && !this.mus.el.paused ? `${ICONE.pausa}<span>Pausa</span>` : `${ICONE.play}<span>${this.mus ? "Riprendi" : "Suona"}</span>`;
     this.segna();
   },
 };
-// Un solo gestore per tutti i tasti dei suoni, in qualunque vista
+
+/* Il lettore in basso: la scena in corso con Avanti, oppure ciò che suona; e il pulsante Audio */
+const Lettore = {
+  disegna() {
+    const l = $("#lettore");
+    const sc = Regia.attuale(), daRiprendere = !sc && Regia.segnata();
+    const suona = !!(Suoni.amb || (Suoni.mus && !Suoni.mus.el.paused) || Suoni.fx.size);
+    const qualcosa = !!(Suoni.amb || Suoni.mus || Suoni.fx.size);
+    let html = "";
+    if (sc) {
+      html = `<button class="l-scena" data-mostra-scena><span class="sc-num">${sc.s.n}</span><span class="l-testo"><small>Scena in corso</small><b>${esc(sc.s.t)}</b></span></button>
+        ${sc.dopo ? `<button class="l-avanti" data-scena-avanti aria-label="Avanti: avvia la scena ${sc.dopo.n}, ${esc(sc.dopo.t)}">${ICONE.avanti}<span>Avanti</span></button>` : ""}`;
+    } else if (daRiprendere && !qualcosa) {
+      html = `<button class="l-scena" data-riprendi>${ICONE.riprova}<span class="l-testo"><small>Riprendi la scena</small><b>${daRiprendere.s.n} · ${esc(daRiprendere.s.t)}</b></span></button>
+        <button class="l-icona" data-dimentica-scena aria-label="Non riprendere la scena">${ICONE.x}</button>`;
+    } else if (qualcosa) {
+      const [tipo, nome] = Suoni.mus ? [Suoni.mus.el.paused ? "Musica in pausa" : "Musica", Suoni.voce(Suoni.mus.id).t]
+        : Suoni.amb ? ["Ambiente", Suoni.voce(Suoni.amb.id).t] : ["Effetti", `${Suoni.fx.size} in corso`];
+      html = `<button class="l-scena" data-apri-audio><span class="l-testo"><small>${tipo}</small><b>${esc(nome)}</b></span></button>`;
+    }
+    if (sc || qualcosa) html += `<button class="l-audio${suona ? " suona" : ""}" data-apri-audio aria-label="Audio: cosa suona e volumi">${ICONE.audio}<span>Audio</span></button>`;
+    if (l._html !== html) { l.innerHTML = html; l._html = html; }
+    l.hidden = !html;
+    document.body.classList.toggle("suona", !!html);
+    aggiornaRitorno();
+  },
+};
+
+/* Il pannello Audio: cosa suona, con pausa e stop per ognuno, Ferma tutto e i volumi */
+const PannelloAudio = {
+  apri() {
+    const p = $("#audio");
+    Rete.chiudiFoglio(true);
+    this.prima = document.activeElement;
+    p.innerHTML = `<div class="dentro"><div class="a-testa"><h2 id="audio-titolo">Audio</h2><button class="chiudi" aria-label="Chiudi">${ICONE.x}</button></div>
+      <div class="a-righe"></div>
+      <button class="ferma-tutto" data-ferma="tutto">${ICONE.stop}Ferma tutto</button>
+      ${Suoni.volumiHtml("p")}
+      <a class="vai" href="#suoni">Tutti i suoni e la playlist →</a></div>`;
+    p.hidden = false;
+    $(".chiudi", p).addEventListener("click", () => this.chiudi());
+    $("a.vai", p).addEventListener("click", () => this.chiudi(true));
+    Velo.mostra(() => this.chiudi());
+    this.righe();
+    $(".chiudi", p).focus();
+  },
+  chiudi(senzaFuoco) {
+    const p = $("#audio");
+    if (p.hidden) return;
+    p.hidden = true;
+    Velo.nascondi();
+    if (!senzaFuoco && this.prima && this.prima.isConnected) this.prima.focus({ preventScroll: true });
+  },
+  righe() {
+    const p = $("#audio");
+    if (p.hidden) return;
+    const riga = (tipo, nome, comandi) => `<div class="a-riga"><span class="a-nome"><small>${tipo}</small><b>${esc(nome)}</b></span><span class="a-comandi">${comandi}</span></div>`;
+    const ferma = k => `<button data-ferma="${k}">${ICONE.stop}<span>Ferma</span></button>`;
+    const righe = [];
+    if (Suoni.amb) righe.push(riga("Ambiente", Suoni.voce(Suoni.amb.id).t, ferma("amb")));
+    if (Suoni.mus) righe.push(riga(Suoni.mus.el.paused ? "Musica in pausa" : "Musica", Suoni.voce(Suoni.mus.id).t,
+      `<button data-pausa>${Suoni.mus.el.paused ? `${ICONE.play}<span>Riprendi</span>` : `${ICONE.pausa}<span>Pausa</span>`}</button>${ferma("mus")}`));
+    if (Suoni.fx.size) righe.push(riga("Effetti", `${Suoni.fx.size} in corso`, ferma("fx")));
+    $(".a-righe", p).innerHTML = righe.join("") || `<p class="vuoto">Non suona niente.</p>`;
+    $(".ferma-tutto", p).disabled = !righe.length;
+  },
+};
+// Un solo gestore per tutti i comandi dei suoni, in qualunque vista
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-suono]");
-  if (t) { Suoni.premi(t.dataset.suono); return; }
-  const f = ev.target.closest("#lettore [data-ferma]");
-  if (f) { if (f.dataset.ferma === "amb") Suoni.fermaAmbiente(); else Suoni.fermaMusica(.5); return; }
-  if (ev.target.closest("#lettore [data-pausa]") && Suoni.mus) Suoni.musica(Suoni.mus.id);
+  if (t) { Suoni.premi(t.dataset.suono, t.closest(".brano") ? "playlist" : "tasto"); return; }
+  const f = ev.target.closest("[data-ferma]");
+  if (f) {
+    const k = f.dataset.ferma;
+    if (k === "amb") Suoni.fermaAmbiente(); else if (k === "mus") Suoni.fermaMusica(.5);
+    else if (k === "fx") Suoni.fermaEffetti(); else Suoni.fermaTutto();
+    return;
+  }
+  if (ev.target.closest("[data-pausa]")) { Suoni.pausa(); return; }
+  if (ev.target.closest("[data-apri-audio]")) PannelloAudio.apri();
+});
+document.addEventListener("input", ev => {
+  const r = ev.target.closest("[data-vol]");
+  if (r) Suoni.volume(r.dataset.vol, +r.value);
 });
 
 /* ---------- Rete ---------- */
@@ -1965,6 +2574,7 @@ document.addEventListener("click", ev => {
 const COLORI = { alleato: "var(--c-alleato)", neutrale: "var(--c-neutrale)", ostile: "var(--c-ostile)", antagonista: "var(--c-antag)" };
 const COLORE_PG = "var(--c-pg)", COLORE_LUOGO = "var(--c-luogo)";
 const ruoloDi = n => n.tipo === "pg" ? "pg" : n.tipo === "luogo" ? "luogo" : (n.ruolo || "neutrale");
+const tipoDi = n => n.tipo === "luogo" ? "luogo" : n.tipo === "pg" ? "PG" : n.tipo === "fuori" ? "fuori scena" : "NPC";
 const ZONE_ORIZZ = { bg: [-430, 30], strada: [0, 170], hm: [430, 20], gruppo: [0, -250], fuori: [0, -470] };
 // Telefono in verticale: la città in alto, la strada in mezzo, il villaggio in basso, il gruppo a lato
 const ZONE_VERT = { bg: [0, -440], strada: [-150, 20], hm: [0, 430], gruppo: [190, -60], fuori: [330, -330] };
@@ -1988,9 +2598,10 @@ const Rete = {
   },
 
   /* Il riepilogo di un nodo da qualunque vista (sessioni, documenti): senza la rete */
-  recap(id) {
+  recap(id, da) {
     this.prepara();
     if (!this.nodi[id]) return false;
+    if (!$("#foglio").classList.contains("aperto")) this.primaFoglio = da || document.activeElement;
     this.foglio(id, true);
     return true;
   },
@@ -2029,6 +2640,10 @@ const Rete = {
     for (const n of R.nodi) {
       const g = document.createElementNS(NS, "g");
       g.setAttribute("class", `nodo ${n.tipo === "luogo" ? "luogo" : n.tipo}${n.hub ? " hub" : ""}`);
+      // Anche da tastiera: Tab fino al nodo, Invio per sceglierlo
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", `${n.nome}, ${tipoDi(n)}`);
       g.dataset.id = n.id;
       let forma;
       const foto = n.immagine;
@@ -2052,12 +2667,7 @@ const Rete = {
       g.innerHTML = `<circle r="22" fill="transparent"/>${forma}<text y="${n.raggio + 14}">${esc(n.etichetta || n.nome)}</text>`;
       n.el = g;
       $(".nodi", this.svg).appendChild(g);
-      if (foto) {
-        const im = DATI.imgs[foto];
-        scarica(im.fm || im.f).then(buf => {
-          $("image.mini", g).setAttribute("href", URL.createObjectURL(new Blob([buf], { type: "image/jpeg" })));
-        }).catch(() => {});
-      }
+      if (foto) urlImmagine(foto, true).then(u => { $("image.mini", g).setAttribute("href", u); }).catch(() => {});
     }
     this.eventi();
   },
@@ -2071,7 +2681,7 @@ const Rete = {
   },
   arcoVisibile(a) {
     if (!this.nodi[a.da].vis || !this.nodi[a.a].vis) return false;
-    if (a.segreto && (!this.segreti || Imposta.v.segreti === "nascondi")) return false;
+    if (a.segreto && !this.segreti) return false;
     if (this.filtroS !== "tutte" && a.s) {
       const s = +this.filtroS;
       return a.s.some(x => (s === 2 ? x >= 2 : x === s));
@@ -2198,7 +2808,7 @@ const Rete = {
   },
 
   vicini(id, tutti) {
-    return this.archi.filter(a => (tutti ? !a.segreto || (this.segreti && Imposta.v.segreti !== "nascondi") : a.vis) && (a.da === id || a.a === id))
+    return this.archi.filter(a => (tutti ? !a.segreto || this.segreti : a.vis) && (a.da === id || a.a === id))
       .map(a => ({ arco: a, altro: a.da === id ? a.a : a.da }));
   },
   evidenzia() {
@@ -2241,9 +2851,18 @@ const Rete = {
   },
   deseleziona() {
     this.scelto = null;
-    this.evidenzia();
+    if (this.pronto) this.evidenzia();
     $("#foglio").classList.remove("aperto");
     if (location.hash.startsWith("#rete/")) history.replaceState(null, "", "#rete");
+  },
+  // Chiude il foglio: nella rete toglie anche la scelta; fuori, toglie il velo e rende il fuoco
+  chiudiFoglio(senzaFuoco) {
+    const f = $("#foglio");
+    if (!f.classList.contains("aperto")) return;
+    f.style.transform = "";
+    if (this.fuoriRete) { f.classList.remove("aperto"); Velo.nascondi(); } else this.deseleziona();
+    if (!senzaFuoco && this.primaFoglio && this.primaFoglio.isConnected) this.primaFoglio.focus({ preventScroll: true });
+    this.primaFoglio = null;
   },
 
   foglio(id, fuoriRete) {
@@ -2266,7 +2885,7 @@ const Rete = {
       testo = `<p>${[pg.intest.Specie, pg.intest.Background, pg.intest.Allineamento].filter(Boolean).join(" · ")}</p>`;
     } else {
       const sess = n.s.length ? n.s.map(s => `<span class="et s">Sessione ${s === 2 ? "2+" : s}</span>`).join("") : `<span class="et">fuori scena</span>`;
-      corpo = `<div class="etichette">${sess}<span class="et l">${n.tipo === "luogo" ? "luogo" : n.tipo === "pg" ? "PG" : "background"}</span></div>`;
+      corpo = `<div class="etichette">${sess}<span class="et l">${tipoDi(n)}</span></div>`;
       testo = n.r ? `<p>${esc(n.r)}</p>` : "";
     }
     const azioni = [];
@@ -2290,15 +2909,19 @@ const Rete = {
     const persone = vicini.filter(v => this.nodi[v.altro].tipo !== "luogo").map(riga).join("");
     const luoghi = vicini.filter(v => this.nodi[v.altro].tipo === "luogo").map(riga).join("");
     const f = $("#foglio");
-    f.innerHTML = `<div class="dentro"><div class="maniglia"></div>
+    f.innerHTML = `<div class="dentro"><div class="maniglia" aria-hidden="true"></div>
       <div class="testa">${n.immagine ? `<img class="foto${n.tipo === "luogo" ? " quadra" : ""}" data-img="${esc(n.immagine)}" data-mini alt="${esc(DATI.imgs[n.immagine].t)}">` : ""}
-        <h2>${esc(n.nome)}</h2><button class="chiudi" aria-label="Chiudi">×</button></div>
+        <h2 id="foglio-titolo" tabindex="-1">${esc(n.nome)}</h2><button class="chiudi" aria-label="Chiudi">${ICONE.x}</button></div>
       ${corpo}${azioni.length ? `<div class="azioni">${azioni.join("")}</div>` : ""}${testo}
       ${persone ? `<h3>Persone collegate</h3>${persone}` : ""}${luoghi ? `<h3>Luoghi</h3>${luoghi}` : ""}</div>`;
     f.scrollTop = 0;
+    f.style.transform = "";
     f.classList.add("aperto");
+    f.setAttribute("aria-modal", String(this.fuoriRete));
+    if (this.fuoriRete) Velo.mostra(() => this.chiudiFoglio()); else Velo.nascondi();
     f.querySelectorAll(".dentro > p, .dentro > .stato").forEach(p => { if (p.textContent.length > 220) p.classList.add("lungo"); });
     caricaImmagini(f);
+    $("#foglio-titolo", f).focus({ preventScroll: true });
   },
 
   aggiornaBottoni() {
@@ -2330,7 +2953,7 @@ const Rete = {
       const tutti = Object.values(this.nodi).filter(n => !(n.tipo === "fuori" && !this.fuori) && (n.vis || n.tipo !== "luogo" || this.luoghi));
       const trovati = tutti.filter(n => norm(n.nome + " " + (n.etichetta || "")).includes(q))
         .sort((a, b) => norm(a.nome).startsWith(q) ? -1 : norm(b.nome).startsWith(q) ? 1 : 0).slice(0, 6);
-      sugg.innerHTML = trovati.length ? trovati.map(n => `<button role="option" data-sugg="${n.id}"><i class="${n.tipo === "luogo" ? "q " : ""}r-${ruoloDi(n)}"></i>${esc(n.nome)}<small>${n.tipo === "luogo" ? "luogo" : n.tipo === "pg" ? "PG" : n.tipo === "fuori" ? "background" : "NPC"}</small></button>`).join("")
+      sugg.innerHTML = trovati.length ? trovati.map(n => `<button role="option" data-sugg="${n.id}"><i class="${n.tipo === "luogo" ? "q " : ""}r-${ruoloDi(n)}"></i>${esc(n.nome)}<small>${tipoDi(n)}</small></button>`).join("")
         : `<p>Nessun risultato</p>`;
       sugg.hidden = false;
     };
@@ -2350,20 +2973,49 @@ const Rete = {
       campo.blur();
     });
     campo.addEventListener("blur", () => setTimeout(() => { sugg.hidden = true; }, 150));
-    $("#foglio").addEventListener("click", ev => {
+    const f = $("#foglio");
+    f.addEventListener("click", ev => {
       const lungo = ev.target.closest(".lungo");
       if (lungo) { lungo.classList.toggle("tutto"); return; }
-      if (ev.target.closest(".chiudi")) { if (this.fuoriRete) $("#foglio").classList.remove("aperto"); else this.deseleziona(); return; }
+      if (ev.target.closest(".chiudi")) { this.chiudiFoglio(); return; }
       const v = ev.target.closest("[data-vai]");
-      if (v) { if (this.fuoriRete) this.foglio(v.dataset.vai, true); else this.seleziona(v.dataset.vai, true); }
+      if (v) { if (this.fuoriRete) this.foglio(v.dataset.vai, true); else this.seleziona(v.dataset.vai, true); return; }
+      // Dal foglio a un'altra vista: il foglio si chiude da sé (mostra), senza rendere il fuoco
+      if (ev.target.closest("a[href]")) this.primaFoglio = null;
     });
+    // Trascinare in giù la maniglia (o la testa) chiude il foglio
+    let tiro = null;
+    f.addEventListener("pointerdown", ev => {
+      if (!ev.target.closest(".maniglia, .testa") || ev.target.closest("button, img")) return;
+      tiro = { y: ev.clientY, id: ev.pointerId };
+      try { f.setPointerCapture(ev.pointerId); } catch { /* il dito è già andato via */ }
+    });
+    f.addEventListener("pointermove", ev => {
+      if (!tiro || ev.pointerId !== tiro.id) return;
+      const dy = Math.max(0, ev.clientY - tiro.y);
+      f.style.transition = "none";
+      f.style.transform = `translateY(${dy}px)`;
+    });
+    const lascia = ev => {
+      if (!tiro || ev.pointerId !== tiro.id) return;
+      const dy = ev.clientY - tiro.y;
+      tiro = null;
+      f.style.transition = "";
+      if (dy > 70) this.chiudiFoglio(); else f.style.transform = "";
+    };
+    f.addEventListener("pointerup", lascia);
+    f.addEventListener("pointercancel", lascia);
 
     // Trascinare per spostarsi, due dita per lo zoom, tocco per scegliere
     const dita = new Map();
     let inizio = null, pizzico = null;
-    const svg = this.svg;
-    svg.addEventListener("pointerdown", ev => {
-      svg.setPointerCapture(ev.pointerId);
+    const svgEl = this.svg;
+    svgEl.addEventListener("keydown", ev => {
+      const g = ev.target.closest(".nodo");
+      if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); this.seleziona(g.dataset.id, true); }
+    });
+    svgEl.addEventListener("pointerdown", ev => {
+      svgEl.setPointerCapture(ev.pointerId);
       dita.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       if (dita.size === 1) inizio = { x: ev.clientX, y: ev.clientY, tx: this.tx, ty: this.ty, mosso: false, nodo: ev.target.closest(".nodo") };
       if (dita.size === 2) {
@@ -2372,10 +3024,10 @@ const Rete = {
         if (inizio) inizio.mosso = true;
       }
     });
-    svg.addEventListener("pointermove", ev => {
+    svgEl.addEventListener("pointermove", ev => {
       if (!dita.has(ev.pointerId)) return;
       dita.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      const box = svg.getBoundingClientRect();
+      const box = svgEl.getBoundingClientRect();
       if (dita.size === 2 && pizzico) {
         const [a, b] = [...dita.values()];
         const k = Math.max(.2, Math.min(4, pizzico.k * Math.hypot(a.x - b.x, a.y - b.y) / pizzico.d));
@@ -2406,11 +3058,11 @@ const Rete = {
         inizio = { x: p.x, y: p.y, tx: this.tx, ty: this.ty, mosso: true, nodo: null };
       }
     };
-    svg.addEventListener("pointerup", fine);
-    svg.addEventListener("pointercancel", fine);
-    svg.addEventListener("wheel", ev => {
+    svgEl.addEventListener("pointerup", fine);
+    svgEl.addEventListener("pointercancel", fine);
+    svgEl.addEventListener("wheel", ev => {
       ev.preventDefault();
-      const box = svg.getBoundingClientRect();
+      const box = svgEl.getBoundingClientRect();
       this.zoom(ev.deltaY < 0 ? 1.12 : 1 / 1.12, ev.clientX - box.left, ev.clientY - box.top);
     }, { passive: false });
     window.addEventListener("resize", () => {
@@ -2433,16 +3085,33 @@ const Rete = {
 
 /* ---------- Navigazione ---------- */
 const posizioni = {};
-let hashCorrente = null;
+let hashCorrente = null, hashPrecedente = null;
+// La pagina di sessione da cui si è arrivati a una scheda o a un documento: per tornarci
+let ritorno = null;
+function aggiornaRitorno() {
+  const r = $("#ritorno");
+  const vista = document.querySelector(".vista:not([hidden])");
+  // Con una scena in corso il lettore porta già alla sessione
+  r.hidden = !ritorno || !vista || !/^v-(npc|pg|doc)$/.test(vista.id) || !!Regia.attuale();
+  if (ritorno) r.href = ritorno;
+}
+$("#ritorno").addEventListener("click", ev => {
+  ev.preventDefault();
+  vai.torna = true; // si torna alla posizione di prima, non all'inizio della scena
+  location.hash = ritorno;
+});
 function mostra(nome) {
   document.querySelectorAll(".vista").forEach(s => { s.hidden = s.id !== "v-" + nome; });
-  $("#foglio").classList.remove("aperto");
+  if (Rete.fuoriRete || nome !== "rete") { $("#foglio").classList.remove("aperto"); Velo.nascondi(); }
+  PannelloAudio.chiudi(true);
+  Lente.chiudi(true);
   document.body.style.overflow = nome === "rete" ? "hidden" : "";
   const tab = { npc: "personaggi", pg: "personaggi", impostazioni: "cerca", doc: null }[nome] ?? nome;
   document.querySelectorAll("nav.schede a").forEach(a => {
     a.classList.toggle("attiva", a.dataset.v === tab);
     if (a.dataset.v === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  aggiornaRitorno();
 }
 // La scheda Personaggi ricorda se l'ultima volta erano aperti gli NPC o i PG
 function ultimaPersonaggi() { return localStorage.getItem("taccuino-personaggi") === "pg" ? "#pg" : "#npc"; }
@@ -2450,27 +3119,39 @@ function vai() {
   if (hashCorrente !== null) posizioni[hashCorrente] = window.scrollY;
   let h = decodeURIComponent(location.hash.slice(1));
   if (!h) {
-    const ultima = DATI.sessioni[DATI.sessioni.length - 1];
-    h = Imposta.v.avvio === "sessione" && ultima ? "s/" + ultima.dir : Imposta.v.avvio === "sessioni" ? "sessioni" : "rete";
+    const ultima = DATI.sessioni[DATI.sessioni.length - 1], segnata = Regia.segnata();
+    h = Imposta.v.avvio === "rete" ? "rete" : Imposta.v.avvio === "sessioni" || !ultima ? "sessioni"
+      : "s/" + (segnata ? segnata.dir : ultima.dir);
     history.replaceState(null, "", "#" + h);
   }
+  // Tornare dove si era (indietro, o "Torna alla sessione") riporta alla stessa posizione
+  const torna = (vai.torna || h === hashPrecedente) && posizioni[h] != null;
+  vai.torna = false;
+  const scheda = /^(npc|pg|doc)(\/|$)/.test(h);
+  if (hashCorrente && hashCorrente.startsWith("s/") && scheda) ritorno = "#" + hashCorrente;
+  else if (!scheda) ritorno = null;
+  hashPrecedente = hashCorrente;
   hashCorrente = h;
   const ripristina = () => window.scrollTo(0, posizioni[h] || 0);
   if (h === "rete" || h.startsWith("rete/")) { mostra("rete"); Rete.mostra(h.slice(5)); return; }
   if (h.startsWith("doc/")) {
     const [p, a] = h.slice(4).split("::");
-    mostra("doc"); documento(p, a); return;
+    mostra("doc"); documento(p, a);
+    if (!a && torna) ripristina();
+    return;
   }
   if (h === "pg") { localStorage.setItem("taccuino-personaggi", "pg"); mostra("pg"); vistaPg(); ripristina(); return; }
-  if (h.startsWith("pg/")) { mostra("pg"); schedaPg(h.slice(3)); window.scrollTo(0, 0); return; }
+  if (h.startsWith("pg/")) { mostra("pg"); schedaPg(h.slice(3)); ripristina(); return; }
   if (h === "sessioni") { mostra("sessioni"); vistaSessioni(); ripristina(); return; }
   if (h.startsWith("s/")) {
     const [dir, scena] = h.slice(2).split("::");
     mostra("sessioni");
-    const stessa = $("#v-sessioni").dataset.dir === dir && scena;
-    if (!stessa) sessione(dir, scena);
-    else Regia.apri(scena);
-    if (!scena) ripristina();
+    // La pagina già pronta non si ridisegna: restano aperte le scene e le parti di prima
+    if ($("#v-sessioni").dataset.dir !== dir) {
+      sessione(dir, scena); // apre e mostra la scena richiesta, o quella in corso
+      if (!scena && !Regia.idCorrente(dir)) ripristina(); else window.scrollTo(0, 0);
+    } else if (torna || !scena) ripristina();
+    else Regia.apri(scena, "subito");
     return;
   }
   if (h === "cerca" || h === "archivio") { mostra("cerca"); vistaCerca(); ripristina(); return; }
@@ -2488,8 +3169,16 @@ function avvia() {
   preparaNpc();
   // Il tab Personaggi riapre l'ultima lista vista
   $('nav.schede a[data-v="personaggi"]').addEventListener("click", ev => { ev.preventDefault(); location.hash = ultimaPersonaggi(); });
+  // Il tab Sessioni porta alla scena in corso; dalla sessione, un secondo tocco porta all'elenco
+  $('nav.schede a[data-v="sessioni"]').addEventListener("click", ev => {
+    if (!$("#v-sessioni").hidden || !Regia.segnata()) return;
+    ev.preventDefault();
+    Regia.mostra();
+  });
   window.addEventListener("hashchange", vai);
   vai();
+  Suoni.aggiorna();
+  setTimeout(() => potaCache().catch(() => {}), 5000);
 }
 </script>
 </body>
