@@ -120,6 +120,10 @@
   --arco: #3a3a3a; --arco-struttura: #2c2c2c; --arco-segreto: #7a3330;
   --c-pg: #f5b74f; --c-pg-testo: #0a0a0a; --c-alleato: #5fd18a; --c-alleato-testo: #0a0a0a; --c-neutrale: #8f8f8f; --c-neutrale-testo: #0a0a0a;
   --c-ostile: #f2655f; --c-ostile-testo: #0a0a0a; --c-antag: #8f1d18; --c-antag-testo: #ffffff; --c-luogo: #0f2a44; --c-luogo-bordo: #52a8ff;
+  --ic-amb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0'/%3E%3C/svg%3E");
+  --ic-mus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E");
+  --ic-fx: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+  --ic-zitto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6'/%3E%3C/svg%3E");
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -747,6 +751,95 @@ body.medievale.senza-segreti nav.schede::after { font-family: var(--capitale); f
 /* Il maiuscoletto di IM Fell è piccolo: le etichette un po' più grandi */
 .medievale .chip, .medievale .et { font-size: .82rem; }
 
+/* ---------- Sceneggiatura: le scene della sessione ---------- */
+.atto { margin-top: .4rem; }
+.atto + .atto { margin-top: 1.2rem; }
+.atto-titolo { font: 600 .82rem/1.3 var(--font); color: var(--fg-2); margin: .6rem 0 .1rem; letter-spacing: 0; }
+.atto-intro { font-size: .86rem; color: var(--fg-2); }
+.atto-intro p { margin: .2rem 0 .4rem; }
+details.scena { border-top: 1px solid var(--bordo); scroll-margin-top: 64px; }
+.atto details.scena:last-child { border-bottom: 1px solid var(--bordo); }
+details.scena > summary { list-style: none; display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .75rem; align-items: start;
+  padding: .75rem 0; cursor: pointer; min-height: 56px; -webkit-tap-highlight-color: transparent; }
+details.scena > summary::-webkit-details-marker { display: none; }
+.sc-num { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--bg-3); color: var(--fg-2);
+  font: 600 .82rem var(--mono); margin-top: .1rem; font-variant-numeric: tabular-nums; }
+.sc-testa { display: grid; gap: .15rem; min-width: 0; }
+.sc-intest { font: 500 .74rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--fg-3); }
+.sc-testa b { font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
+.sc-audio { display: flex; flex-wrap: wrap; gap: .15rem .7rem; margin-top: .1rem; }
+.sc-durata { font: .78rem var(--mono); color: var(--fg-3); margin-top: .3rem; }
+.au { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--fg-2); }
+.au::before, .cue::before { content: ""; width: 13px; height: 13px; flex: none; background: currentColor; -webkit-mask: var(--ic-amb) center / contain no-repeat; mask: var(--ic-amb) center / contain no-repeat; }
+.au.mus::before, .cue.musica::before { -webkit-mask-image: var(--ic-mus); mask-image: var(--ic-mus); }
+.cue.effetto::before { -webkit-mask-image: var(--ic-fx); mask-image: var(--ic-fx); }
+.au.zitto { color: var(--fg-3); }
+.au.zitto::before { -webkit-mask-image: var(--ic-zitto); mask-image: var(--ic-zitto); }
+/* La scena in corso */
+details.scena.in-corso .sc-num { background: var(--ambra); color: var(--bg); }
+details.scena.in-corso > summary b::after { content: "in corso"; margin-left: .5rem; font: 600 .7rem/1 var(--font); text-transform: uppercase;
+  letter-spacing: .05em; color: var(--ambra); vertical-align: .12em; }
+details.scena > .acc-corpo { padding: 0 0 1rem; }
+/* La console: un tasto per l'atmosfera, poi i singoli suoni */
+.console { display: grid; gap: .5rem; padding: .7rem; border-radius: 10px; background: var(--bg-2); margin: 0 0 .7rem; }
+.avvia { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 0; border-radius: 8px; background: var(--fg);
+  color: var(--bg); font: 600 .92rem var(--font); min-height: 44px; padding: 0 1rem; }
+.avvia svg { width: 15px; height: 15px; fill: currentColor; }
+.avvia:active { transform: scale(.985); }
+.cue-riga { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cue { display: inline-flex; align-items: center; gap: .35rem; vertical-align: baseline; border: 1px solid var(--bordo-2); background: var(--bg-1);
+  color: var(--fg); border-radius: 999px; padding: .3rem .65rem; font: 500 .82rem/1.2 var(--font); min-height: 32px; }
+.md .cue { margin: .1rem 0; }
+.cue.attivo { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.cue.effetto.attivo { background: var(--blu); border-color: var(--blu); color: #0a0a0a; }
+.cue.carica { opacity: .55; }
+.cue.manca { opacity: .6; border-style: dashed; cursor: default; }
+.sc-chi { margin: 0 0 .6rem; }
+.persona.piccola { min-height: 34px; font-size: .82rem; padding: .15rem .65rem .15rem .15rem; }
+.persona.piccola .av { width: 26px; height: 26px; font-size: .72rem; }
+/* Il corpo della scena, come un copione */
+.sc-corpo ol { padding-left: 1.3rem; }
+.sc-corpo li { margin: .4rem 0; }
+.sc-corpo strong.voce { font: 600 .78rem/1 var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--fg); }
+.sc-corpo strong.leggi { font: 600 .7rem/1 var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--bg); background: var(--fg-2);
+  border-radius: 4px; padding: .2rem .35rem; vertical-align: .08em; }
+.sc-piede { margin-top: .4rem; }
+.sc-piede .vai { margin-top: .3rem; }
+/* Le scene nella scheda Suoni */
+.lista-scene { padding: 0; }
+.riga-scena { display: flex; align-items: center; gap: .75rem; padding: .55rem .8rem; border-top: 1px solid var(--bordo); }
+.riga-scena:first-child { border-top: 0; }
+.riga-scena a { flex: 1; min-width: 0; color: var(--fg); text-decoration: none; }
+.riga-scena a b { display: block; font-weight: 500; font-size: .93rem; }
+.riga-scena a small { display: flex; flex-wrap: wrap; gap: .1rem .6rem; margin-top: .15rem; }
+.riga-scena .sc-n { font: .8rem var(--mono); color: var(--fg-3); margin-right: .2rem; }
+.riga-scena.in-corso { background: var(--bg-2); }
+.riga-scena.in-corso .sc-n { color: var(--ambra); }
+.avvia.tondo { width: 40px; min-height: 40px; height: 40px; padding: 0; border-radius: 50%; flex: none; }
+#lettore .scena-pezzo a { color: var(--ambra); font-weight: 600; margin: 0; padding: 0; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+/* Modalità giocatori: resta solo la regia */
+body.senza-segreti .sc-corpo, body.senza-segreti .atto-intro { display: none; }
+
+/* Sceneggiatura nello stile taccuino */
+.medievale .sc-intest { font-family: var(--capitale); text-transform: none; font-size: .92rem; letter-spacing: .01em; color: var(--rubrica); }
+.medievale .sc-testa b, .medievale .atto-titolo { font-family: var(--capitale); font-weight: 400; font-size: 1.12rem; }
+.medievale .atto-titolo { color: var(--fg); font-size: 1.2rem; text-align: center; }
+.medievale .atto-titolo::before, .medievale .atto-titolo::after { content: " ❧ "; color: var(--rubrica); }
+.medievale .sc-num { font-family: var(--capitale); font-weight: 400; font-size: 1rem; border-radius: 50%; background: transparent; color: var(--rubrica);
+  box-shadow: inset 0 0 0 1px rgba(142,27,23,.5); }
+.medievale details.scena.in-corso .sc-num { background: var(--rubrica); color: var(--bg-1); }
+.medievale details.scena.in-corso > summary b::after { font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: .85rem; color: var(--rubrica); }
+.medievale .console { background: rgba(255,250,235,.55); box-shadow: inset 0 0 0 1px var(--bordo); }
+.medievale .avvia { background: var(--rubrica); color: var(--bg-1); font-family: var(--capitale); font-weight: 400; font-size: 1rem; }
+.medievale .cue { font-family: var(--serif); font-size: .92rem; background: transparent; }
+.medievale .cue.attivo, .medievale .cue.effetto.attivo { background: var(--rubrica); border-color: var(--rubrica); color: var(--bg-1); }
+.medievale .sc-corpo strong.voce { font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: 1rem; letter-spacing: .02em; color: var(--rubrica); }
+.medievale .sc-corpo strong.leggi { font-family: var(--capitale); text-transform: none; font-weight: 400; font-size: .85rem; background: transparent;
+  color: var(--rubrica); box-shadow: inset 0 0 0 1px var(--rubrica); }
+.medievale .riga-scena.in-corso { background: rgba(142,27,23,.07); }
+.medievale .riga-scena.in-corso .sc-n, .medievale #lettore .scena-pezzo a { color: var(--rubrica); }
+.medievale details.scena.in-corso { background: none; }
+
 </style>
 </head>
 <body>
@@ -806,7 +899,7 @@ body.medievale.senza-segreti nav.schede::after { font-family: var(--capitale); f
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "21640c3a0b77";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "a637d0a6d8f4";
 const CHIAVE_SALVATA = "taccuino-chiave";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -951,7 +1044,7 @@ function preparaNpc() {
     const im = (s.dataset.img || "").split(" ").find(id => DATI.imgs[id]);
     const nome = $(".nome", s).textContent.trim();
     $("summary", s).insertAdjacentHTML("afterbegin",
-      `<span class="av">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(nome.replace(/^(Il|La|Lo) /, "")[0])}</span>`);
+      `<span class="av">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(nome.replace(/^(Il|La|Lo) /, "")[0].toUpperCase())}</span>`);
   });
   caricaImmagini(v);
   const schede = [...v.querySelectorAll("details.npc")];
@@ -1077,6 +1170,7 @@ function schedaPg(slug) {
 /* ---------- Sessioni ---------- */
 function vistaSessioni() {
   const v = $("#v-sessioni");
+  v.dataset.dir = "";
   const ultima = DATI.sessioni.length ? DATI.sessioni[DATI.sessioni.length - 1].dir : null;
   v.innerHTML = `<div class="pagina"><div class="testa-sessione"><h1 class="titolo">Sessioni</h1>${ingranaggio()}</div>
     <p class="sotto">Ogni sessione: traccia, chi è in scena, incontri, suoni e immagini.</p>
@@ -1191,16 +1285,17 @@ function collegaNomi(radice, escludi) {
   }
 }
 
-function sessione(dir) {
+function sessione(dir, scenaDaAprire) {
   const s = DATI.sessioni.find(x => x.dir === dir);
   const v = $("#v-sessioni");
+  v.dataset.dir = dir;
   if (!s) { v.innerHTML = `<div class="pagina"><p class="vuoto">Sessione non trovata.</p></div>`; return; }
   const principale = s.docs[0];
   // Chi è in scena: i nodi della rete presenti in questa sessione
   const nodi = DATI.rete.nodi.filter(n => (n.tipo === "npc" || n.tipo === "pg") && n.s.includes(s.n));
   const persona = n => {
     const im = Rete.immagineDi(n);
-    return `<button class="persona" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(n.nome[0])}</span>${esc(n.etichetta || n.nome)}</button>`;
+    return `<button class="persona" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(n.nome.replace(/^(Il|La|Lo) /, "")[0].toUpperCase())}</span>${esc(n.etichetta || n.nome)}</button>`;
   };
   const npc = nodi.filter(n => n.tipo === "npc"), pg = nodi.filter(n => n.tipo === "pg");
   const voceDoc = p => {
@@ -1217,7 +1312,8 @@ function sessione(dir) {
     `<li class="l${l}"><a href="${hashDoc(principale, id)}">${esc(t)}</a></li>`).join("");
   const sez = [];
   const aperti = JSON.parse(localStorage.getItem("taccuino-aperti") || "{}");
-  const DEFAULT_APERTI = ["s-resoconto", "s-traccia", "s-nondire", "s-scena"];
+  // Con la sceneggiatura si parte dalle scene; senza, dalla traccia
+  const DEFAULT_APERTI = s.scene ? ["s-resoconto", "s-scene", "s-nondire"] : ["s-resoconto", "s-traccia", "s-nondire", "s-scena"];
   const riquadro = (id, titolo, corpo, classe, conta) => {
     sez.push([id, titolo, classe && classe.includes("segreto-blocco") ? "segreto-blocco" : ""]);
     const aperto = id in aperti ? aperti[id] : DEFAULT_APERTI.includes(id);
@@ -1227,9 +1323,10 @@ function sessione(dir) {
   const nIncontri = gruppi.reduce((t, c) => t + s.collegati[c].length, 0);
   let html = "";
   if (s.resoconto) html += riquadro("s-resoconto", "Com'è andata", `<div class="md">${s.resoconto}</div>`, "segreto-blocco");
+  if (s.scene) html += riquadro("s-scene", "Scene", Regia.html(s), "", s.scene.reduce((t, b) => t + b.scene.length, 0));
   if (s.traccia) html += riquadro("s-traccia", "La traccia", `${comandiFisarmonica()}<div class="md">${s.traccia}</div>`, "segreto-blocco");
   if (s.nonDire) html += riquadro("s-nondire", "Non dire", `<div class="md">${s.nonDire}</div>`, "attento segreto-blocco");
-  if (nodi.length) html += riquadro("s-scena", "In scena", `${pg.length ? `<h3 class="gruppo">Giocatori</h3><div class="persone">${pg.map(persona).join("")}</div>` : ""}
+  if (nodi.length) html += riquadro("s-scena", "Personaggi", `${pg.length ? `<h3 class="gruppo">Giocatori</h3><div class="persone">${pg.map(persona).join("")}</div>` : ""}
     <h3 class="gruppo">NPC</h3><div class="persone">${npc.map(persona).join("")}</div><p class="sotto" style="margin:.8rem 0 .2rem">Tocca un nome per il riepilogo e la scheda.</p>`, "", nodi.length);
   if (incontri) html += riquadro("s-incontri", "Incontri e luoghi", incontri, "segreto-blocco", nIncontri);
   if (promemoria.length) html += riquadro("s-tavolo", "Al tavolo", promemoria.map(p =>
@@ -1265,12 +1362,122 @@ function sessione(dir) {
   v.querySelectorAll("details.riquadro").forEach(d => osserva.observe(d));
   const traccia = $("#s-traccia .md", v);
   if (traccia) blocchiTraccia(traccia, dir);
+  if (s.scene) Regia.aggancia(v, s, scenaDaAprire);
   const tavolo = $("#s-tavolo .md", v);
   if (tavolo) fisarmonica(tavolo);
   Suoni.aggancia(v);
-  ["#s-traccia", "#s-nondire", "#s-resoconto", "#s-tavolo"].forEach(sel => { const el = $(sel + " .acc-corpo", v); if (el) collegaNomi(el); });
+  ["#s-traccia", "#s-nondire", "#s-resoconto", "#s-tavolo", "#s-scene"].forEach(sel => { const el = $(sel + " .acc-corpo", v); if (el) collegaNomi(el); });
   caricaImmagini(v);
 }
+
+/* ---------- Regia: le scene della sceneggiatura ---------- */
+// Una scena = intestazione, chi c'è, cosa succede, ambiente e musica. "Avvia la scena"
+// porta l'atmosfera con le dissolvenze; la scena in corso resta segnata.
+const Regia = {
+  elenco(s) { return s.scene ? s.scene.flatMap(b => b.scene) : []; },
+  trova(dir, id) {
+    const s = DATI.sessioni.find(x => x.dir === dir);
+    const lista = s ? this.elenco(s) : [];
+    const i = lista.findIndex(x => x.id === id);
+    return i < 0 ? null : { dir, s: lista[i], dopo: lista[i + 1] || null, prima: lista[i - 1] || null, lista };
+  },
+  attuale() {
+    const a = JSON.parse(localStorage.getItem("taccuino-scena") || "null");
+    return a && this.attiva ? this.trova(a.dir, a.id) : null;
+  },
+  nomeSuono(id) { const v = id && Suoni.voce(id); return v ? v.t : ""; },
+  riassuntoAudio(sc) {
+    const pezzi = [];
+    if ("amb" in sc) pezzi.push(sc.amb ? `<span class="au amb">${esc(this.nomeSuono(sc.amb))}</span>` : `<span class="au zitto">ambiente spento</span>`);
+    if ("mus" in sc) pezzi.push(sc.mus ? `<span class="au mus">${esc(this.nomeSuono(sc.mus))}</span>` : `<span class="au zitto">niente musica</span>`);
+    return pezzi.join("");
+  },
+  html(s) {
+    const nodi = Object.fromEntries(DATI.rete.nodi.map(n => [n.id, n]));
+    const persona = id => {
+      const n = nodi[id];
+      if (!n) return "";
+      const im = Rete.immagineDi(n);
+      return `<button class="persona piccola" data-recap="${n.id}"><span class="av r-${ruoloDi(n)}">${im ? `<img data-img="${esc(im)}" data-mini alt="">` : esc(n.nome.replace(/^(Il|La|Lo) /, "")[0].toUpperCase())}</span>${esc(n.etichetta || n.nome)}</button>`;
+    };
+    const tasto = (id, k) => id ? `<button class="cue ${k}" data-suono="${esc(id)}">${esc(this.nomeSuono(id))}</button>` : "";
+    return `${comandiFisarmonica()}` + s.scene.map(b => `<section class="atto"><h3 class="atto-titolo">${esc(b.t)}</h3>
+      ${b.intro ? `<div class="md atto-intro segreto-blocco">${b.intro}</div>` : ""}
+      ${b.scene.map(sc => `<details class="scena" id="${sc.id}" data-scena="${sc.id}">
+        <summary><span class="sc-num">${sc.n}</span><span class="sc-testa">
+          ${sc.intest ? `<span class="sc-intest">${esc(sc.intest)}</span>` : ""}<b>${esc(sc.t)}</b>
+          <span class="sc-audio">${this.riassuntoAudio(sc)}</span></span>
+          ${sc.durata ? `<span class="sc-durata">${esc(sc.durata)}</span>` : ""}</summary>
+        <div class="acc-corpo">
+          <div class="console">
+            <button class="avvia" data-avvia="${sc.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Avvia la scena</button>
+            <div class="cue-riga">${tasto(sc.amb, "ambiente")}${tasto(sc.mus, "musica")}${(sc.fx || []).map(id => tasto(id, "effetto")).join("")}</div>
+          </div>
+          ${sc.chi && sc.chi.length ? `<div class="persone sc-chi">${sc.chi.map(persona).join("")}</div>` : ""}
+          <div class="md sc-corpo segreto-blocco">${sc.h}</div>
+          <div class="sc-piede">${this.trova(s.dir, sc.id).dopo ? `<button class="vai" data-avanti="${sc.id}">Scena ${sc.n + 1}: ${esc(this.trova(s.dir, sc.id).dopo.t)} →</button>` : ""}</div>
+        </div></details>`).join("")}</section>`).join("");
+  },
+  aggancia(v, s, daAprire) {
+    this.v = v; this.s = s;
+    const a = JSON.parse(localStorage.getItem("taccuino-scena") || "null");
+    const corrente = a && a.dir === s.dir ? a.id : null;
+    this.segna(corrente);
+    const target = daAprire || corrente;
+    // Si apre la scena (quella richiesta o quella in corso); si scorre fin lì solo se richiesta
+    if (target) requestAnimationFrame(() => requestAnimationFrame(() => this.apri(target, !daAprire ? "niente" : "subito")));
+  },
+  segna(id) {
+    if (!this.v) return;
+    this.v.querySelectorAll("details.scena").forEach(d => d.classList.toggle("in-corso", d.id === id));
+  },
+  apri(id, scorri = "liscio") {
+    const d = this.v && this.v.querySelector(`details.scena[id="${CSS.escape(id)}"]`);
+    if (!d) return;
+    $("#s-scene", this.v).open = true;
+    d.open = true;
+    caricaImmagini(d);
+    if (scorri !== "niente") d.scrollIntoView({ behavior: scorri === "subito" ? "auto" : "smooth", block: "start" });
+  },
+  async avvia(id, dir) {
+    dir = dir || (this.s && this.s.dir);
+    const t = this.trova(dir, id);
+    if (!t) return;
+    this.attiva = true;
+    localStorage.setItem("taccuino-scena", JSON.stringify({ dir, id }));
+    if (this.s && this.s.dir === dir) this.segna(id);
+    Suoni.contesto();
+    const sc = t.s;
+    try {
+      if ("amb" in sc) {
+        if (!sc.amb) Suoni.fermaAmbiente();
+        else if (!Suoni.amb || Suoni.amb.id !== sc.amb) await Suoni.ambiente(sc.amb);
+      }
+      if ("mus" in sc) {
+        if (!sc.mus) Suoni.fermaMusica(2);
+        else if (!Suoni.mus || Suoni.mus.id !== sc.mus) await Suoni.musica(sc.mus);
+        else if (Suoni.mus.el.paused) Suoni.mus.el.play();
+      }
+    } catch (e) { /* il singolo suono mostra già il suo errore */ }
+    Suoni.aggiorna();
+  },
+  avanti(id) {
+    const a = id ? { id, dir: this.s && this.s.dir } : JSON.parse(localStorage.getItem("taccuino-scena") || "null");
+    const t = a && this.trova(a.dir, a.id);
+    if (!t || !t.dopo) return;
+    const d = this.v && this.v.querySelector(`details.scena[id="${CSS.escape(t.s.id)}"]`);
+    if (d && this.v.isConnected && !this.v.hidden) d.open = false;
+    this.avvia(t.dopo.id, a.dir);
+    if (this.v && !this.v.hidden && this.s && this.s.dir === a.dir) this.apri(t.dopo.id);
+  },
+};
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-avvia]");
+  if (a) { ev.preventDefault(); Regia.avvia(a.dataset.avvia, a.dataset.dir); return; }
+  const n = ev.target.closest("[data-avanti]");
+  if (n) { ev.preventDefault(); Regia.avanti(n.dataset.avanti); return; }
+  if (ev.target.closest("[data-scena-avanti]")) Regia.avanti();
+});
 
 /* Nella traccia, ogni blocco ("1. Prologo: il carro (…)" con il suo elenco) diventa una fisarmonica */
 function blocchiTraccia(radice, dir) {
@@ -1396,6 +1603,11 @@ function costruisciIndice() {
     voci.push({ k: "documenti", t: d.t, sotto: p, href: hashDoc(p), testo: norm(d.t + " " + piano), titolo: norm(d.t), piano });
     for (const [l, tt, id] of d.toc) voci.push({ k: "capitoli", t: tt, sotto: d.t, href: hashDoc(p, id), testo: norm(tt), titolo: norm(tt) });
   }
+  for (const s of DATI.sessioni) for (const sc of Regia.elenco(s)) {
+    const piano = sc.h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    voci.push({ k: "scene", t: `${sc.n} · ${sc.t}`, sotto: `${s.t.split(/ [–-] /)[0]} · ${sc.intest || ""}`, href: `#s/${s.dir}::${sc.id}`,
+      testo: norm([sc.t, sc.intest, piano].join(" ")), titolo: norm(sc.t), piano });
+  }
   for (const x of Suoni.voci()) voci.push({ k: "suoni", t: x.t, sotto: x.dove || x.tipo || "", suono: x.id, testo: norm(x.t + " " + (x.dove || "")), titolo: norm(x.t) });
   return voci;
 }
@@ -1441,12 +1653,12 @@ function disegnaRisultati(v) {
   }
   const punteggio = x => (x.titolo.startsWith(q) ? 3 : x.titolo.includes(q) ? 2 : 1);
   const trovati = indiceCerca.filter(x => x.testo.includes(q)).sort((a, b) => punteggio(b) - punteggio(a));
-  const sezioni = [["persone", "Persone", 8], ["luoghi", "Luoghi", 6], ["capitoli", "Capitoli", 8], ["documenti", "Nei documenti", 10], ["suoni", "Suoni e musica", 6]];
+  const sezioni = [["persone", "Persone", 8], ["luoghi", "Luoghi", 6], ["scene", "Scene", 8], ["capitoli", "Capitoli", 8], ["documenti", "Nei documenti", 10], ["suoni", "Suoni e musica", 6]];
   const riga = x => {
     if (x.nodo) return `<button class="risultato" data-nodo="${x.nodo.id}"><i class="${x.k === "luoghi" ? "q " : ""}r-${ruoloDi(x.nodo)}"></i>
       <span><b>${esc(x.t)}</b><small>${esc(x.sotto.slice(0, 110))}</small></span></button>`;
     if (x.suono) return `<button class="risultato" data-suono="${esc(x.suono)}"><span class="ic-suono" aria-hidden="true">♪</span><span><b>${esc(x.t)}</b><small>${esc(x.sotto)}</small></span></button>`;
-    const sotto = x.k === "documenti" && !x.titolo.includes(q) ? estratto(x.piano, q) : esc(x.sotto);
+    const sotto = (x.k === "documenti" || x.k === "scene") && !x.titolo.includes(q) ? estratto(x.piano, q) : esc(x.sotto);
     return `<a class="risultato" href="${x.href}"><span><b>${esc(x.t)}</b><small>${sotto}</small></span></a>`;
   };
   const html = sezioni.map(([k, titolo, max]) => {
@@ -1665,11 +1877,13 @@ const Suoni = {
     if (this.amb) pezzi.push(`<div class="pezzo"><span>↻ ${esc(this.voce(this.amb.id).t)}</span><button data-ferma="amb" aria-label="Ferma">■</button></div>`);
     if (this.mus) pezzi.push(`<div class="pezzo"><span>♪ ${esc(this.voce(this.mus.id).t)}</span>
       <button data-pausa aria-label="Pausa">${this.mus.el.paused ? "▶" : "❚❚"}</button><button data-ferma="mus" aria-label="Ferma">■</button></div>`);
+    const sc = Regia.attuale();
+    if (sc) pezzi.unshift(`<div class="pezzo scena-pezzo"><a href="#s/${sc.dir}::${sc.s.id}">Sc. ${sc.s.n} · ${esc(sc.s.t)}</a>${sc.dopo ? `<button data-scena-avanti aria-label="Scena successiva: ${esc(sc.dopo.t)}">⏭</button>` : ""}</div>`);
     l.hidden = !pezzi.length;
     document.body.classList.toggle("suona", !!pezzi.length);
     l.innerHTML = pezzi.join("") + `<a href="#suoni">Suoni</a>`;
     const v = $("#v-suoni");
-    if (!v.hidden && v.dataset.pronta) this.disegnaBrani();
+    if (!v.hidden && v.dataset.pronta) { this.disegnaBrani(); if (this._scenaVista !== JSON.stringify(sc && [sc.dir, sc.s.id])) { this._scenaVista = JSON.stringify(sc && [sc.dir, sc.s.id]); this.disegna(); } }
   },
 
   vista() {
@@ -1685,6 +1899,7 @@ const Suoni = {
       </div>
       <div class="rete-barra" style="border:0;padding:.2rem 0;background:none"><div class="filtri" id="suoni-filtri">
         <button data-f="tutte">Tutte</button>${sessioni.map(n => `<button data-f="${n}">Sessione ${n}</button>`).join("")}</div></div>
+      <div id="suoni-scene"></div>
       <div id="suoni-tasti"></div>
       <h2 class="gruppo" style="margin:1.2rem 0 .3rem">Playlist</h2>
       <div class="comandi"><button data-azione="indietro">⏮</button><button data-azione="pausa">⏯</button><button data-azione="avanti">⏭</button>
@@ -1715,6 +1930,14 @@ const Suoni = {
     document.querySelectorAll("#suoni-filtri button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === this.filtro)));
     const voci = this.voci().filter(x => x.k !== "musica" && (n === null || x.s.includes(n) || !x.s.length));
     $("#suoni-tasti").innerHTML = this.tasti(voci, "h2") || `<p class="vuoto">Nessun suono per questa sessione.</p>`;
+    // Le scene della sessione scelta (o dell'ultima con la sceneggiatura): un tocco e c'è l'atmosfera
+    const conScene = DATI.sessioni.filter(s => s.scene);
+    const s = conScene.find(x => x.n === n) || (n === null ? conScene[conScene.length - 1] : null);
+    const corrente = JSON.parse(localStorage.getItem("taccuino-scena") || "null");
+    $("#suoni-scene").innerHTML = s ? `<h2 class="gruppo">Scene · ${esc(s.t.split(/ [–-] /)[0])}</h2><div class="pila lista-scene">${Regia.elenco(s).map(sc => `
+      <div class="riga-scena${corrente && corrente.dir === s.dir && corrente.id === sc.id ? " in-corso" : ""}">
+        <button class="avvia tondo" data-avvia="${sc.id}" data-dir="${s.dir}" aria-label="Avvia la scena ${sc.n}: ${esc(sc.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+        <a href="#s/${s.dir}::${sc.id}"><b><span class="sc-n">${sc.n}</span> ${esc(sc.t)}</b><small>${Regia.riassuntoAudio(sc) || "nessun suono"}</small></a></div>`).join("")}</div>` : "";
     this.disegnaBrani();
   },
   disegnaBrani() {
@@ -2241,7 +2464,15 @@ function vai() {
   if (h === "pg") { localStorage.setItem("taccuino-personaggi", "pg"); mostra("pg"); vistaPg(); ripristina(); return; }
   if (h.startsWith("pg/")) { mostra("pg"); schedaPg(h.slice(3)); window.scrollTo(0, 0); return; }
   if (h === "sessioni") { mostra("sessioni"); vistaSessioni(); ripristina(); return; }
-  if (h.startsWith("s/")) { mostra("sessioni"); sessione(h.slice(2)); ripristina(); return; }
+  if (h.startsWith("s/")) {
+    const [dir, scena] = h.slice(2).split("::");
+    mostra("sessioni");
+    const stessa = $("#v-sessioni").dataset.dir === dir && scena;
+    if (!stessa) sessione(dir, scena);
+    else Regia.apri(scena);
+    if (!scena) ripristina();
+    return;
+  }
   if (h === "cerca" || h === "archivio") { mostra("cerca"); vistaCerca(); ripristina(); return; }
   if (h === "impostazioni") { mostra("impostazioni"); vistaImpostazioni(); window.scrollTo(0, 0); return; }
   if (h === "suoni") { mostra("suoni"); Suoni.vista(); ripristina(); return; }
