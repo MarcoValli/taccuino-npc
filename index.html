@@ -599,9 +599,10 @@ details.lettura > summary::before { content: ""; width: 15px; height: 15px; flex
   background: linear-gradient(90deg, var(--accento) 0 30%, transparent 30% 40%, var(--accento) 40% 65%, transparent 65% 75%, var(--accento) 75%);
   animation: suona 1s ease-in-out infinite alternate; }
 .tasto.carica { opacity: .55; }
-.volumi { display: grid; grid-template-columns: auto 1fr; gap: .5rem .8rem; align-items: center; padding: .75rem 1rem; font-size: .84rem; color: var(--fg-2); }
+.volumi { display: grid; grid-template-columns: auto 1fr auto; gap: .4rem .8rem; align-items: center; padding: .75rem 1rem; font-size: .84rem; color: var(--fg-2); }
 .foglio .volumi { padding: .5rem 0; }
 .volumi input { width: 100%; accent-color: var(--accento); min-height: 32px; }
+.volumi .sempre { width: var(--tocco); text-align: center; font-size: .7rem; line-height: 1.1; color: var(--fg-3); }
 .brano.attivo .av { background: var(--tinta-attivo); color: var(--fg); border-color: var(--primario); }
 .riga-scena.in-corso { background: var(--bg-2); margin: 0 -1rem; padding-inline: 1rem; width: calc(100% + 2rem); }
 
@@ -2070,7 +2071,9 @@ function documento(percorso, ancora) {
 // finisce in silenzio, da un tasto torna alla musica della scena in corso.
 const Suoni = {
   ctx: null, uscite: {}, buffer: {}, amb: null, mus: null, fx: new Set(), turno: { amb: 0, mus: 0 },
-  ripeti: false, filtro: "tutte",
+  filtro: "tutte",
+  // Effetti e musica in loop (gli ambienti lo sono sempre): una scelta per tipo, resta sul telefono
+  ripeti: (() => { try { return JSON.parse(localStorage.getItem("taccuino-ripeti")) || null; } catch { return null; } })() || { fx: false, mus: false },
   vol: (() => { try { return JSON.parse(localStorage.getItem("taccuino-volumi")) || null; } catch { return null; } })() || { amb: 0.7, fx: 0.9, mus: 0.5 },
 
   voci() {
@@ -2165,11 +2168,18 @@ const Suoni = {
   },
 
   async effetto(id) {
+    // In loop un effetto suona finché non si ritocca il suo tasto
+    const inLoop = [...this.fx].filter(x => x._id === id && x.loop);
+    if (inLoop.length) {
+      inLoop.forEach(x => { try { x.stop(); } catch { /* già finito */ } });
+      return;
+    }
     this.carica(id, true);
     let b;
     try { b = await this.decodifica(id); } finally { this.carica(id, false); }
     const src = this.ctx.createBufferSource();
     src.buffer = b;
+    src.loop = this.ripeti.fx;
     src.connect(this.uscite.fx);
     const tasti = () => document.querySelectorAll(`[data-suono="${CSS.escape(id)}"]`);
     tasti().forEach(el => el.classList.add("attivo"));
@@ -2206,7 +2216,7 @@ const Suoni = {
     this.chiudiMusica(.8);
     const url = URL.createObjectURL(new Blob([buf], { type: v.mime }));
     const el = new Audio(url);
-    el.loop = this.ripeti || v.loop;
+    el.loop = this.ripeti.mus || v.loop;
     const g = this.ctx.createGain();
     g.gain.value = 0;
     this.ctx.createMediaElementSource(el).connect(g).connect(this.uscite.mus);
@@ -2267,9 +2277,20 @@ const Suoni = {
     if (this.ctx) this.uscite[k].gain.setTargetAtTime(valore, this.ctx.currentTime, .05);
     document.querySelectorAll(`[data-vol="${k}"]`).forEach(r => { if (+r.value !== valore) r.value = valore; });
   },
+  cambiaRipeti(k) {
+    this.ripeti[k] = !this.ripeti[k];
+    localStorage.setItem("taccuino-ripeti", JSON.stringify(this.ripeti));
+    document.querySelectorAll(`[data-ripeti="${k}"]`).forEach(b => b.setAttribute("aria-pressed", String(this.ripeti[k])));
+    // Vale subito anche per ciò che sta suonando: tolto il loop, finisce il giro in corso
+    if (k === "mus" && this.mus) this.mus.el.loop = this.ripeti.mus || !!this.voce(this.mus.id).loop;
+    if (k === "fx") this.fx.forEach(s => { s.loop = this.ripeti.fx; });
+  },
+  // Accanto a ogni volume, il loop: fisso per gli ambienti, un interruttore per effetti e musica
   volumiHtml(pre) {
     return `<div class="volumi">${[["amb", "Ambiente"], ["fx", "Effetti"], ["mus", "Musica"]].map(([k, t]) =>
-      `<label for="${pre}-vol-${k}">${t}</label><input id="${pre}-vol-${k}" type="range" min="0" max="1" step=".05" value="${this.vol[k]}" data-vol="${k}">`).join("")}</div>`;
+      `<label for="${pre}-vol-${k}">${t}</label><input id="${pre}-vol-${k}" type="range" min="0" max="1" step=".05" value="${this.vol[k]}" data-vol="${k}">${k === "amb"
+        ? `<span class="sempre">in loop</span>`
+        : btn(ICONE.ripeti, { classe: "icona", attr: `data-ripeti="${k}" aria-pressed="${this.ripeti[k]}" aria-label="${t} in loop"` })}`).join("")}</div>`;
   },
 
   /* Interfaccia */
@@ -2306,7 +2327,7 @@ const Suoni = {
     const v = $("#v-suoni");
     const sessioni = DATI.sessioni.map(s => s.n);
     v.innerHTML = `<div class="pagina"><h1 class="titolo">Suoni e musica</h1>
-      <p class="sotto">Un ambiente alla volta, in loop; gli effetti si sovrappongono. Su iPhone controlla il tasto silenzioso.</p>
+      <p class="sotto">Un ambiente alla volta, in loop; gli effetti si sovrappongono. Il tasto accanto al volume mette in loop effetti e musica. Su iPhone controlla il tasto silenzioso.</p>
       <div class="gruppo-btn">${btn("Ferma tutto", { classe: "pericolo", attr: `data-ferma="tutto"`, icona: ICONE.stop })}</div>
       <div class="scatola">${this.volumiHtml("s")}</div>
       <div class="filtri" id="suoni-filtri" role="group" aria-label="Sessione">
@@ -2315,8 +2336,7 @@ const Suoni = {
       <div id="suoni-tasti"></div>
       <h2 class="gruppo">Playlist</h2>
       <div class="gruppo-btn" id="playlist-comandi">${btn("<span>Precedente</span>", { icona: ICONE.indietro, attr: `data-azione="indietro"` })}
-        ${btn("", { attr: `data-azione="pausa" id="pl-pausa"` })}${btn("<span>Successivo</span>", { icona: ICONE.avanti, attr: `data-azione="avanti"` })}
-        ${btn("<span>Ripeti il brano</span>", { icona: ICONE.ripeti, attr: `data-azione="ripeti" aria-pressed="${this.ripeti}"` })}</div>
+        ${btn("", { attr: `data-azione="pausa" id="pl-pausa"` })}${btn("<span>Successivo</span>", { icona: ICONE.avanti, attr: `data-azione="avanti"` })}</div>
       <div class="scatola elenco" id="suoni-brani"></div></div>`;
     v.dataset.pronta = "1";
     v.querySelectorAll("#suoni-filtri button").forEach(b => b.addEventListener("click", () => { this.filtro = b.dataset.f; this.disegna(); }));
@@ -2327,11 +2347,6 @@ const Suoni = {
       if (a.dataset.azione === "indietro") this.prossimo(-1);
       if (a.dataset.azione === "avanti") this.prossimo(1);
       if (a.dataset.azione === "pausa") { if (this.mus) this.pausa(); else this.prossimo(1); }
-      if (a.dataset.azione === "ripeti") {
-        this.ripeti = !this.ripeti;
-        a.setAttribute("aria-pressed", String(this.ripeti));
-        if (this.mus) this.mus.el.loop = this.ripeti || this.voce(this.mus.id).loop;
-      }
     });
     this.disegna();
   },
@@ -2516,7 +2531,7 @@ const PannelloAudio = {
     if (Suoni.amb) righe.push(fila({ titolo: esc(Suoni.voce(Suoni.amb.id).t), sotto: "Ambiente", fine: ferma("amb") }));
     if (Suoni.mus) righe.push(fila({ titolo: esc(Suoni.voce(Suoni.mus.id).t), sotto: Suoni.mus.el.paused ? "Musica in pausa" : "Musica",
       fine: (Suoni.mus.el.paused ? comando("Riprendi", ICONE.play, "data-pausa") : comando("Pausa", ICONE.pausa, "data-pausa")) + ferma("mus") }));
-    if (Suoni.fx.size) righe.push(fila({ titolo: `${Suoni.fx.size} in corso`, sotto: "Effetti", fine: ferma("fx") }));
+    if (Suoni.fx.size) righe.push(fila({ titolo: `${Suoni.fx.size} in corso`, sotto: Suoni.ripeti.fx ? "Effetti in loop" : "Effetti", fine: ferma("fx") }));
     $(".a-righe", p).innerHTML = righe.join("") || `<p class="vuoto">Non suona niente.</p>`;
     $('[data-ferma="tutto"]', p).disabled = !righe.length;
   },
@@ -2533,6 +2548,8 @@ document.addEventListener("click", ev => {
     return;
   }
   if (ev.target.closest("[data-pausa]")) { Suoni.pausa(); return; }
+  const r = ev.target.closest("[data-ripeti]");
+  if (r) { Suoni.cambiaRipeti(r.dataset.ripeti); return; }
   if (ev.target.closest("[data-apri-audio]")) PannelloAudio.apri();
 });
 document.addEventListener("input", ev => {
