@@ -135,7 +135,11 @@
    .num              numero della scena (.su = in corso)
    .punto            pallino del ruolo (con .r-…), .q quadrato per i luoghi
    .gruppo           etichetta di sezione
-   .foglio           foglio dal basso (#foglio, #audio), con .foglio-testa e .maniglia
+   .foglio           foglio dal basso (#foglio, #audio), con .foglio-testa e .maniglia; continua per --sotto
+                     sotto le barre, così la molla non apre fessure
+   .con-media        contenitore con un img.media a tutta larghezza che sfuma nella pagina:
+                     .copertina (sessione, titolo sopra) e .palco (scena in corso, con onda e tempo)
+   .galleria.volti   galleria di ritratti (button.volto); senza ritratto, l'iniziale nel colore --c-ruolo
    .barra-fissa      barra che resta in alto, col vetro
    .testa-pagina     titolo della pagina con un pulsante a destra
    .nota             testo su fondo tinto, senza bordo (lo stato di un NPC)
@@ -355,9 +359,11 @@ details.acc.quieta > .acc-corpo { padding-bottom: .6rem; }
 .gruppo { margin: 1.5rem .1rem .55rem; }
 .acc-corpo > .gruppo:first-child, .dentro > .gruppo:first-child { margin-top: .4rem; }
 
-.foglio { position: fixed; left: 0; right: 0; bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom)); max-height: 70vh;
+.foglio { --sotto: 48px; position: fixed; left: 0; right: 0; bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom) - var(--sotto));
+  max-height: calc(70vh + var(--sotto)); padding-bottom: var(--sotto);
   overflow-y: auto; overscroll-behavior: contain; background: var(--bg-1); border-top: 1px solid var(--bordo-2);
   border-radius: var(--r-foglio) var(--r-foglio) 0 0; box-shadow: var(--ombra-foglio); transition: transform .5s var(--molla); }
+/* Il foglio continua per --sotto sotto le barre: quando la molla lo alza un poco, non si apre una fessura */
 /* Un foglio che compare (display da none) sale dal basso */
 @starting-style { .foglio:not(#foglio) { transform: translateY(100%); } }
 .foglio > .dentro { max-width: 720px; margin: 0 auto; padding: .45rem 1rem 1.1rem; }
@@ -477,7 +483,7 @@ nav.schede a.attiva::before { content: ""; position: absolute; top: 0; width: 28
 #lente img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 #lente .piede { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom));
   background: var(--bg); border-top: 1px solid var(--bordo); }
-#lente > .btn { position: absolute; top: calc(.7rem + env(safe-area-inset-top)); right: .7rem; background: rgba(10,10,10,.7); color: #fff; }
+#lente > .btn { position: absolute; z-index: 1; top: calc(.7rem + env(safe-area-inset-top)); right: .7rem; background: rgba(10,10,10,.7); color: #fff; }
 #vetrina { position: fixed; inset: 0; z-index: 70; background: #000; display: grid; place-items: center; outline: none;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #vetrina img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
@@ -634,7 +640,7 @@ details.lettura > summary::before { content: ""; width: 15px; height: 15px; flex
 }
 
 /* I fogli: il riepilogo (si apre scivolando) e l'audio */
-#foglio { z-index: 15; max-height: 60vh; transform: translateY(110%); }
+#foglio { z-index: 15; max-height: calc(60vh + var(--sotto)); transform: translateY(110%); }
 #foglio.aperto { transform: none; }
 #audio { z-index: 18; }
 #foglio .maniglia, #foglio .foglio-testa { touch-action: none; }
@@ -650,7 +656,8 @@ details.lettura > summary::before { content: ""; width: 15px; height: 15px; flex
 #foglio .stato.lungo::after { right: .75rem; bottom: .6rem; background: linear-gradient(90deg, transparent, var(--bg-2) 45%); }
 #foglio .lungo.tutto { display: block; -webkit-line-clamp: unset; }
 #foglio .lungo.tutto::after { display: none; }
-#velo { position: fixed; inset: 0; z-index: 14; background: rgba(0,0,0,.45); }
+#velo { position: fixed; inset: 0; z-index: 14; background: rgba(0,0,0,.45); transition: opacity .2s ease; }
+@starting-style { #velo { opacity: 0; } }
 
 /* Avviso in basso e "Torna alla sessione" */
 #avviso { position: fixed; left: .75rem; right: .75rem; bottom: calc(var(--barra) + var(--lettore) + env(safe-area-inset-bottom) + .6rem); z-index: 40;
@@ -742,13 +749,6 @@ fieldset.scatola .sotto { margin: .2rem 0 .6rem; }
 .r-antagonista { background: var(--c-antag); color: var(--c-antag-testo); box-shadow: 0 0 0 1.5px var(--c-ostile); }
 .r-luogo { background: var(--c-luogo); color: var(--fg); box-shadow: 0 0 0 1px var(--c-luogo-bordo); }
 
-@media (prefers-reduced-motion: reduce) {
-  .acc-corpo, .tasto.attivo::after, #lettore .suona .ic path:last-child, .btn[aria-busy=true] .ic, #vetrina.nuova .aiuto { animation: none; }
-  #vetrina .aiuto { opacity: 1; }
-  .foglio, #avviso, #lente, #lente img, #vetrina, details.acc > summary::after, .volto-foto { transition-duration: .01s; }
-  * { scroll-behavior: auto !important; }
-}
-
 /* Le transizioni tra stati (index.html, transizione()): le barre fisse restano ferme, la pagina
    si dissolve; per Avanti, uno stacco: la scena finita esce a sinistra, la nuova entra da destra */
 nav.schede { view-transition-name: schede; }
@@ -756,7 +756,8 @@ nav.schede { view-transition-name: schede; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
 html[data-transizione="taglio"]::view-transition-old(root) { animation: .22s cubic-bezier(.4, 0, 1, 1) both stacco-esce; }
 html[data-transizione="taglio"]::view-transition-new(root) { animation: .46s cubic-bezier(.16, 1, .3, 1) both stacco-entra; }
-@keyframes stacco-esce { to { opacity: 0; transform: translateX(-6%); filter: blur(3px); } }
+/* La scena finita non sbiadisce: scivola e si sfoca sotto la nuova, che le si posa sopra (niente buco di luce) */
+@keyframes stacco-esce { to { transform: translateX(-6%); filter: blur(3px); } }
 @keyframes stacco-entra { from { opacity: 0; transform: translateX(9%); } }
 /* La lente e la vetrina si aprono dal buio, l'immagine si posa */
 #lente, #vetrina { transition: opacity .22s ease; }
@@ -764,6 +765,13 @@ html[data-transizione="taglio"]::view-transition-new(root) { animation: .46s cub
 @starting-style {
   #lente, #vetrina { opacity: 0; }
   #lente img { transform: scale(.96); }
+}
+/* Movimento ridotto: dopo tutte le transizioni, perché vinca su ciascuna */
+@media (prefers-reduced-motion: reduce) {
+  .acc-corpo, .tasto.attivo::after, #lettore .suona .ic path:last-child, .btn[aria-busy=true] .ic, #vetrina.nuova .aiuto { animation: none; }
+  #vetrina .aiuto { opacity: 1; }
+  .foglio, #avviso, #lente img, #vetrina img, details.acc > summary::after, .volto-foto { transition-duration: .01s; }
+  * { scroll-behavior: auto !important; }
 }
 
 
@@ -963,7 +971,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "1e49ec97adb0";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "52af0fd70130";
 const CHIAVE_SALVATA = "taccuino-chiave", CACHE_MEDIA = "taccuino-media";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -2405,10 +2413,15 @@ const Suoni = {
 const Onda = {
   storia: [], raf: 0, ultimo: 0, livello: 0,
   ridotto: matchMedia("(prefers-reduced-motion: reduce)"),
-  avvia() { if (!this.raf && !document.hidden) this.raf = requestAnimationFrame(t => this.giro(t)); },
+  avvia() {
+    // Un'onda appena messa nella pagina si disegna subito (anche dentro una transizione), poi il giro
+    this.tele().filter(c => c.width !== Math.round(c.clientWidth * (devicePixelRatio || 1))).forEach(c => this.disegna(c));
+    if (!this.raf && !document.hidden) this.raf = requestAnimationFrame(t => this.giro(t));
+  },
+  tele() { return [...document.querySelectorAll("canvas.onda")].filter(c => c.offsetParent && c.getBoundingClientRect().bottom > 0 && c.getBoundingClientRect().top < innerHeight); },
   giro(t) {
     this.raf = 0;
-    const tele = [...document.querySelectorAll("canvas.onda")].filter(c => c.offsetParent && c.getBoundingClientRect().bottom > 0 && c.getBoundingClientRect().top < innerHeight);
+    const tele = this.tele();
     if (!Suoni.suona() || document.hidden) { this.storia = []; this.livello = 0; tele.forEach(c => this.disegna(c)); return; }
     // Con il movimento ridotto niente scorrimento: un vumetro calmo, due volte al secondo
     if (t - this.ultimo > (this.ridotto.matches ? 500 : 33)) {
