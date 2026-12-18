@@ -679,7 +679,7 @@ details.lettura > summary::before { content: ""; width: 15px; height: 15px; flex
 .suggerimenti p { margin: 0; padding: .7rem 0; color: var(--fg-3); font-size: .88rem; }
 /* impeccable-disable radial-spotlight-glow: è la griglia a puntini, non un alone */
 #rete-tela { flex: 1; min-height: 0; position: relative; overflow: hidden; background: radial-gradient(circle, var(--punti) 1px, transparent 1px) 0 0 / 22px 22px; }
-#rete-tela svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+#rete-svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 .zoom { position: absolute; right: .7rem; top: .7rem; display: grid; margin: 0; padding: 0; overflow: hidden; }
 .zoom .btn { border: 0; border-radius: 0; background: none; }
 .zoom .btn + .btn { border-top: 1px solid var(--bordo-2); }
@@ -971,7 +971,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "52af0fd70130";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "213a46bf4e40";
 const CHIAVE_SALVATA = "taccuino-chiave", CACHE_MEDIA = "taccuino-media";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
