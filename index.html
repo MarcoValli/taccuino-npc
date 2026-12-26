@@ -966,6 +966,22 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 .medievale .npc-titolo h1 { font-family: var(--capitale); font-weight: 400; letter-spacing: 0; }
 @media (min-width: 721px) { .npc-tela { border-radius: 0 0 var(--r-scatola) var(--r-scatola); } }
 
+/* ---------- Tatuaggi ---------- */
+.tat-filtri { margin: .6rem 0 .2rem; }
+.tat-nota { color: var(--fg-2); font-size: .86rem; margin: .4rem 0; }
+.tat { margin-top: .9rem; overflow: hidden; padding: 0; }
+.tat-disegno { background: #fff; display: flex; justify-content: center; border-bottom: 1px solid var(--bordo); }
+.tat-disegno img { width: min(100%, 280px); aspect-ratio: 1; object-fit: contain; display: block; cursor: zoom-in; }
+.tat-testo { padding: .8rem 1rem 1rem; }
+.tat h2 { font: var(--peso-titolo) 1.3rem/1.2 var(--font-titolo); letter-spacing: var(--spazio-titolo); margin: .45rem 0 .2rem; }
+.tat-parte { margin-top: .7rem; }
+.tat-parte .md p { margin: .25rem 0; font-size: .93rem; line-height: 1.5; }
+.tat details { margin-top: .7rem; }
+.et.ko { background: rgba(242,101,95,.12); color: var(--rosso); }
+@media (min-width: 640px) { .tat { display: grid; grid-template-columns: 240px 1fr; } .tat-disegno { border-bottom: 0; border-right: 1px solid var(--bordo); align-items: flex-start; } }
+
+.segmenti:has(> :nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+
 </style>
 </head>
 <body>
@@ -1013,6 +1029,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
   <section id="v-npc" class="vista"></section>
   <section id="v-npc-scheda" class="vista"></section>
   <section id="v-pg" class="vista"></section>
+  <section id="v-tatuaggi" class="vista"></section>
   <section id="v-sessioni" class="vista"></section>
   <section id="v-suoni" class="vista"></section>
   <section id="v-cerca" class="vista"></section>
@@ -1033,7 +1050,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "85e98a40e566";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "2f0db234ee10";
 const CHIAVE_SALVATA = "taccuino-chiave", CACHE_MEDIA = "taccuino-media";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -1297,7 +1314,8 @@ function segmentiPersonaggi(attivo) {
   const npc = document.querySelectorAll("#v-npc details.npc").length;
   return `<div class="segmenti" role="tablist" aria-label="Personaggi">
     <a role="tab" href="#npc" aria-selected="${attivo === "npc"}">NPC <span class="conta">${npc}</span></a>
-    <a role="tab" href="#pg" aria-selected="${attivo === "pg"}">PG <span class="conta">${DATI.pg.length}</span></a></div>`;
+    <a role="tab" href="#pg" aria-selected="${attivo === "pg"}">PG <span class="conta">${DATI.pg.length}</span></a>
+    ${DATI.tatuaggi ? `<a role="tab" href="#tatuaggi" aria-selected="${attivo === "tatuaggi"}">Tatuaggi</a>` : ""}</div>`;
 }
 function preparaNpc() {
   const v = $("#v-npc");
@@ -1457,6 +1475,39 @@ function schedaNpc(id) {
     window.addEventListener("resize", tocca);
   }
   v._aggiorna();
+}
+
+/* ---------- Tatuaggi: il set di ogni classe, uno per uno ---------- */
+function vistaTatuaggi(scelta) {
+  const v = $("#v-tatuaggi");
+  const T = DATI.tatuaggi;
+  if (!T) { v.innerHTML = `<div class="pagina"><p class="vuoto">Nessun tatuaggio.</p></div>`; return; }
+  const attiva = T.classi.find(c => c.id === scelta) || T.classi.find(c => c.id === localStorage.getItem("taccuino-tatuaggi")) || T.classi[0];
+  localStorage.setItem("taccuino-tatuaggi", attiva.id);
+  const chip = T.classi.map(c => `<button type="button" class="filtro" data-classe="${c.id}" aria-pressed="${c === attiva}">${esc(c.classe.replace(/ \(.*\)/, ""))} · ${esc(c.pg)}</button>`).join("");
+  const parte = (titolo, html, classe = "") => html ? `<div class="tat-parte ${classe}"><div class="etichetta">${titolo}</div><div class="md">${html}</div></div>` : "";
+  const carte = attiva.voci.map(t => `<article class="tat scatola">
+      ${t.img ? `<div class="tat-disegno">${imgTag(t.img, "", "medio")}</div>` : ""}
+      <div class="tat-testo">
+        <div class="etichette"><span class="et s">${esc(t.livello)}</span><span class="et">dal ${esc(t.dal)}</span>
+          <span class="et">${esc(t.oro)}</span><span class="et ko">${esc(t.costo)}</span></div>
+        <h2>${esc(t.nome)}</h2>
+        ${parte("Effetto", t.effetto)}${parte("Aspetto", t.aspetto)}${parte("Effetto collaterale", t.collaterale)}
+        ${t.scambio ? fisa({ titolo: "Lo scambio · da leggere all'incisione", corpo: `<div class="md">${t.scambio}</div>`, classe: "quieta avviso" }) : ""}
+      </div></article>`).join("");
+  v.innerHTML = `<div class="pagina"><h1 class="titolo">Personaggi</h1>${segmentiPersonaggi("tatuaggi")}
+    <div class="filtri tat-filtri">${chip}</div>
+    ${attiva.nota ? `<p class="tat-nota">${attiva.nota}</p>` : ""}
+    <p class="tat-nota">Prezzo dichiarato in oro. La caratteristica persa la scopre il giocatore all'incisione: non dirla prima.</p>
+    ${carte}
+    ${attiva.foglio ? fisa({ titolo: "Il foglio da mostrare al giocatore", corpo: figura(attiva.foglio), classe: "quieta" }) : ""}
+    ${passaA("Regole dei tatuaggi", hashDoc(T.doc, "regole"))}</div>`;
+  v.querySelectorAll("[data-classe]").forEach(b => b.addEventListener("click", () => {
+    history.replaceState(null, "", "#tatuaggi/" + b.dataset.classe);
+    vistaTatuaggi(b.dataset.classe);
+  }));
+  caricaImmagini(v);
+  v.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => caricaImmagini(d)));
 }
 
 /* ---------- PG ---------- */
@@ -3255,7 +3306,7 @@ function mostra(nome) {
   PannelloAudio.chiudi(true);
   Lente.chiudi(true);
   document.body.style.overflow = nome === "rete" ? "hidden" : "";
-  const tab = { npc: "personaggi", "npc-scheda": "personaggi", pg: "personaggi", impostazioni: "cerca", doc: null }[nome] ?? nome;
+  const tab = { npc: "personaggi", "npc-scheda": "personaggi", pg: "personaggi", tatuaggi: "personaggi", impostazioni: "cerca", doc: null }[nome] ?? nome;
   document.querySelectorAll("nav.schede a").forEach(a => {
     a.classList.toggle("attiva", a.dataset.v === tab);
     if (a.dataset.v === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -3263,7 +3314,7 @@ function mostra(nome) {
   aggiornaRitorno();
 }
 // La scheda Personaggi ricorda se l'ultima volta erano aperti gli NPC o i PG
-function ultimaPersonaggi() { return localStorage.getItem("taccuino-personaggi") === "pg" ? "#pg" : "#npc"; }
+function ultimaPersonaggi() { const u = localStorage.getItem("taccuino-personaggi"); return u === "pg" ? "#pg" : u === "tatuaggi" ? "#tatuaggi" : "#npc"; }
 function vai() {
   if (hashCorrente !== null) posizioni[hashCorrente] = window.scrollY;
   let h = decodeURIComponent(location.hash.slice(1));
@@ -3291,6 +3342,9 @@ function vai() {
   }
   if (h === "pg") { localStorage.setItem("taccuino-personaggi", "pg"); mostra("pg"); vistaPg(); ripristina(); return; }
   if (h.startsWith("pg/")) { mostra("pg"); schedaPg(h.slice(3)); ripristina(); return; }
+  if (h === "tatuaggi" || h.startsWith("tatuaggi/")) {
+    localStorage.setItem("taccuino-personaggi", "tatuaggi"); mostra("tatuaggi"); vistaTatuaggi(h.slice(9)); ripristina(); return;
+  }
   if (h === "sessioni") { mostra("sessioni"); vistaSessioni(); ripristina(); return; }
   if (h.startsWith("s/")) {
     const [dir, scena] = h.slice(2).split("::");
