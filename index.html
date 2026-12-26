@@ -739,7 +739,7 @@ svg image.mini { filter: var(--filtro-ritratto); }
 #v-npc .corpo ul { padding-left: 1.15rem; }
 #v-npc .corpo a { color: var(--fg); }
 #v-npc details.segreti { margin-top: .8rem; }
-#v-npc details.segreti > summary::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+:is(#v-npc, #v-npc-scheda) details.segreti > summary::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
   -webkit-mask: var(--ic-lucchetto) center / contain no-repeat; mask: var(--ic-lucchetto) center / contain no-repeat; }
 #v-npc .figura img { max-height: 46vh; object-fit: cover; object-position: top; }
 
@@ -927,6 +927,45 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 .notte .et.l { color: var(--fg-2); background: rgba(234,217,184,.08); }
 .notte .et.k { color: #ec8a76; background: rgba(224,113,92,.12); }
 
+/* ---------- NPC: elenco semplice e pagina con il ritratto che si stringe ---------- */
+#v-npc details.npc > summary .etichette { display: none; }
+#v-npc details.npc > summary .riga { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+#v-npc details.npc > summary::after { transform: rotate(-90deg); }
+#v-npc details.npc > .corpo { display: none; }
+.npc-pag { overflow-anchor: none; }
+.npc-eroe { --basso: calc(58px + env(safe-area-inset-top)); position: relative; }
+.npc-tela { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: min(100%, 720px); z-index: 6;
+  overflow: hidden; background: var(--bg-1); --p: 0; }
+.npc-tela > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%;
+  filter: var(--filtro-immagine); cursor: zoom-in; transform: scale(calc(1 + var(--p) * .08)); transform-origin: 50% 20%; }
+.npc-velo { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(0,0,0,.82), rgba(0,0,0,.25) 45%, transparent 70%),
+    rgba(0,0,0, calc(var(--p) * .55)); }
+.npc-tela > .btn.sopra { position: absolute; top: calc(.7rem + env(safe-area-inset-top)); left: .8rem; z-index: 1; }
+.npc-titolo { position: absolute; left: 0; right: 0; bottom: 0; color: var(--su-immagine); pointer-events: none;
+  padding: 0 1rem calc(1rem - var(--p) * .1rem) calc(1rem + var(--p) * 4.6rem); }
+.npc-titolo h1 { margin: 0; font: var(--peso-titolo) calc(1.9rem - var(--p) * .85rem)/1.1 var(--font-titolo); letter-spacing: -.03em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+.npc-titolo h1 small { font-size: .55em; font-weight: 400; opacity: .85; }
+.npc-titolo .riga { font-size: .9rem; margin-top: .3rem; opacity: calc(1 - var(--p) * 2.2); max-height: calc((1 - var(--p)) * 3.2em); overflow: hidden; }
+.npc-tela.chiusa { border-bottom: 1px solid var(--bordo); }
+.npc-pag.con-foto > .pagina { padding-top: 1rem; }
+.npc-pag .pagina > .etichette { margin: 0 0 .6rem; }
+.npc-pag .pagina > .riga { color: var(--fg-2); margin: .2rem 0 .6rem; }
+.npc-corpo h3 { font: 500 calc(.68rem * var(--scala-etichetta)) var(--font-etichetta); text-transform: var(--maiuscolo);
+  letter-spacing: var(--spazio-etichetta); color: var(--colore-etichetta); margin: 1.2rem 0 .3rem; }
+.npc-corpo p, .npc-corpo ul { margin: .4rem 0; line-height: 1.55; }
+.npc-corpo ul { padding-left: 1.15rem; }
+.npc-corpo a { color: var(--fg); }
+.npc-corpo blockquote { margin: .8rem 0; padding: .65rem .9rem; border: 1px solid var(--citazione-bordo); background: var(--citazione-sfondo);
+  border-radius: var(--r); font-style: italic; }
+.npc-corpo .stato { margin: .9rem 0; padding: .7rem .9rem; border-radius: var(--r); background: var(--bg-2); font-size: .92rem; line-height: 1.5; }
+.npc-corpo details.segreti { margin-top: 1rem; }
+.npc-stat { margin-top: 1.2rem; }
+.npc-stat .md table { font-size: .85rem; }
+.medievale .npc-titolo h1 { font-family: var(--capitale); font-weight: 400; letter-spacing: 0; }
+@media (min-width: 721px) { .npc-tela { border-radius: 0 0 var(--r-scatola) var(--r-scatola); } }
+
 </style>
 </head>
 <body>
@@ -972,6 +1011,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
   <div id="velo" hidden></div>
   <aside id="foglio" class="foglio" role="dialog" aria-labelledby="foglio-titolo"></aside>
   <section id="v-npc" class="vista"></section>
+  <section id="v-npc-scheda" class="vista"></section>
   <section id="v-pg" class="vista"></section>
   <section id="v-sessioni" class="vista"></section>
   <section id="v-suoni" class="vista"></section>
@@ -993,7 +1033,7 @@ body.medievale.notte ::selection { background: rgba(224,113,92,.3); }
 
 <script>
 "use strict";
-const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "2e80ff163b34";
+const SALE = "OvHVEp2xDKu9NS7DpzfsqA==", ITER = 600000, VERSIONE = "85e98a40e566";
 const CHIAVE_SALVATA = "taccuino-chiave", CACHE_MEDIA = "taccuino-media";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const a64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -1307,7 +1347,8 @@ function preparaNpc() {
     const imgs = (s.dataset.img || "").split(" ").filter(id => DATI.imgs[id]);
     if (imgs.length) corpo.insertAdjacentHTML("afterbegin", imgs.map(figura).join(""));
     if (s.dataset.doc && DATI.docs[s.dataset.doc]) corpo.insertAdjacentHTML("beforeend", passaA("Documento completo", hashDoc(s.dataset.doc)));
-    s.addEventListener("toggle", () => { if (s.open) caricaImmagini(s); });
+    // La riga apre la pagina dell'NPC: niente fisarmonica nell'elenco
+    $("summary", s).addEventListener("click", ev => { ev.preventDefault(); location.hash = "#npc/" + s.id; });
     s._testo = norm(s.textContent);
   });
   function aggiorna() {
@@ -1345,11 +1386,77 @@ function preparaNpc() {
     const dest = document.getElementById(id);
     if (dest && dest.matches("details.npc")) apriNpc(dest);
   };
-  function apriNpc(dest) {
-    if (dest.hidden) { cerca.value = ""; bottoni[0].click(); }
-    dest.open = true;
-    dest.scrollIntoView({ behavior: "smooth", block: "start" });
+  function apriNpc(dest) { location.hash = "#npc/" + dest.id; }
+}
+
+/* ---------- La pagina di un NPC ----------
+   I dati vengono dalla carta dell'elenco (indice-npc.html); la scheda di combattimento dalla
+   sezione "Scheda" del suo documento. Il ritratto in alto si stringe mentre si scorre e torna
+   grande quando si risale in cima, come le intestazioni delle app. */
+function sezioneDoc(percorso, titolo) {
+  const d = percorso && DATI.docs[percorso];
+  if (!d) return "";
+  const t = document.createElement("div");
+  t.innerHTML = d.h;
+  const h = [...t.querySelectorAll("h2")].find(x => norm(x.textContent.trim()) === norm(titolo));
+  if (!h) return "";
+  const pezzi = [];
+  for (let n = h.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) pezzi.push(n.outerHTML);
+  return pezzi.join("");
+}
+function schedaNpc(id) {
+  const v = $("#v-npc-scheda");
+  const s = document.querySelector(`#v-npc details.npc[id="${CSS.escape(id)}"]`);
+  v._aggiorna = null;
+  if (!s) { v.innerHTML = `<div class="pagina">${indietro("NPC", "#npc")}<p class="vuoto">NPC non trovato.</p></div>`; return; }
+  const imgs = (s.dataset.img || "").split(" ").filter(i => DATI.imgs[i]);
+  const nome = $(".nome", s).innerHTML, riga = $(".riga", s)?.innerHTML || "", et = $(".etichette", s)?.innerHTML || "";
+  const corpo = $(".corpo", s).cloneNode(true);
+  corpo.querySelectorAll(":scope > .figura, :scope > .gruppo-btn").forEach(e => e.remove());
+  corpo.querySelectorAll('a[href^="#"]').forEach(a => {
+    const dest = a.getAttribute("href").slice(1);
+    if (document.querySelector(`#v-npc details.npc[id="${CSS.escape(dest)}"]`)) a.setAttribute("href", "#npc/" + dest);
+  });
+  const doc = s.dataset.doc && DATI.docs[s.dataset.doc] ? s.dataset.doc : "";
+  const scheda = doc.startsWith("npc/") ? sezioneDoc(doc, "Scheda") : "";
+  const ritratto = imgs[0];
+  v.innerHTML = `<div class="npc-pag${ritratto ? " con-foto" : ""}">
+    ${ritratto ? `<div class="npc-eroe"><div class="npc-tela">${imgTag(ritratto)}<div class="npc-velo"></div>
+      ${indietro("NPC", "#npc", "sopra")}
+      <div class="npc-titolo"><h1>${nome}</h1>${riga ? `<div class="riga">${riga}</div>` : ""}</div></div></div>` : ""}
+    <div class="pagina">
+      ${ritratto ? "" : `${indietro("NPC", "#npc")}<h1 class="titolo">${nome}</h1>${riga ? `<p class="riga">${riga}</p>` : ""}`}
+      ${et ? `<div class="etichette">${et}</div>` : ""}
+      <div class="npc-corpo">${corpo.innerHTML}</div>
+      ${scheda ? fisa({ titolo: "Scheda", corpo: `<div class="md">${scheda}</div>`, sezione: true, aperto: true, classe: "npc-stat" }) : ""}
+      ${imgs.length > 1 ? `<h2 class="gruppo">Altre immagini</h2>${galleria(imgs.slice(1))}` : ""}
+      ${doc ? passaA("Documento completo", hashDoc(doc)) : ""}
+    </div></div>`;
+  caricaImmagini(v);
+  const eroe = $(".npc-eroe", v);
+  if (!eroe) return;
+  const tela = $(".npc-tela", eroe);
+  v._aggiorna = () => {
+    const alto = Math.round(Math.min(innerHeight * .58, 560));
+    const basso = parseFloat(getComputedStyle(eroe).getPropertyValue("--basso")) || 72;
+    eroe.style.height = alto + "px";
+    const h = Math.max(basso, alto - window.scrollY);
+    tela.style.height = h + "px";
+    tela.style.setProperty("--p", ((alto - h) / (alto - basso)).toFixed(3));
+    tela.classList.toggle("chiusa", h <= basso + 1);
+  };
+  if (!v._ascolta) {
+    v._ascolta = true;
+    let atteso = false;
+    const tocca = () => {
+      if (atteso || v.hidden || !v._aggiorna) return;
+      atteso = true;
+      requestAnimationFrame(() => { atteso = false; v._aggiorna && v._aggiorna(); });
+    };
+    window.addEventListener("scroll", tocca, { passive: true });
+    window.addEventListener("resize", tocca);
   }
+  v._aggiorna();
 }
 
 /* ---------- PG ---------- */
@@ -3148,7 +3255,7 @@ function mostra(nome) {
   PannelloAudio.chiudi(true);
   Lente.chiudi(true);
   document.body.style.overflow = nome === "rete" ? "hidden" : "";
-  const tab = { npc: "personaggi", pg: "personaggi", impostazioni: "cerca", doc: null }[nome] ?? nome;
+  const tab = { npc: "personaggi", "npc-scheda": "personaggi", pg: "personaggi", impostazioni: "cerca", doc: null }[nome] ?? nome;
   document.querySelectorAll("nav.schede a").forEach(a => {
     a.classList.toggle("attiva", a.dataset.v === tab);
     if (a.dataset.v === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -3200,8 +3307,14 @@ function vai() {
   if (h === "impostazioni") { mostra("impostazioni"); vistaImpostazioni(); window.scrollTo(0, 0); return; }
   if (h === "suoni") { mostra("suoni"); Suoni.vista(); ripristina(); return; }
   localStorage.setItem("taccuino-personaggi", "npc");
+  if (h.startsWith("npc/")) {
+    mostra("npc-scheda"); schedaNpc(h.slice(4));
+    if (torna) ripristina(); else window.scrollTo(0, 0);
+    $("#v-npc-scheda")._aggiorna?.();
+    return;
+  }
   mostra("npc");
-  if (h.startsWith("npc/")) $("#v-npc")._apri(h.slice(4)); else ripristina();
+  ripristina();
 }
 function avvia() {
   document.getElementById("blocco").hidden = true;
