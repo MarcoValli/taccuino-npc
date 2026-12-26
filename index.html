@@ -518,11 +518,11 @@ nav.schede a.attiva::before { content: ""; position: absolute; top: 0; width: 28
 /* La copertina: l'immagine arriva ai bordi e in cima allo schermo, poi sfuma nella pagina sotto il titolo */
 .copertina { position: relative; }
 .copertina.con-media { margin: calc(-.9rem - env(safe-area-inset-top)) -1rem 0; }
-.copertina.con-media img.media { aspect-ratio: 4 / 3; max-height: 54vh; border-radius: 0; cursor: zoom-in;
+.copertina.con-media img.media { aspect-ratio: 16 / 9; max-height: 34vh; border-radius: 0; cursor: zoom-in;
   -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,.55) 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 40%, rgba(0,0,0,.55) 72%, transparent 100%); }
 .copertina.con-media .sopra { position: absolute; top: calc(.75rem + env(safe-area-inset-top)); left: .8rem; }
-.copertina.con-media h1.titolo { position: relative; margin: -2.6rem 1rem .4rem; font-size: 2.15rem; line-height: 1.05; text-wrap: balance;
+.copertina.con-media h1.titolo { position: relative; margin: -2.2rem 1rem .3rem; font-size: 1.85rem; line-height: 1.05; text-wrap: balance;
   text-shadow: 0 1px 10px var(--bg); }
 .btn.sopra { background: rgba(10,10,10,.55); color: #f4f4f4; border-color: transparent; }
 .btn.sopra:hover { background: rgba(10,10,10,.7); color: #fff; }
@@ -540,22 +540,54 @@ canvas.onda { display: block; flex: 1; min-width: 0; height: 30px; color: inheri
 .tempo.oltre { color: var(--rosso); }
 .palco.con-media .tempo.oltre { color: #ffb19f; }
 .seg { margin: .5rem -1rem .2rem; padding: .5rem 1rem; }
-.atto { margin-top: .4rem; }
-.atto + .atto { margin-top: 1.4rem; }
-.atto-titolo { font: 600 .86rem/1.3 var(--font); color: var(--fg-2); margin: .6rem 0 .15rem; }
-.atto-intro { font-size: .88rem; color: var(--fg-2); }
+/* In testa alla sessione: data e presenti in una riga, che si apre */
+.meta-sessione { margin: 0 0 .4rem; color: var(--fg-2); font-size: .86rem; }
+.meta-sessione > summary { list-style: none; cursor: pointer; padding: .25rem 0 .45rem; line-height: 1.4; -webkit-tap-highlight-color: transparent; }
+.meta-sessione > summary::-webkit-details-marker { display: none; }
+.meta-sessione[open] > summary { display: none; }
+.meta-sessione .md ul { margin: 0 0 .5rem; padding-left: 1.1rem; }
+/* Le schede della sessione: una parte alla volta, la barra resta in alto */
+.barra-schede { margin: 0 -1rem; padding: .45rem 1rem; }
+.schede-sessione { margin: 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr);
+  overflow-x: auto; scrollbar-width: none; }
+.schede-sessione::-webkit-scrollbar { display: none; }
+.schede-sessione a { padding: 0 .7rem; font-size: .88rem; white-space: nowrap; }
+.pannello { padding-top: .5rem; }
+.pannello > .gruppo:first-child { margin-top: .9rem; }
+.pannello > .md.promemoria > details.acc:first-child { margin-top: .3rem; }
+/* Non dire: corto, tinto di rosso, sopra le scene */
+details.acc.non-dire { margin: .6rem 0 .4rem; padding: 0 .9rem; border: 1px solid var(--bordo-avviso); border-radius: var(--r);
+  background: var(--tinta-avviso); }
+details.acc.non-dire > summary { min-height: 42px; padding: .45rem 0; font-size: .92rem; font-weight: var(--peso-titolo); }
+details.acc.non-dire .md { font-size: .9rem; }
+details.acc.non-dire .md ul { margin: 0; padding-left: 1.1rem; }
+details.acc.non-dire .md li + li { margin-top: .3rem; }
+details.acc.non-dire > .acc-corpo { padding-bottom: .7rem; }
+details.acc.non-dire hr { display: none; }
+.voci details.voce-materiale > summary { min-height: 52px; }
+details.acc.resoconto-sessione { margin-top: .3rem; border-bottom: 1px solid var(--bordo); }
+details.acc.resoconto-sessione > summary { min-height: 48px; font-weight: var(--peso-titolo); }
+/* Blocchi e scene: il blocco è un titolo con spazio sopra, la scena una riga col titolo davanti */
+.atto { margin-top: 1rem; }
+.atto + .atto { margin-top: 2rem; }
+.atto-titolo { font: var(--peso-titolo) 1.05rem/1.3 var(--font-titolo); letter-spacing: var(--spazio-titolo); color: var(--fg); margin: 0 0 .15rem; }
+.atto-intro { font-size: .86rem; color: var(--fg-3); }
+.atto-intro + details.scena { margin-top: .3rem; }
 .atto-intro p { margin: .2rem 0 .4rem; }
 .atto details.scena { border-top: 1px solid var(--bordo); scroll-margin-top: 64px; }
 .atto details.scena:last-child { border-bottom: 1px solid var(--bordo); }
 details.scena > summary { align-items: flex-start; padding: .8rem 0; min-height: 56px; }
 details.scena > summary::after { align-self: center; }
-.sc-intest { font-size: calc(.8125rem * var(--scala-etichetta)); letter-spacing: .03em; }
+.sc-intest { font: 400 .8125rem/1.35 var(--font); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.scena[open] .sc-intest { white-space: normal; }
 .sc-titolo { margin: 0; font: var(--peso-titolo) 1.02rem/1.3 var(--font-titolo); letter-spacing: var(--spazio-titolo); color: var(--fg); }
 .sc-corso { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; font: 600 .8125rem/1.2 var(--font-controllo); color: var(--attivo); }
 .sc-corso::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.sc-audio { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin-top: .1rem; }
+.sc-audio { display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
+/* Aperta, la scena ha i suoi pulsanti: il riassunto dell'audio non serve */
+details.scena[open] .sc-audio { display: none; }
 .sc-durata { font: .8125rem var(--font-numeri); color: var(--fg-3); margin-top: .35rem; font-variant-numeric: lining-nums tabular-nums; }
-.au { display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; color: var(--fg-2); }
+.au { display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; color: var(--fg-3); }
 .au.zitto { color: var(--fg-3); }
 /* La console: Avvia a tutta larghezza (si centra anche al buio), poi i singoli suoni */
 .console { display: grid; gap: .5rem; padding: 0 0 .8rem; margin: 0 0 .7rem; border-bottom: 1px solid var(--bordo); }
@@ -1530,15 +1562,10 @@ function sessione(dir, scenaDaAprire) {
   const resto = altri.filter(p => !promemoria.includes(p) && !spunti.includes(p));
   const capitoli = s.toc.filter(([l]) => l === 2 || l === 3).map(([l, t, id]) =>
     `<li class="l${l}"><a href="${hashDoc(principale, id)}">${esc(t)}</a></li>`).join("");
+  // Le parti della sessione sono schede: se ne vede una alla volta, così niente sta allo stesso
+  // livello di tutto il resto. Dentro una scheda al massimo una fisarmonica per voce.
   const aperti = JSON.parse(localStorage.getItem("taccuino-aperti") || "{}");
-  // Con la sceneggiatura si parte dalle scene; senza, dalla traccia
-  const DEFAULT_APERTI = conScene ? ["s-resoconto", "s-scene", "s-nondire", "m-tavolo"] : ["s-resoconto", "s-traccia", "s-nondire", "s-scena", "m-tavolo"];
-  const aperto = id => id in aperti ? aperti[id] : DEFAULT_APERTI.includes(id);
-  const sez = [];
-  const riquadro = (id, titolo, corpo, classe = "", conta = "") => {
-    sez.push([id, titolo]);
-    return fisa({ id, titolo, corpo, classe, conta, aperto: aperto(id), sezione: true });
-  };
+  const aperto = (id, base) => id in aperti ? aperti[id] : base;
   const traccia = s.traccia ? `${comandiFisarmonica()}<div class="md traccia">${s.traccia}</div>` : "";
   // Chi c'è: una galleria di volti (l'iniziale nel colore del ruolo, se manca il ritratto)
   const volto = n => {
@@ -1547,68 +1574,93 @@ function sessione(dir, scenaDaAprire) {
       <span class="volto-nome"><i class="punto r-${ruoloDi(n)}"></i>${esc(n.etichetta || n.nome)}</span></button>`;
   };
   const chips = lista => `<div class="galleria volti">${lista.map(volto).join("")}</div>`;
-  let html = "";
-  if (s.resoconto) html += riquadro("s-resoconto", "Com'è andata", `<div class="md">${s.resoconto}</div>`);
-  if (conScene) html += riquadro("s-scene", "Scene", Regia.html(s), "", Regia.elenco(s).length);
-  else if (traccia) html += riquadro("s-traccia", "La traccia", traccia);
-  if (s.nonDire) html += riquadro("s-nondire", "Non dire", `<div class="md">${s.nonDire}</div>`, "avviso");
-  if (nodi.length) html += riquadro("s-scena", "Personaggi", `${pg.length ? `<h3 class="gruppo">Giocatori</h3>${chips(pg)}` : ""}
-    ${npc.length ? `<h3 class="gruppo">NPC</h3>${chips(npc)}` : ""}`, "", nodi.length);
-  // Il materiale: ciò che si consulta ogni tanto, una fisarmonica per voce
+  // Il "Non dire" sta sopra le scene (o la traccia): corto, rosso, si chiude e resta chiuso
+  const nonDire = s.nonDire ? fisa({ id: "s-nondire", titolo: "Non dire", corpo: `<div class="md nondire">${s.nonDire}</div>`,
+    classe: "avviso non-dire", aperto: aperto("s-nondire", true) }) : "";
+  const voce = (id, titolo, corpo, conta = "", base = false) =>
+    fisa({ id, titolo, corpo, conta, aperto: aperto(id, base), classe: "voce-materiale" });
+  const schede = [];
+  // Giocata la sessione, il resoconto apre la prima scheda (al massimo quattro schede: stanno in una riga)
+  const resoconto = s.resoconto ? fisa({ id: "s-resoconto", titolo: "Com'è andata", corpo: `<div class="md resoconto">${s.resoconto}</div>`,
+    classe: "resoconto-sessione", aperto: aperto("s-resoconto", true) }) : "";
+  if (conScene) schede.push(["scene", "Scene", resoconto + nonDire + Regia.html(s)]);
+  else if (traccia || nonDire || resoconto) schede.push(["traccia", "Traccia", resoconto + nonDire + traccia]);
+  // Al tavolo: ciò che si guarda durante la serata (promemoria e spunti), una fisarmonica per sezione
+  const tavolo = [...promemoria.map(p => `<div class="md promemoria">${corpoDoc(p)}</div>`),
+    ...spunti.map(p => `<h2 class="gruppo">Spunti per improvvisare</h2><div class="md spunti">${corpoDoc(p)}</div>`)].join("");
+  if (tavolo) schede.push(["tavolo", "Al tavolo", tavolo]);
+  if (nodi.length) schede.push(["chi", "Chi c'è", `${pg.length ? `<h2 class="gruppo">Giocatori</h2>${chips(pg)}` : ""}
+    ${npc.length ? `<h2 class="gruppo">NPC</h2>${chips(npc)}` : ""}`]);
+  // Materiale: ciò che si consulta ogni tanto, una voce chiusa per tipo
   const voci = [];
-  promemoria.forEach(p => voci.push(["m-tavolo", "Al tavolo", `<div class="md promemoria">${corpoDoc(p)}</div>`]));
-  if (conScene && traccia) voci.push(["m-traccia", "La traccia", traccia]);
-  spunti.forEach(p => voci.push(["m-spunti", "Spunti per improvvisare", `<div class="md spunti">${corpoDoc(p)}</div>`]));
-  if (incontri) voci.push(["m-incontri", "Incontri e luoghi", incontri, nIncontri]);
-  if (s.imgs.length) voci.push(["m-immagini", "Immagini", galleria(s.imgs), s.imgs.length]);
-  if (capitoli) voci.push(["m-capitoli", "Capitoli della sessione", `<ol class="indice">${capitoli}</ol>${passaA("Apri il documento intero", hashDoc(principale))}`]);
-  if (resto.length) voci.push(["m-altri", "Altri documenti", `<div class="elenco">${resto.map(voceDoc).join("")}</div>`, resto.length]);
-  if (voci.length) html += riquadro("s-materiale", "Materiale", `<div class="elenco">${voci.map(([id, titolo, corpo, conta]) =>
-    fisa({ id, titolo, corpo, conta: conta || "", aperto: aperto(id), classe: "voce-materiale" })).join("")}</div>`);
-  // La copertina: il luogo della sessione a tutta larghezza, che sfuma nella pagina, con il titolo sopra
+  if (incontri) voci.push(voce("m-incontri", "Incontri e luoghi", incontri, nIncontri));
+  if (s.imgs.length) voci.push(voce("m-immagini", "Immagini", galleria(s.imgs), s.imgs.length));
+  if (conScene && traccia) voci.push(voce("m-traccia", "La traccia", traccia));
+  if (capitoli) voci.push(voce("m-capitoli", "Capitoli della sessione", `<ol class="indice">${capitoli}</ol>${passaA("Apri il documento intero", hashDoc(principale))}`));
+  if (resto.length) voci.push(voce("m-altri", "Altri documenti", `<div class="elenco">${resto.map(voceDoc).join("")}</div>`, resto.length));
+  if (voci.length) schede.push(["materiale", "Materiale", `<div class="elenco voci">${voci.join("")}</div>`]);
+  // La scheda di partenza: la scena richiesta o in corso porta alle scene; poi l'ultima vista; poi la prima
+  const salvata = localStorage.getItem("taccuino-scheda-" + dir);
+  const partenza = conScene && (scenaDaAprire || Regia.idCorrente(dir)) ? "scene"
+    : schede.some(([id]) => id === salvata) ? salvata : schede[0] && schede[0][0];
+  const meta = s.meta ? `<details class="meta-sessione"><summary>${esc(breveMeta(s, 90))}</summary><div class="md">${s.meta}</div></details>` : "";
+  // La copertina: il luogo della sessione, bassa, che sfuma nella pagina, con il titolo sopra
   v.innerHTML = `<div class="pagina"><header class="copertina${s.copertina ? " con-media" : ""}">
     ${s.copertina ? imgTag(s.copertina, "media", "medio") : ""}${indietro("Sessioni", "#sessioni", s.copertina ? "sopra" : "")}
-    <h1 class="titolo">${esc(s.t)}</h1></header>
-    ${s.meta ? `<p class="sotto">${esc(breveMeta(s, 90))}</p>${fisa({ titolo: "Data e presenti", corpo: `<div class="md sotto">${s.meta}</div>`, classe: "quieta" })}` : ""}
-    <nav class="seg filtri barra-fissa" aria-label="Parti della sessione">${sez.map(([id, t]) => `<a class="filtro quieto" href="#${id}" data-salta="${id}">${t}</a>`).join("")}</nav>${html}</div>`;
-  v.querySelectorAll("[data-salta]").forEach(a => a.addEventListener("click", ev => {
+    <h1 class="titolo">${esc(s.t)}</h1></header>${meta}
+    ${schede.length > 1 ? `<div class="barra-fissa barra-schede"><div class="segmenti schede-sessione" role="tablist" aria-label="Parti della sessione" style="--n: ${schede.length}">
+      ${schede.map(([id, t]) => `<a role="tab" href="#p-${id}" id="t-${id}" aria-controls="p-${id}" data-scheda="${id}" aria-selected="false" tabindex="-1">${t}</a>`).join("")}</div></div>` : ""}
+    ${schede.map(([id, , corpo]) => `<section class="pannello" id="p-${id}" role="tabpanel" aria-labelledby="t-${id}" hidden>${corpo}</section>`).join("")}</div>`;
+  v.querySelectorAll("[data-scheda]").forEach(a => a.addEventListener("click", ev => {
     ev.preventDefault();
-    const d = document.getElementById(a.dataset.salta);
-    d.open = true;
-    d.scrollIntoView({ behavior: "smooth", block: "start" });
+    mostraScheda(v, a.dataset.scheda, true);
   }));
-  v.querySelectorAll("details.sezione, details.voce-materiale").forEach(d => d.addEventListener("toggle", () => {
+  v.querySelectorAll(".schede-sessione").forEach(t => t.addEventListener("keydown", ev => {
+    if (!/^Arrow(Left|Right)$/.test(ev.key)) return;
+    const tab = [...t.querySelectorAll("[data-scheda]")], i = tab.indexOf(document.activeElement);
+    if (i < 0) return;
+    const dopo = tab[(i + (ev.key === "ArrowRight" ? 1 : tab.length - 1)) % tab.length];
+    mostraScheda(v, dopo.dataset.scheda, true);
+    dopo.focus();
+  }));
+  v.querySelectorAll("#s-nondire, #s-resoconto, details.voce-materiale").forEach(d => d.addEventListener("toggle", () => {
     aperti[d.id] = d.open;
     localStorage.setItem("taccuino-aperti", JSON.stringify(aperti));
+    if (d.open) caricaImmagini(d);
   }));
-  // Le immagini si scaricano quando la loro parte si apre
   caricaImmagini($(".copertina", v));
-  const chi = $("#s-scena", v), imm = $("#m-immagini", v);
-  if (chi) { chi.addEventListener("toggle", () => { if (chi.open) caricaImmagini(chi); }); if (chi.open) caricaImmagini(chi); }
-  if (imm) imm.addEventListener("toggle", () => { if (imm.open) caricaImmagini(imm); });
-  if (imm && imm.open && $("#s-materiale", v).open) caricaImmagini(imm);
-  // La barra delle parti segue lo scorrimento: si accende la parte che si sta leggendo
-  const vociSeg = Object.fromEntries([...v.querySelectorAll(".seg [data-salta]")].map(a => [a.dataset.salta, a]));
-  const osserva = new IntersectionObserver(righe => {
-    for (const r of righe) if (r.isIntersecting) {
-      Object.values(vociSeg).forEach(a => a.classList.toggle("su", a === vociSeg[r.target.id]));
-      vociSeg[r.target.id]?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, { rootMargin: "-70px 0px -70% 0px" });
-  v.querySelectorAll("details.sezione").forEach(d => osserva.observe(d));
   const tr = $(".md.traccia", v);
   // Il segnalibro "qui" serve solo senza scene: con le scene, il segno è la scena in corso
   if (tr) blocchiTraccia(tr, conScene ? null : dir);
   v.querySelectorAll(".md.promemoria, .md.spunti").forEach(el => fisarmonica(el));
-  // Il "Non dire" del promemoria è già in cima alla pagina
   v.querySelectorAll(".md.promemoria details.s2").forEach(d => {
-    if (/^non dire/i.test($("summary", d).textContent.trim())) d.remove();
+    // Il "Non dire" del promemoria è già sopra le scene
+    if (s.nonDire && /^non dire/i.test($("summary", d).textContent.trim())) d.remove();
   });
   // Nomi toccabili nel testo, ma non nelle scene: lì ci sono già i ritratti di chi c'è
-  v.querySelectorAll("#s-traccia .acc-corpo, #m-traccia .acc-corpo, #s-nondire .acc-corpo, #s-resoconto .acc-corpo, .md.promemoria, .md.spunti")
-    .forEach(el => collegaNomi(el));
+  v.querySelectorAll(".md.traccia, .md.nondire, .md.resoconto, .md.promemoria, .md.spunti").forEach(el => collegaNomi(el));
+  if (partenza) mostraScheda(v, partenza);
   if (conScene) Regia.aggancia(v, s, scenaDaAprire);
   Suoni.segna(v);
+}
+// Mostra una scheda della sessione; se la barra è già in alto, la scheda parte da sotto la barra
+function mostraScheda(v, id, scelta = false) {
+  const p = v.querySelector(`#p-${CSS.escape(id)}`);
+  if (!p) return;
+  v.querySelectorAll(".pannello").forEach(x => { x.hidden = x !== p; });
+  v.querySelectorAll("[data-scheda]").forEach(a => {
+    const su = a.dataset.scheda === id;
+    a.setAttribute("aria-selected", String(su));
+    a.tabIndex = su ? 0 : -1;
+  });
+  localStorage.setItem("taccuino-scheda-" + v.dataset.dir, id);
+  caricaImmagini(id === "chi" ? p : null);
+  p.querySelectorAll("details[open]").forEach(d => caricaImmagini(d));
+  const barra = $(".barra-schede", v);
+  if (scelta && barra) {
+    const cima = p.getBoundingClientRect().top + window.scrollY - barra.offsetHeight;
+    if (window.scrollY > cima) window.scrollTo(0, cima);
+  }
 }
 
 /* ---------- Regia: le scene della sceneggiatura ---------- */
@@ -1658,8 +1710,9 @@ const Regia = {
           <div class="palco-stato"><canvas class="onda" aria-hidden="true"></canvas><span class="tempo" data-tempo="${sc.id}" hidden></span></div></div>`;
         return `<details class="acc scena" id="${sc.id}">
         <summary class="fila"><span class="num">${sc.n}</span><span class="fila-testo">
-          ${sc.intest ? `<span class="etichetta sc-intest">${esc(sc.intest)}</span>` : ""}<h4 class="sc-titolo">${esc(sc.t)}</h4>
+          <h4 class="sc-titolo">${esc(sc.t)}</h4>
           <span class="sc-corso" hidden>In corso</span>
+          ${sc.intest ? `<span class="sc-intest">${esc(sc.intest)}</span>` : ""}
           <span class="sc-audio">${this.riassuntoAudio(sc)}</span></span>
           ${sc.durata ? `<span class="fila-fine sc-durata">${esc(sc.durata)}</span>` : ""}</summary>
         <div class="acc-corpo">
@@ -1716,8 +1769,7 @@ const Regia = {
   apri(id, scorri = "liscio") {
     const d = this.scena(id);
     if (!d) return;
-    const riq = $("#s-scene", this.v);
-    if (riq) riq.open = true;
+    if ($("#p-scene", this.v)?.hidden) mostraScheda(this.v, "scene");
     d.open = true;
     caricaImmagini(d);
     if (scorri !== "niente") d.scrollIntoView({ behavior: scorri === "subito" ? "auto" : "smooth", block: "start" });
