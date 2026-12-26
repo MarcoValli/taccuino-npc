@@ -49,7 +49,9 @@ async function dallaCopia(req, url) {
 async function dallaRete(req) {
   const cache = await caches.open(GUSCIO);
   try {
-    const r = await fetch(req);
+    // no-cache: il browser chiede sempre a GitHub se la pagina è cambiata, invece di usare
+    // per dieci minuti la copia che ha in memoria (così un aggiornamento arriva subito)
+    const r = await fetch(req, { cache: "no-cache" });
     if (r.ok && !r.redirected) {
       cache.put(req, r.clone());
       if (req.mode === "navigate") cache.put(new URL("./", self.registration.scope).href, r.clone());
